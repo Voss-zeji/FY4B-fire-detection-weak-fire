@@ -1,0 +1,11 @@
+# Native detection and reference manifests record original byte hashes.
+src/module1/*.py -text whitespace=cr-at-eol
+src/module2/*.py -text whitespace=cr-at-eol
+src/module3/*.py -text whitespace=cr-at-eol
+tests/module1/*.py -text whitespace=cr-at-eol
+results/module1/**/*.json -text whitespace=cr-at-eol
+results/module1/**/*.csv -text whitespace=cr-at-eol
+results/module2/**/*.json -text whitespace=cr-at-eol
+results/module2/**/*.csv -text whitespace=cr-at-eol
+results/module3/**/*.json -text whitespace=cr-at-eol
+results/module3/**/*.csv -text whitespace=cr-at-eol
