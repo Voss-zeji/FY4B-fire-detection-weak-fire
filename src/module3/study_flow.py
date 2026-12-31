@@ -137,123 +137,139 @@ def render():
 
 
 def render_target():
-    """Draw the observed inputs, scoring routes and shared 2 km output."""
-    ink, muted, rule = "#242C2F", "#525D62", "#879598"
-    native, native_fill = "#164A60", "#EDF3F5"
-    proposed, proposed_fill = "#586525", "#F0F3E9"
-    width_mm = 183
-    height_mm = 160
-    fig = Figure(figsize=(width_mm / 25.4, height_mm / 25.4), dpi=600, facecolor="white")
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, width_mm), ylim=(height_mm, 0))
+    """Show the registered sub-10 MW study without implying an evaluated gain."""
+    ink, muted, rule = "#182E40", "#445D6D", "#C3D1DA"
+    blue, copper = "#165D96", "#A44D2A"
+    width, height = 183, 151
+    fig = Figure(figsize=(width / 25.4, height / 25.4), dpi=600, facecolor="white")
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, width), ylim=(height, 0))
     ax.set_axis_off()
 
-    def label(x, y, value, *, size=7, color=ink, bold=False, align="left"):
-        ax.text(x, y, value, fontsize=size, color=color, ha=align, va="center",
-                fontfamily="Arial",
+    def text(x, y, value, size=7, color=ink, *, bold=False, align="left"):
+        ax.text(x, y, value, size=size, color=color, ha=align, va="center",
                 fontweight="bold" if bold else "normal")
 
-    def box(x, y, w, h, *, fill="white", edge=rule):
-        ax.add_patch(Rectangle((x, y), w, h, facecolor=fill, edgecolor=edge, linewidth=.63))
+    def heading(x, y, letter, title):
+        text(x, y, letter, 9.2, blue, bold=True)
+        text(x + 5.8, y, title, 8.6, bold=True)
 
-    def line(*points, color=rule, dashed=False):
-        xs, ys = zip(*points, strict=True)
-        ax.plot(xs, ys, color=color, lw=.74, solid_capstyle="butt",
-                linestyle=(0, (3, 2)) if dashed else "-")
+    def lines(x, y, rows, *, size=6.8, color=ink):
+        for i, row in enumerate(rows):
+            text(x, y + 4.1 * i, row, size, color)
 
-    def arrow(*points, color=rule, dashed=False):
-        if len(points) > 2:
-            line(*points[:-1], color=color, dashed=dashed)
-        ax.add_patch(FancyArrowPatch(*points[-2:], arrowstyle="-|>", mutation_scale=7,
-                                     shrinkA=0, shrinkB=0, linewidth=.74, color=color,
-                                     linestyle=(0, (3, 2)) if dashed else "-"))
+    def rule_at(x, y, xx, yy, *, color=rule, lw=0.6):
+        ax.plot((x, xx), (y, yy), color=color, lw=lw, solid_capstyle="butt")
 
-    def heading(y, letter, title):
-        label(5, y, letter, size=8.25, bold=True)
-        label(11, y, title, size=8, bold=True)
+    def arrow(x, y, xx, yy, *, color=blue):
+        ax.add_patch(FancyArrowPatch((x, y), (xx, yy), arrowstyle="-|>", mutation_scale=7,
+                                     shrinkA=0, shrinkB=0, linewidth=0.75, color=color))
 
-    def card(x, y, w, h, title, rows, *, accent=ink, fill="white"):
-        box(x, y, w, h, fill=fill, edge=rule if accent == ink else accent)
-        top = y + (h - 3.7 * len(rows)) / 2
-        label(x + 2.6, top, title, size=7.65, color=accent, bold=True)
-        for i, row in enumerate(rows, 1):
-            label(x + 2.6, top + 3.7 * i, row, size=6.65)
+    def cells(x, y, colors, *, size):
+        for row, values in enumerate(colors):
+            for col, color in enumerate(values):
+                ax.add_patch(Rectangle((x + size * col, y + size * row), size, size,
+                                       facecolor=color, edgecolor="white", linewidth=0.32))
 
-    heading(6, "a", "FY-4B AGRI observations")
-    box(5, 11.5, 110, 18.5, fill=native_fill, edge=native)
-    label(7.6, 16.9, "Observed C07 at 2 km", size=7.65, color=native, bold=True)
-    label(7.6, 21.5, "Mid-infrared + daytime reflectance", size=6.65)
-    label(7.6, 25.8, "Nominal 15 min between scans", size=6.65, color=muted)
-    for i, time in enumerate(("t−60", "t−45", "t−30", "t−15", "t")):
-        x = 59 + 11 * i
-        ax.plot(x, 18.3, marker="s", ms=6, color=native, mew=.7,
-                mfc=native if i == 4 else "white", zorder=4)
-        label(x, 24.7, time, size=6.7, color=native, bold=i == 4, align="center")
+    text(6, 6.5, "FY-4B 原生 2 km 弱火识别", 10.6, bold=True)
+    text(177, 6.5, "历史观测、辐射约束与等额评价", 7.1, muted, align="right")
+    rule_at(6, 11.6, 177, 11.6, color=ink, lw=0.75)
+
+    heading(6, 17.3, "a", "AGRI 短时序观测")
+    text(87, 17.3, "全圆盘标称 15 min", 6.75, muted, align="right")
+    gray = ("#F3F5F5", "#E3E8EA", "#CDD6D9")
+    warm = ("#F4DEC9", "#DDA67F", "#B66842")
+    tiles = (gray[0], gray[1], *warm)
+    for i, (lag, peak) in enumerate(zip(("t − 60", "t − 45", "t − 30", "t − 15", "t"),
+                                        tiles, strict=True)):
+        x = 7 + 16.2 * i
+        cells(x, 23.8, ((gray[0], gray[1], gray[0]),
+                        (gray[1], peak, gray[1]),
+                        (gray[0], gray[1], gray[2])), size=3.55)
         if i < 4:
-            arrow((x + 1.6, 18.3), (x + 9.4, 18.3), color=native)
-    label(112.5, 24.7, "min", size=6.4, color=muted, align="right")
-    card(122, 11.5, 56, 18.5, "Observed C13 at 4 km",
-         ("Long-wave infrared radiance",), accent=native, fill=native_fill)
-    arrow((47, 30), (47, 35), color=native)
-    card(5, 35, 110, 15, "Screen the native grid",
-         ("Keep valid clear-sky land, flag cloud edges and split day/night by solar zenith angle",
-          "Retain the availability mask for each historical scan"))
+            arrow(x + 11.8, 29.1, x + 15.1, 29.1, color=muted)
+        text(x + 5.3, 37.8, lag, 6.7, bold=i == 4, align="center")
+    lines(7, 43.0, ("C07 原生 2 km  ·  亮温（K）及缺测掩膜",
+                    "仅用当前与过去 60 min  ·  观测示意"), size=6.6, color=muted)
 
-    heading(58, "b", "Scoring inputs")
-    arrow((47, 50), (47, 65), color=native)
-    card(5, 65, 49, 20, "Native six-stream vote", (
-        "K alerts set by the native detector",
-        "Union of the top 8K cells per stream",
-        "Mean normalized rank V",
-    ), accent=native, fill=native_fill)
+    rule_at(92.2, 16.0, 92.2, 48.5)
+    heading(98, 17.3, "b", "C13 辐亮度守恒重建")
+    coarse = (("#B8D3E8", "#8FB6D7"), ("#9EBDD5", "#6C9CC4"))
+    detail = (("#C7DBEB", "#BAD3E6", "#A9C5DE", "#8FB7D4"),
+              ("#B7CFE4", "#A6C9E2", "#8FB0CB", "#7EA8CB"),
+              ("#B0CBE0", "#9FBFD6", "#80ABCB", "#739FC1"),
+              ("#9BBBD5", "#93B2CC", "#6696BB", "#6089B0"))
+    cells(101, 23.8, coarse, size=5.33)
+    arrow(113.6, 29.1, 123.3, 29.1)
+    cells(126, 23.8, detail, size=2.665)
+    rule_at(126, 29.13, 136.66, 29.13, color=blue, lw=0.55)
+    rule_at(131.33, 23.8, 131.33, 34.46, color=blue, lw=0.55)
+    text(106.33, 37.8, "4 km 观测", 6.7, align="center")
+    text(131.33, 37.8, "2 km 背景", 6.7, align="center")
+    lines(142, 24.6, ("2×2 子格平均辐亮度", "等于对应父格辐亮度",
+                      r"W m$^{-2}$ sr$^{-1}$ µm$^{-1}$"), size=6.55)
+    lines(99, 43.0, ("对照父格复制、守恒双三次、纯空间重建",
+                     "历史引导仅用先前有效的 C07"), size=6.6, color=muted)
 
-    arrow((150, 30), (150, 65), color=muted)
-    box(122, 65, 56, 23, fill="white")
-    label(124.6, 68.7, "C13 background at 2 km", size=7.65, bold=True)
-    label(124.6, 72.6, "Mean of 2 × 2 subcells = parent radiance", size=6.65)
-    label(124.6, 76.5, "Conservative bicubic  (Proposed)", size=6.8, color=proposed, bold=True)
-    label(124.6, 80.3, "Spatial / history-guided SR  (controls)", size=6.65, color=muted)
-    label(124.6, 84.4, "Parent-cell replication", size=6.65, color=muted)
+    rule_at(6, 51.8, 177, 51.8, color=ink, lw=0.75)
+    heading(6, 57.8, "c", "两轮弱火排序与原生网格输出")
+    text(177, 57.8, "筛查后的晴空陆地核心", 6.75, muted, align="right")
+    rule_at(62.3, 66.5, 62.3, 106.8)
+    rule_at(122, 66.5, 122, 106.8)
+    arrow(59.5, 70.4, 65.2, 70.4)
+    arrow(119.2, 70.4, 125.0, 70.4)
 
-    # Equal footprints show the parent-to-subcell mapping without depicting measured detail.
-    box(68, 65, 10, 10, fill=native_fill, edge=native)
-    for (x, y), fill in zip(((96, 65), (101, 65), (96, 70), (101, 70)),
-                           ("#DBE2CC", "#F2F5EB", "#F2F5EB", "#DBE2CC"), strict=True):
-        box(x, y, 5, 5, fill=fill, edge=proposed)
-    arrow((81, 70), (93, 70), color=proposed)
-    label(73, 79.1, "4 km parent", size=6.5, color=native, align="center")
-    label(101, 79.1, "2 km subcells", size=6.5, color=proposed, align="center")
+    text(7, 66.5, "热异常与局地背景", 8.05, blue, bold=True)
+    text(7, 73.1, "第 1 轮 · 等效亚像元热异常", 7.1, copper, bold=True)
+    lines(7, 77.8, ("C07 与局地背景的辐亮度差",
+                    "3.75 µm、650 K 端元  ·  ppm 代理量",
+                    "并用短时历史热异常"))
+    text(7, 92.2, "第 2 轮 · 云边稳健背景", 7.1, copper, bold=True)
+    lines(7, 96.7, ("11×11 环窗排除中心 3×3",
+                    "降低云边权重，抑制热离群点",
+                    "比较仅云边启用与全域启用"))
 
-    arrow((122, 84.4), (88.5, 84.4), (88.5, 94), color=muted, dashed=True)
-    arrow((54, 77), (58.5, 77), (58.5, 101), (63, 101), color=native)
-    card(63, 94, 51, 15.5, "Expanded candidate pool", (
-        "Native pool + top 4K weak-fire ranks",
-        "+ top 2K heat anomalies (both parent-based)",
-    ))
-    arrow((150, 88), (150, 94), color=proposed)
-    card(122, 94, 56, 15.5, "Weak-fire evidence", (
-        "C07–C13 contrast in an 11 × 11 ring",
-        "650 K hot component and C07 history",
-        "Robust background at cloud edges",
-    ), accent=proposed)
+    text(68, 66.5, "候选并集", 8.05, blue, bold=True)
+    text(68, 74.2, "同一网格位置去重", 6.8)
+    x0, y0, cell = 68, 81, 3.2
+    for i in range(6):
+        offset = i * cell
+        rule_at(x0, y0 + offset, x0 + 5 * cell, y0 + offset, lw=0.4)
+        rule_at(x0 + offset, y0, x0 + offset, y0 + 5 * cell, lw=0.4)
+    markers = ((82.8, "s", muted, "六路各前 8K", ((0, 0), (2, 1), (3, 4), (4, 2))),
+               (89.1, "o", blue, "父格弱火前 4K", ((2, 2), (1, 3), (4, 0))),
+               (95.4, "^", copper, "等效异常前 2K", ((1, 0), (0, 4), (3, 2))))
+    for y, marker, color, meaning, points in markers:
+        xs = [x0 + (col + 0.5) * cell for col, _ in points]
+        ys = [y0 + (row + 0.5) * cell for _, row in points]
+        ax.plot([*xs, 88.5], [*ys, y], linestyle="none", marker=marker, markersize=3.6,
+                markerfacecolor="none", markeredgecolor=color, markeredgewidth=0.85)
+        text(92, y, meaning, 6.55, color)
+    text(68, 104.4, "同一候选池比较 C13 背景", 6.6, muted)
 
-    heading(117, "c", "Alert selection")
-    arrow((42, 85), (42, 123), color=native)
-    arrow((88.5, 109.5), (88.5, 123), color=proposed)
-    arrow((150, 109.5), (150, 123), color=proposed)
-    card(5, 123, 49, 17, "Native daytime ranking", (
-        "Keep the top K cells by V",
-        "within the native candidate pool",
-    ), accent=native, fill=native_fill)
-    card(63, 123, 115, 17, "Proposed night ranking", (
-        "Choose the ordinary or cloud-edge weak-fire rank for each candidate",
-        "Keep the top K cells by a blend of 65% native vote and 35% weak-fire rank",
-    ), accent=proposed, fill=proposed_fill)
-    arrow((29.5, 140), (29.5, 151.5), (48, 151.5), color=native)
-    arrow((120.5, 140), (120.5, 146), color=proposed)
-    box(48, 146, 87, 11, fill=native_fill, edge=native)
-    label(91.5, 149.4, "Fire alerts on the native 2 km grid", size=7.65, color=native,
-          bold=True, align="center")
-    label(91.5, 153.7, "Grid location and actual scan-line time", size=6.65, align="center")
+    text(128, 66.5, "同一核心取前 K 格", 8.05, blue, bold=True)
+    lines(128, 74.2, ("K 由原生检测器产生",
+                      "主试验融合 65% 原生排序",
+                      "和 35% 弱火专用排序"))
+    rule_at(128, 88.7, 177, 88.7)
+    text(128, 94.2, "夜间", 7.1, bold=True)
+    text(139, 94.2, "季节窗口选型，可回退原生", 6.7)
+    text(128, 102.3, "白天", 7.1, bold=True)
+    text(139, 102.3, "保留原生输出", 6.7)
+
+    rule_at(6, 111.7, 177, 111.7, color=ink, lw=0.75)
+    heading(6, 118, "d", "训练、锁定与回放")
+    text(7, 125.5, "2024 年 4、7 月", 7.2, blue, bold=True)
+    text(7, 130, "六日拟合弱火与目录背景  ·  校准与开发选型", 6.65)
+    arrow(67, 126, 81.4, 126)
+    text(86, 126, "锁定", 7.2, blue, bold=True)
+    arrow(99, 126, 113.4, 126)
+    text(119, 125.5, "2024 年 3 月 19–28 日", 7.2, blue, bold=True)
+    text(119, 130, "已见窗口回放", 6.65)
+    rule_at(6, 134.5, 177, 134.5)
+    text(7, 140.3, "VIIRS 参考", 6.9, bold=True)
+    text(30, 140.3, "0 < FRP < 10 MW  ·  (0, 3) 与 [3, 10) MW  ·  同格与一格内", 6.75)
+    text(7, 145.2, "FHS 对照", 6.9, bold=True)
+    text(30, 145.2, "仅在共同有效域，按官方逐核心告警名额等额比较", 6.75)
     return fig
 
 
@@ -265,8 +281,7 @@ def main():
     args = parser.parse_args()
     if args.output.suffix.lower() != ".png" or (args.output.exists() and not args.replace):
         parser.error("Use a new PNG output path or explicitly pass --replace")
-    with mpl.rc_context({"font.family": "sans-serif", "font.sans-serif": ["Microsoft YaHei", "Arial"],
-                         "svg.fonttype": "none", "pdf.fonttype": 42}):
+    with mpl.rc_context({"font.family": "sans-serif", "font.sans-serif": ["Microsoft YaHei", "Arial"]}):
         canvas = FigureCanvasAgg(render_target() if args.target else render())
         canvas.draw()
     raster = Image.frombuffer("RGBA", canvas.get_width_height(), canvas.buffer_rgba())

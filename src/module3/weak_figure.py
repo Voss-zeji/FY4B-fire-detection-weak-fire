@@ -2,7 +2,7 @@
 # (a) Annotated comparison matrix → cross-type inherit (joint_figure.py) → param inherit
 # (b) Paired intervals → cross-type inherit (limits_figure.py) → param inherit
 # (--tradeoffs) Annotated daily and cumulative effects → cross-type inherit (joint_figure.py) → param inherit
-# (--target) Observed FRP bins and recall, paired effects → cross-type inherit
+# (--target) Coverage bars, count comparison and paired intervals → cross-type inherit
 """Plot the weak-fire ablation or daily exchange trade-offs on the observed March scans."""
 
 import argparse
@@ -34,41 +34,28 @@ TRADEOFF_ARMS = ("priority_guided", "persist_guided", "persist_cubic", "retain_g
 STRENGTH_ARMS = ("boost_parent", "boost_guided", "boost_cubic", "full_guided")
 TRADEOFF_FIELDS = (*METRICS[:3], "exact", *METRICS[3:])
 TARGET_ARMS = ("native", "boost", "mix_guided", "mix_cubic", "edge_guided", "edge_cubic")
-# Each contrast uses the same reference cells and alert budget within each scan.
-CONTRASTS = (
-    ("edge_cubic", "native", "Proposed − Native"),
-    ("context_parent", "instant_parent", "Add short-term history"),
-    ("mix_guided", "context_guided", "Add equivalent hot component"),
-    ("mix_guided", "restricted", "Expand candidate pool"),
-    ("edge_cubic", "mix_cubic", "Adjust cloud-edge background"),
-    ("mix_guided", "mix_cubic", "Guided SR vs bicubic (round 1)"),
-    ("edge_guided", "edge_cubic", "Guided SR vs bicubic (round 2)"),
-)
-NATIVE, PROPOSED = "#164A60", "#586525"
-INK, MUTED, GRID = "#242C2F", "#525D62", "#E0E5E7"
-SAME_CELL, WITHIN_CELL = "#37484E", "#6F5382"
-WIDTH_MM = 183
-TARGET_STYLE = {
-    "svg.fonttype": "none", "pdf.fonttype": 42,
-    "font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 7,
-    "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
-    "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": .55,
-    "axes.edgecolor": MUTED, "axes.labelcolor": INK, "text.color": INK,
-    "xtick.color": MUTED, "ytick.color": MUTED, "xtick.major.width": .55,
-    "ytick.major.width": .55, "xtick.direction": "out", "ytick.direction": "out",
-    "legend.frameon": False,
-}
+TARGET_FIELDS = ("faint_exact", "low_exact", "weak_exact", "weak_near", "edge_weak_exact", "background_alerts")
+TARGET_NAMES = dict(zip(TARGET_ARMS, ("原生投票", "35% 弱火排序", "首轮 · 引导", "首轮 · 双三次",
+                                     "云边轮 · 引导", "云边轮 · 双三次"), strict=True),
+                    edge_parent="云边轮 · 父格", edge_blend="云边轮 · 混合排序",
+                    edge_sensitive="云边轮 · 高权重", robust_guided="全域稳健头 · 引导")
 
 
 def target_tables(data, lock, pairing):
-    """Check the paired night scans and calculate the effect of each registered contrast."""
-    from .target_metrics import summarize as paired
+    """Bind the plotted March night counts to common support and paired-day summaries."""
+    from .target_metrics import summarize as summarize_target
 
-    if (data["independent"] is not False or (lock["stage"], lock["primary"]) != ("cloud", "edge_guided")
-            or pairing["policy"]["night"] != "edge_cubic"):
-        raise ValueError("Expected the selected cloud-round retrospective replay")
-    required = set(TARGET_ARMS) | {key for row in CONTRASTS for key in row[:2]}
-    if not required <= set(lock["methods"]):
+    if data["independent"] is not False or (lock["stage"], lock["primary"]) != ("cloud", "edge_guided"):
+        raise ValueError("Expected the cloud-round retrospective replay")
+    chosen = pairing["policy"]["night"]
+    arms = tuple(dict.fromkeys((*TARGET_ARMS, chosen)))
+    pairs = [("mix_guided", control) for control in ("native", "boost", "mix_cubic", "context_guided", "restricted")]
+    pairs += [("edge_guided", "native"), ("edge_guided", "edge_cubic")]
+    if chosen != "native" and (chosen, "native") not in pairs:
+        pairs.append((chosen, "native"))
+    pairs.append(("edge_guided", "mix_guided"))
+    required = set(arms) | {control for _, control in pairs}
+    if chosen not in TARGET_NAMES or not required <= set(lock["methods"]):
         raise ValueError("Incomplete cloud-round methods")
     totals, effects = {}, {}
     dates = {f"2024-03-{day:02}" for day in range(19, 29)}
@@ -77,7 +64,7 @@ def target_tables(data, lock, pairing):
         if {stamp[:10] for stamp in scans} != dates or any(row["stage"] != "retrospective" for row in scans.values()):
             raise ValueError(f"Incomplete March retrospective dates: {panel}")
         sums = {arm: Counter() for arm in sorted(required)}
-        for row in scans.values():
+        for stamp, row in scans.items():
             native = row["methods"]["native"]["counts"]
             for arm in sums:
                 method = row["methods"][arm]
@@ -89,175 +76,142 @@ def target_tables(data, lock, pairing):
                         or counts["faint_exact"] + counts["low_exact"] != counts["weak_exact"]
                         or any(counts[f"{key}_exact"] != len(alarms.intersection(row[key]))
                                for key in ("weak", "faint", "low", "edge_weak"))):
-                    raise ValueError(f"Unmatched quota or weak-fire counts: {panel}")
+                    raise ValueError(f"Unmatched quota or weak-fire counts: {panel}, {stamp}, {arm}")
                 sums[arm].update(counts)
             if (native["candidate_weak"] != native["pool_weak"]
                     or len({row["methods"][arm]["counts"]["candidate_weak"]
                             for arm in TARGET_ARMS[2:]}) != 1):
-                raise ValueError(f"Unexpected candidate support: {panel}")
+                raise ValueError(f"Unexpected candidate support: {panel}, {stamp}")
         totals[panel] = sums
-        effects[panel] = {}
-        for arm, control, _ in CONTRASTS:
-            summary = paired(scans, arm, control)
-            for metric in ("weak_exact", "weak_near"):
-                if (summary[f"{metric}_delta"] != sums[arm][metric] - sums[control][metric]
-                        or summary[f"{metric}_draws"] != BOOTSTRAP_DRAWS):
-                    raise ValueError(f"Inconsistent weak-fire contrast: {panel}, {arm}, {control}")
-            effects[panel][arm, control] = summary
-    return totals, effects
+        effects[panel] = {pair: summarize_target(scans, *pair) for pair in pairs}
+        for (arm, control), summary in effects[panel].items():
+            if (summary["weak_exact_delta"] != sums[arm]["weak_exact"] - sums[control]["weak_exact"]
+                    or summary["weak_exact_draws"] != BOOTSTRAP_DRAWS):
+                raise ValueError(f"Inconsistent weak-fire contrast: {panel}, {arm}, {control}")
+    return totals, effects, arms, pairs, chosen
 
 
-def power_bins(data, strata, totals):
-    """One MW descriptive bins. Check both original strata before plotting."""
-    if strata["independent"] is not False:
-        raise ValueError("Unrecognized reference panel")
-    result = {}
+def render_target(totals, effects, arms, pairs, chosen):
+    ink, muted, rule = "#1D2933", "#53616B", "#CAD4DA"
+    native, boost, mix, edge = "#627078", "#A66026", "#28669D", "#176A60"
+    blue, copper, pale_blue, pale_copper = "#215F90", "#994B20", "#E9F2F8", "#FAEDE3"
+    colors = {"native": native, "boost": boost, "mix_guided": mix, "mix_cubic": mix}
+    colors.update({key: edge for key in TARGET_NAMES if key not in colors})
+    y_c = 118 + 4.6 * (len(arms) - len(TARGET_ARMS))
+    height = y_c + 31 + 5.1 * len(pairs)
+    fig = Figure(figsize=(183 / 25.4, height / 25.4), dpi=600, facecolor="white")
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 183), ylim=(height, 0))
+    ax.set_axis_off()
+
+    def label(x, y, value, size=7, color=ink, *, bold=False, align="left"):
+        ax.text(x, y, value, size=size, color=color, ha=align, va="center",
+                fontweight="bold" if bold else "normal", linespacing=1.02)
+
+    def line(x, y, xx, yy, color=rule, lw=0.55):
+        ax.plot((x, xx), (y, yy), color=color, lw=lw, solid_capstyle="butt", zorder=0)
+
+    def box(x, y, w, h, color):
+        ax.add_patch(Rectangle((x, y), w, h, color=color, linewidth=0, zorder=-1))
+
+    def heading(y, letter, title, note):
+        line(6, y - 4.8, 177, y - 4.8, ink, 0.72)
+        label(6, y, letter, 9, mix, bold=True)
+        label(12, y, title, 8.5, bold=True)
+        label(177, y, note, 6.55, muted, align="right")
+
+    def signed(value, digits=0):
+        return f"{value:+.{digits}f}".replace("-", "−") if round(value, digits) else f"{0:.{digits}f}"
+
+    edge_pair = ("edge_guided", "mix_guided")
+    intervals = {}
     for panel in GROUPS:
-        bins = np.zeros((3, 10), dtype=int)
-        for stamp, scan in data["panels"][panel]["released"].items():
-            labels = strata["panels"][panel][stamp]
-            methods = [set(scan["methods"][arm]["alarms"]) for arm in ("native", "edge_cubic")]
-            for cell in scan["weak"]:
-                frp = labels[str(cell)]["frp_mw"]
-                if not 0 < frp < 10:
-                    raise ValueError("The weak-fire reference is outside the target power range")
-                bins[:, int(frp)] += [1, cell in methods[0], cell in methods[1]]
-        for row, arm, suffix in zip(bins, ("native", "native", "edge_cubic"), ("reference", "exact", "exact")):
-            ref = totals[panel][arm]
-            if (row[:3].sum(), row[3:].sum()) != (ref["faint_"+suffix], ref["low_"+suffix]):
-                raise ValueError(f"FRP counts do not reproduce both registered strata in {panel}")
-        result[panel] = bins
-    return result
+        for pair in pairs:
+            metric = "edge_weak_exact" if pair == edge_pair else "weak_exact"
+            intervals[panel, pair] = tuple(effects[panel][pair][f"{metric}_{suffix}"] for suffix in ("pp", "lo", "hi"))
+    expands = all(totals[p]["mix_guided"]["candidate_weak"] > totals[p]["native"]["candidate_weak"] for p in GROUPS)
+    contains_zero = all(lo <= 0 <= hi for _, lo, hi in intervals.values())
+    title = ("候选覆盖扩大，弱火同格召回差的 95% 区间均含 0" if expands and contains_zero
+             else "夜间弱火专项试验的候选覆盖与配对命中")
 
+    starts = (41, 111)
+    label(6, 7.2, title, 10.5, bold=True)
+    label(6, 13, "FY-4B 原生 2 km  /  2024 年 3 月 19–28 日已见窗口回顾  /  逐核心固定原生告警名额 K", 7, muted)
+    heading(22.5, "a", "候选范围覆盖的弱火参考", "进入候选范围的弱火格次 / 全部弱火参考格次")
+    label(6, 35, "原生候选范围", 7, native, bold=True)
+    label(6, 41, "两轮共同扩展范围", 7, mix, bold=True)
+    for panel, start in zip(GROUPS, starts, strict=True):
+        label(start + 29, 28.5, panel.rsplit("_", 1)[0], 7.25, bold=True, align="center")
+        for fraction in (0, .25, .5, .75, 1):
+            x = start + 40 * fraction
+            line(x, 32, x, 45, rule, .4)
+            label(x, 48.1, f"{fraction:.0%}", 6.3, muted, align="center")
+        for arm, y, color in (("native", 35, native), ("mix_guided", 41, mix)):
+            row = totals[panel][arm]
+            n, ref = row["candidate_weak"], row["weak_reference"]
+            box(start, y - 1.25, 40 * n / ref, 2.5, color)
+            label(start + 58, y, f"{n:,} / {ref:,}", 7, color, bold=True, align="right")
+    label(6, 53.1, "两轮共用扩展候选范围。弱火指 VIIRS 火辐射功率大于 0 且小于 10 MW 的参考格次。", 6.75, muted)
 
-def panel_title(ax, letter, text):
-    ax.text(0, 1.033, letter, transform=ax.transAxes, fontsize=8, fontweight="bold",
-            ha="left", va="bottom")
-    ax.text(.058, 1.033, text, transform=ax.transAxes, fontsize=7.5,
-            ha="left", va="bottom")
-    ax.tick_params(length=2.7, pad=2.6)
-    ax.set_axisbelow(True)
-    ax.grid(axis="y", linewidth=.42, color=GRID)
+    heading(61.4, "b", "固定名额下的命中与目录背景告警", "原生为计数，其余为相对原生的净变化（格次）")
+    columns = ("(0, 3)\nMW 同格", "[3, 10)\nMW 同格", "弱火\n同格", "弱火\n一格内", "云边弱火\n同格", "目录背景\n告警")
+    row_y = {arm: 81.5 + 4.6 * i for i, arm in enumerate(arms)}
+    for arm, y in row_y.items():
+        label(6, y, TARGET_NAMES[arm], 7, colors[arm], bold=arm in ("native", "mix_guided", "edge_guided", chosen))
+    for panel, start in zip(GROUPS, starts, strict=True):
+        base = totals[panel]["native"]
+        label(start + 29, 67.9, f"{panel.rsplit('_', 1)[0]} · 告警 {base['alerts']:,}", 7.2, bold=True, align="center")
+        line(start - 3.3, 77.9, start + 63.5, 77.9)
+        line(start - 3.3, 84, start + 63.5, 84)
+        for j, (metric, title) in enumerate(zip(TARGET_FIELDS, columns, strict=True)):
+            x = start + 10.95 * j
+            label(x, 73.6, title, 6.35, muted, bold=metric == "weak_exact", align="center")
+            for arm, y in row_y.items():
+                count = totals[panel][arm][metric]
+                change = count - base[metric]
+                favorable = change < 0 if metric == "background_alerts" else change > 0
+                color = native if arm == "native" else (blue if favorable else copper if change else muted)
+                if arm != "native" and change:
+                    box(x - 4.3, y - 1.8, 8.6, 3.6, pale_blue if favorable else pale_copper)
+                label(x, y, f"{count:,}" if arm == "native" else signed(change), 7, color,
+                      bold=metric == "weak_exact", align="center")
+    label(6, y_c - 8.5, "一格内为仅以弱火作参考的一对一匹配。蓝色表示命中增多或目录背景告警减少。", 6.75, muted)
 
+    heading(y_c, "c", "弱火同格召回差的日期配对区间", "点为合并召回差，横线为 95% 区间（百分点）")
+    furthest = max(abs(value) for interval in intervals.values() for value in interval)
+    limit = max(.2, ceil(5 * furthest) / 5)
+    first_y = y_c + 15.5
+    last_y = first_y + 5.1 * (len(pairs) - 1)
+    control_names = {"native": "原生", "boost": "35% 排序", "mix_cubic": "同头双三次", "edge_cubic": "同头双三次",
+                     "context_guided": "时序上下文头", "restricted": "限原候选范围", "mix_guided": "首轮引导"}
+    for i, (arm, control) in enumerate(pairs):
+        caption = {"mix_guided": "首轮引导", "edge_guided": "云边引导", "edge_cubic": "云边双三次"}.get(arm, TARGET_NAMES[arm])
+        label(6, first_y + 5.1 * i, f"{caption} − {control_names[control]}", 6.8, colors[arm],
+              bold=(arm, control) in (("mix_guided", "native"), edge_pair))
+        if (arm, control) in (("edge_guided", "native"), edge_pair):
+            y = first_y + 5.1 * i - 2.6
+            line(6, y, 177, y)
+    for panel, start in zip(GROUPS, starts, strict=True):
+        def xpos(value):
+            return start + 18 * (1 + value / limit)
 
-def render_target(binned):
-    """Reference counts, exact-cell recall and paired hit differences by FRP bin."""
-    fig = Figure(figsize=(WIDTH_MM / 25.4, 116 / 25.4), dpi=600, facecolor="white")
-    axes = fig.subplots(3, 2, sharex=True, sharey="row",
-                        gridspec_kw={"height_ratios": [1, 1.25, .73]})
-    fig.subplots_adjust(left=.091, right=.984, bottom=.125, top=.876, wspace=.13, hspace=.36)
-    x = np.arange(10) + .5
-    max_references = max(binned[panel][0].max() for panel in GROUPS)
-    deltas = [binned[panel][2] - binned[panel][1] for panel in GROUPS]
-    delta_limit = max(1, *(np.abs(delta).max() for delta in deltas))
-    for j, panel in enumerate(GROUPS):
-        n, base, study = binned[panel]
-        top, recall, difference = axes[:, j]
-        panel_title(top, "ab"[j], f"{panel.split('_')[0]}  (n = {n.sum():,})")
-        panel_title(recall, "cd"[j], "Same-cell recall")
-        panel_title(difference, "ef"[j], "Proposed − Native")
-        bars = top.bar(x, n, width=.80, color="#899CA2", zorder=2)
-        top.bar_label(bars, padding=1.8, fontsize=6.3, color=INK)
-        top.set(ylim=(0, 1.17 * max_references), yticks=np.arange(0, 801, 200))
-        for ax in (top, recall, difference):
-            ax.set(xlim=(0, 10), xticks=x, xticklabels=[f"{i}–{i + 1}" for i in range(10)])
-            ax.axvspan(0, 3, color="#F2F5ED", zorder=0)
-            ax.axvline(3, color="#727B70", linestyle=(0, (3, 2)), lw=.65, zorder=1)
-        top.tick_params(axis="x", length=0)
-        recall.tick_params(axis="x", length=0)
-        for count, color, marker, size in ((base, NATIVE, "s", 5.1),
-                                           (study, PROPOSED, "^", 3.6)):
-            rate = np.divide(100. * count, n, out=np.full(10, np.nan), where=n > 0)
-            recall.plot(x, rate, color=color, lw=.9, ls="-" if marker == "s" else "--",
-                        zorder=2)
-            recall.plot(x, rate, color=color, marker=marker, ms=size, mew=.8, ls="none",
-                        mfc="white" if marker == "s" else color, zorder=3 if marker == "s" else 4)
-        recall.set(ylim=(-3, 53), yticks=np.arange(0, 51, 10))
-        delta = deltas[j]
-        difference.axhline(0, color="#788277", lw=.65, zorder=1)
-        difference.vlines(x, 0, delta, color=PROPOSED, lw=.9, zorder=2)
-        difference.plot(x, delta, "o", color=PROPOSED, ms=2.85, zorder=3)
-        difference.set(ylim=(-delta_limit - .6, delta_limit + .6),
-                       yticks=[-delta_limit, 0, delta_limit])
-    axes[0, 0].set_ylabel("VIIRS reference cells")
-    axes[1, 0].set_ylabel("Recall (%)")
-    axes[2, 0].set_ylabel("Change in hits (cells)")
-    fig.supxlabel("VIIRS fire radiative power per cell (MW)", y=.032, fontsize=7)
-    handles = [
-        mpl.lines.Line2D([], [], color=NATIVE, marker="s", mfc="white", ms=5.1, mew=.8, lw=.9,
-                         label="Native"),
-        mpl.lines.Line2D([], [], color=PROPOSED, marker="^", ms=3.6, mew=.8, lw=.9, ls="--",
-                         label="Proposed"),
-    ]
-    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(.984, .966),
-               ncols=2, borderaxespad=0, columnspacing=1.8)
-    fig.text(.091, .944, "Nighttime weak fires", fontsize=8, fontweight="bold", va="center")
-    return fig
-
-
-def render_target_ablation(effects, data):
-    """The same contrasts at two spatial tolerances and all ten daily net changes."""
-    fig = Figure(figsize=(WIDTH_MM / 25.4, 130 / 25.4), dpi=600, facecolor="white")
-    paired = fig.add_gridspec(1, 2, left=.263, right=.98, bottom=.463, top=.855, wspace=.15).subplots()
-    daily = fig.add_gridspec(1, 2, left=.085, right=.98, bottom=.112, top=.352, wspace=.14).subplots(sharey=True)
-    y = np.arange(len(CONTRASTS), dtype=float)
-    y[1:] += .31
-    colors = (SAME_CELL, WITHIN_CELL)
-    for j, panel in enumerate(GROUPS):
-        top, bottom = paired[j], daily[j]
-        satellite = panel.split("_")[0]
-        panel_title(top, "ab"[j], satellite)
-        panel_title(bottom, "cd"[j], f"{satellite}  |  Daily hit changes")
-        top.grid(False)
-        top.axhspan(-.52, .53, color="#F0F3E9", zorder=0)
-        top.axvline(0, lw=.7, color="#707E7C", ls=(0, (3, 2)), zorder=1)
-        top.set(ylim=(y[-1] + .53, -.52), yticks=y, xticks=np.arange(-1, 1.1, .5),
-                xlim=(-1.08, 1.08))
-        top.set_yticklabels([label for _, _, label in CONTRASTS] if j == 0 else [])
-        if j == 0:
-            top.get_yticklabels()[0].set_fontweight("bold")
-        top.tick_params(axis="y", length=0, labelsize=6.8, pad=5)
-        top.spines["left"].set_visible(False)
-        bottom.axhline(0, color="#697671", lw=.7)
-        bottom.set(xlim=(18.45, 28.55), xticks=range(19, 29), ylim=(-2.55, 4.55),
-                   yticks=[-2, 0, 2, 4])
-        totals = []
-        for k, (metric, name, color, marker) in enumerate(zip(
-                ("weak_exact", "weak_near"), ("Same cell", "Within one cell"),
-                colors, ("o", "D"), strict=True)):
-            intervals = np.array([[effects[panel][arm, control][metric + suffix]
-                                   for suffix in ("_pp", "_lo", "_hi")] for arm, control, _ in CONTRASTS])
-            center, lo, hi = intervals.T
-            if not np.isfinite(intervals).all() or intervals.min() < -1.08 or intervals.max() > 1.08:
-                raise ValueError("Missing or clipped paired interval")
-            yp = y + (k - .5) * .37
-            nonzero = lo != hi
-            top.hlines(yp[nonzero], lo[nonzero], hi[nonzero], color=color, lw=1)
-            for endpoint in (lo, hi):
-                top.vlines(endpoint[nonzero], yp[nonzero] - .067, yp[nonzero] + .067,
-                           color=color, lw=.7)
-            top.plot(center, yp, ls="none", marker=marker, color=color, ms=3.7,
-                     mfc="white" if k else color, mew=.85, label=name)
-            change = Counter()
-            for stamp, scan in data["panels"][panel]["released"].items():
-                methods = scan["methods"]
-                change[int(stamp[8:10])] += methods["edge_cubic"]["counts"][metric] - methods["native"]["counts"][metric]
-            net = sum(change.values())
-            if net != effects[panel]["edge_cubic", "native"][metric + "_delta"]:
-                raise ValueError("Daily net changes disagree with total")
-            totals.append(f"{net:+d}".replace("-", "−") if net else "0")
-            bottom.bar(np.arange(19, 29) + (k - .5) * .38, [change[d] for d in range(19, 29)],
-                       width=.34, color="#E6DFEA" if k else color, linewidth=.6,
-                       hatch="////" if k else "", edgecolor=color)
-        bottom.text(1, 1.033, f"10-day net  {' / '.join(totals)}", transform=bottom.transAxes,
-                    ha="right", va="bottom", fontsize=6.5, color=MUTED)
-    daily[0].set_ylabel("Change in hits (cells)")
-    fig.text(.6215, .407, "Change in recall (percentage points)", ha="center", fontsize=7)
-    fig.supxlabel("March 2024 (UTC day)", y=.037, fontsize=7)
-    fig.text(.263, .94, "Paired method contrasts", fontsize=8, fontweight="bold", va="center")
-    fig.legend(*paired[0].get_legend_handles_labels(), ncols=2, loc="upper right",
-               bbox_to_anchor=(.98, .959), columnspacing=1.6, handletextpad=.3,
-               handlelength=1, borderaxespad=0)
+        label(start + 29, y_c + 5.3, panel.rsplit("_", 1)[0], 7.15, bold=True, align="center")
+        for tick in (-limit, -limit / 2, 0, limit / 2, limit):
+            x = xpos(tick)
+            line(x, y_c + 12.2, x, last_y + 2.2, native if tick == 0 else rule, .8 if tick == 0 else .45)
+            label(x, y_c + 9.7, signed(tick, 1) if tick else "0", 6.35, muted, align="center")
+        for i, (arm, control) in enumerate(pairs):
+            y = first_y + 5.1 * i
+            point, lo, hi = intervals[panel, (arm, control)]
+            color = colors[arm]
+            ax.hlines(y, xpos(lo), xpos(hi), color=color, linewidth=.95)
+            ax.vlines((xpos(lo), xpos(hi)), y - .65, y + .65, color=color, linewidth=.8)
+            ax.plot(xpos(point), y, marker="o" if control == "native" else "D", markersize=3.4,
+                    color=color, markerfacecolor=color if control == "native" else "white")
+            label(start + 65, y, f"{signed(point, 2)} [{signed(lo, 2)}, {signed(hi, 2)}]", 6.3, color, align="right")
+    cloud_support = "、".join(f"{totals[panel]['native']['edge_weak_reference']:,}" for panel in GROUPS)
+    label(6, last_y + 5.7, f"末行仅统计云边弱火（两组参考分别为 {cloud_support} 格次）。"
+          f"各组按 10 个 UTC 日期配对重采样 {BOOTSTRAP_DRAWS:,} 次。", 6.7, muted)
+    label(6, last_y + 9.8, f"按季节期同格命中与一格内匹配选用{TARGET_NAMES[chosen]}（夜间）和原生（白天）。", 6.7, muted)
     return fig
 
 
@@ -608,11 +562,8 @@ def main():
     mode.add_argument("--tradeoffs", action="store_true", help="Use the three registered CSVs beside SUMMARY")
     mode.add_argument("--strength", action="store_true", help="Plot the 35%% sensitivity experiment from SUMMARY")
     mode.add_argument("--target", action="store_true", help="Plot the paired weak-fire target experiments")
-    parser.add_argument("--ablation", action="store_true", help="With --target, plot paired contrasts and daily changes")
     parser.add_argument("--replace", action="store_true", help="Replace the current PNG")
     args = parser.parse_args()
-    if args.ablation and not args.target:
-        parser.error("--ablation requires --target")
     if args.target and len(args.paths) != 4:
         parser.error("Expected MARCH LOCK PAIRING OUTPUT with --target")
     if not args.target and len(args.paths) != (2 if args.tradeoffs or args.strength else 3):
@@ -629,13 +580,7 @@ def main():
             if (data["lock"] != sha256(pairing_bytes).hexdigest()
                     or pairing["parent"] != sha256(lock_bytes).hexdigest()):
                 raise ValueError("March target results do not refer to the provided pairing and lock")
-            totals, effects = target_tables(data, json.loads(lock_bytes), pairing)
-            with mpl.rc_context(TARGET_STYLE):
-                if args.ablation:
-                    fig = render_target_ablation(effects, data)
-                else:
-                    strata = json.loads(march.with_name("strata.json").read_bytes())
-                    fig = render_target(power_bins(data, strata, totals))
+            fig = render_target(*target_tables(data, json.loads(lock_bytes), pairing))
         elif args.tradeoffs or args.strength:
             variants = STRENGTH_ARMS if args.strength else TRADEOFF_ARMS
             fig = render_tradeoffs(*load_tradeoffs(*sources, variants=variants), variants=variants)

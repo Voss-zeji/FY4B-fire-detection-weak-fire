@@ -1,0 +1,619 @@
+{
+  "selection": "e5a830046ebb8f7e36bbb8ab999c18e287c210bf036cb9932aa2800d1e2b7eed",
+  "preregistration": "1b3ae00938d826dba89f97556c53d15e33b81c7c22f1ac9da37863ea7c8b569a",
+  "caches": {
+    "march": "21ba0c3d20948bc8e31dffedf0f8a8291fc856fe21291fc4d688f1a61f37d0fc",
+    "holdout": "0f0778bca01672f9db9d61079f0bdf8e79446129ed052ce0255a184e33f159b8",
+    "final_blind": "673d41f3123639698ef499cb20903a3621cbd11af59771ef74cd435f81034cfe",
+    "final_night_modis_terra": "5cb5e5ed555fd2439be51cb29be616c892e900ea20ca54f4e7412df2b4d319c2"
+  },
+  "cache_receipts": {
+    "march": "4662e769758f94d2ab7f4aeb53f08d2c6107a8c927ea6d5d82881593ea4fa404",
+    "holdout": "2045696aa015e32eeaaf356963347a3b440ec2dee9d0ec6cccd8a723ef8aa53f",
+    "final_blind": "b7fc68b5a2d749db97b5572653e6d0ec3775eae86cd39d09d592b2403edb7a26",
+    "final_night_modis_terra": "0fa740c7adace7ddc92c57bea064a3d29d468a58dc20ee2dd83103fc97decd37"
+  },
+  "drive_cache": "adbb24a02c01ca07d2f473993379e138100a2493f46ecff8e57c8f5b3ce1e111",
+  "drive_files": [
+    {
+      "id": "1-EgV2hIr4mUBpGjRTFWPvKQU16Yj33BB",
+      "filename": "modis_2024_Bhutan.csv",
+      "country": "Bhutan",
+      "sensor": "modis",
+      "bytes": 16746,
+      "sha256": "2cb91779124ba7848d58508a33fb661b3bdf8c399b16437fc5cc89765b648bbf",
+      "rows": 211,
+      "months": {
+        "2024-03": 58,
+        "2024-04": 53,
+        "2024-07": 0
+      }
+    },
+    {
+      "filename": "viirs-jpss1_2024_Dem_Rep_Korea.csv",
+      "country": "Dem_Rep_Korea",
+      "sensor": "viirs-jpss1",
+      "bytes": 172084,
+      "sha256": "de1654cdad8c80209cd288c0f10278ef2af0c73cc81c5966cacb5e8614dc4993",
+      "rows": 2114,
+      "months": {
+        "2024-03": 554,
+        "2024-04": 397,
+        "2024-07": 36
+      },
+      "id": "1-ohN4zpVrEMy921U3Vexp7GmvUZKwnTk"
+    },
+    {
+      "id": "11oloG-5iC8hCnGG0SgOhzpVD5mTUPh4c",
+      "filename": "modis_2024_Philippines.csv",
+      "country": "Philippines",
+      "sensor": "modis",
+      "bytes": 500711,
+      "sha256": "ae944d230088a4af96fc4b70da0a70b849451f7f9a13f03545eca7d86e9dcbcc",
+      "rows": 6318,
+      "months": {
+        "2024-03": 1477,
+        "2024-04": 2203,
+        "2024-07": 51
+      }
+    },
+    {
+      "filename": "modis_2024_Dem_Rep_Korea.csv",
+      "country": "Dem_Rep_Korea",
+      "sensor": "modis",
+      "bytes": 38421,
+      "sha256": "185c6e7e3e04b7ec28ca21aa9ee3f7edeb326f4c60b7530b15dde7eeaf0918ca",
+      "rows": 478,
+      "months": {
+        "2024-03": 184,
+        "2024-04": 87,
+        "2024-07": 7
+      },
+      "id": "14Edwgjpq60BDYViqnlsk8-tsF8fbzcpA"
+    },
+    {
+      "id": "15AEe-vkpB9X-UM6adxgnv-kwYrj-IgP-",
+      "filename": "viirs-snpp_2024_Lao_PDR.csv",
+      "country": "Lao_PDR",
+      "sensor": "viirs-snpp",
+      "bytes": 13936915,
+      "sha256": "df69898f8a01019d04e0ee3ec3b1b70d666d9e68fad552c1d9068ce1a741c407",
+      "rows": 175592,
+      "months": {
+        "2024-03": 43113,
+        "2024-04": 98082,
+        "2024-07": 7
+      }
+    },
+    {
+      "id": "15b2yPiFH9gkL3mblpaGRnsl9WobsWU4E",
+      "filename": "viirs-snpp_2024_Philippines.csv",
+      "country": "Philippines",
+      "sensor": "viirs-snpp",
+      "bytes": 3350389,
+      "sha256": "fcc54ff23ab33f33a2c68be0fd407763608ab94628610b7b9be2420961f9b260",
+      "rows": 42425,
+      "months": {
+        "2024-03": 11101,
+        "2024-04": 15463,
+        "2024-07": 75
+      }
+    },
+    {
+      "id": "16qoHbms_W2zQ1q71ACv4pxvJQI_2zN1D",
+      "filename": "viirs-snpp_2024_Taiwan.csv",
+      "country": "Taiwan",
+      "sensor": "viirs-snpp",
+      "bytes": 96990,
+      "sha256": "1f2d57c64d335858842ae23aed17256538eb966c0c31ed4e3384503779ec8aa8",
+      "rows": 1224,
+      "months": {
+        "2024-03": 208,
+        "2024-04": 103,
+        "2024-07": 100
+      }
+    },
+    {
+      "id": "19JLgSJFxP3DJk8HxFLx2tuUg63RBdaFN",
+      "filename": "viirs-jpss1_2024_India.csv",
+      "country": "India",
+      "sensor": "viirs-jpss1",
+      "bytes": 46389955,
+      "sha256": "4dc6c62485066902ee614d8f3fc63278f5259d37ba71050efb54e15ae2012cb8",
+      "rows": 578062,
+      "months": {
+        "2024-03": 103045,
+        "2024-04": 158442,
+        "2024-07": 2469
+      }
+    },
+    {
+      "id": "19mEuDG0dbKEiukjCM4CHWVP9SnAjaC8P",
+      "filename": "viirs-snpp_2024_India.csv",
+      "country": "India",
+      "sensor": "viirs-snpp",
+      "bytes": 43219694,
+      "sha256": "561c85c5eb63441bae042d6be8b79fd1052be154e3445f355ac5e1fb0451b48f",
+      "rows": 552312,
+      "months": {
+        "2024-03": 103369,
+        "2024-04": 154490,
+        "2024-07": 1403
+      }
+    },
+    {
+      "id": "19qD-6P29AEqZwmAkw29_spPTqVk_nTU1",
+      "filename": "viirs-jpss1_2024_Japan.csv",
+      "country": "Japan",
+      "sensor": "viirs-jpss1",
+      "bytes": 2174420,
+      "sha256": "4501aac731c4dd96b62bcd2350ace3f852f1597e36459a8faf6dcd9590e34ce6",
+      "rows": 26767,
+      "months": {
+        "2024-03": 2457,
+        "2024-04": 1650,
+        "2024-07": 2084
+      }
+    },
+    {
+      "id": "1BCU2bdqGFJ1CSLlp27sli9C2afHYY3vP",
+      "filename": "modis_2024_Lao_PDR.csv",
+      "country": "Lao_PDR",
+      "sensor": "modis",
+      "bytes": 3639386,
+      "sha256": "d94a7c85b0cbae040f925df10b4ee6cd953db24848e0e1c96ea059c760dd461f",
+      "rows": 45381,
+      "months": {
+        "2024-03": 9556,
+        "2024-04": 26899,
+        "2024-07": 6
+      }
+    },
+    {
+      "id": "1C6CmH-Qz9SNp27Bj-m7QZNU8g5MrVFNu",
+      "filename": "modis_2024_Taiwan.csv",
+      "country": "Taiwan",
+      "sensor": "modis",
+      "bytes": 24828,
+      "sha256": "c73de3d18cfd465b65ebb22f69cc352d74f330e993c947abde533665f700e09e",
+      "rows": 309,
+      "months": {
+        "2024-03": 46,
+        "2024-04": 25,
+        "2024-07": 67
+      }
+    },
+    {
+      "id": "1CghPyJTnVNQFT2Lm3JjS6eZEA9n0ynpK",
+      "filename": "viirs-jpss1_2024_Nepal.csv",
+      "country": "Nepal",
+      "sensor": "viirs-jpss1",
+      "bytes": 4522657,
+      "sha256": "6457dfbdfbb00cb16f33c7e0f33df874b66fd29dc012e00114d63e9e219704fe",
+      "rows": 56360,
+      "months": {
+        "2024-03": 4713,
+        "2024-04": 39286,
+        "2024-07": 3
+      }
+    },
+    {
+      "filename": "viirs-snpp_2024_Republic_of_Korea.csv",
+      "country": "Republic_of_Korea",
+      "sensor": "viirs-snpp",
+      "bytes": 526961,
+      "sha256": "a9f226e5b4dbf6e88028225a1ec225479bb4e9a2157107c313df0424e255483e",
+      "rows": 6648,
+      "months": {
+        "2024-03": 620,
+        "2024-04": 564,
+        "2024-07": 296
+      },
+      "id": "1H-BPE4anmOGNzbYlP6fQUCZT0-flf4UC"
+    },
+    {
+      "id": "1Ipc_IDlD9yrYBb5KLtcOUP3BoMs0prIv",
+      "filename": "modis_2024_Bangladesh.csv",
+      "country": "Bangladesh",
+      "sensor": "modis",
+      "bytes": 149070,
+      "sha256": "5eb40a73615d18b1899a0ed3884e6e40005c3ebc3b0d0b1dd484bf778a4788c4",
+      "rows": 1876,
+      "months": {
+        "2024-03": 141,
+        "2024-04": 1536,
+        "2024-07": 4
+      }
+    },
+    {
+      "id": "1ItQmwVnLV0EXkbBP5MP724UGNyrvyw2P",
+      "filename": "viirs-snpp_2024_Bhutan.csv",
+      "country": "Bhutan",
+      "sensor": "viirs-snpp",
+      "bytes": 63831,
+      "sha256": "0ec02ec9684a280bf3d133a61e79120a8623df5668eacf2bf4afd44a0d59a4f5",
+      "rows": 814,
+      "months": {
+        "2024-03": 263,
+        "2024-04": 224,
+        "2024-07": 2
+      }
+    },
+    {
+      "id": "1KYL7nitLm-xHRwrnEJ3RGqjq2Uy0ibUb",
+      "filename": "viirs-snpp_2024_Japan.csv",
+      "country": "Japan",
+      "sensor": "viirs-snpp",
+      "bytes": 1969392,
+      "sha256": "a2d3641ad5b2a07288ce7fcca17da697120f4bf353142b30b8117a4ad758d5d8",
+      "rows": 24856,
+      "months": {
+        "2024-03": 2381,
+        "2024-04": 1839,
+        "2024-07": 1628
+      }
+    },
+    {
+      "id": "1KZ8m2TK6IPVcaTe0HyFJeV8q5d9RU_X3",
+      "filename": "viirs-snpp_2024_Nepal.csv",
+      "country": "Nepal",
+      "sensor": "viirs-snpp",
+      "bytes": 4218206,
+      "sha256": "e493b5c9c7f9afa6539083e0d85c5effa273d7e934b7cf9256e535bc3d63709d",
+      "rows": 53913,
+      "months": {
+        "2024-03": 4300,
+        "2024-04": 37766,
+        "2024-07": 1
+      }
+    },
+    {
+      "filename": "viirs-jpss1_2024_Taiwan.csv",
+      "country": "Taiwan",
+      "sensor": "viirs-jpss1",
+      "bytes": 115181,
+      "sha256": "d0ca25f37096f6897ec9188107eb3258943e13b3b7728a1b0b9a8d26f5026482",
+      "rows": 1417,
+      "months": {
+        "2024-03": 206,
+        "2024-04": 132,
+        "2024-07": 200
+      },
+      "id": "1Ks8cSuxzi20-_FQApKqp9d4Hdjc05rdr"
+    },
+    {
+      "id": "1NHcvWLXHhbD3Tlcfpywy4llDchGpXIGx",
+      "filename": "viirs-snpp_2024_Sri_Lanka.csv",
+      "country": "Sri_Lanka",
+      "sensor": "viirs-snpp",
+      "bytes": 386150,
+      "sha256": "c01db1cebfb8fcc551904c66feeec4a77bd78b629e696e260e3835351d6fc9fd",
+      "rows": 4999,
+      "months": {
+        "2024-03": 1445,
+        "2024-04": 163,
+        "2024-07": 323
+      }
+    },
+    {
+      "id": "1O-0IL75Cpbr3KYPtolD7eB6xIeG9Iiyf",
+      "filename": "viirs-jpss1_2024_Lao_PDR.csv",
+      "country": "Lao_PDR",
+      "sensor": "viirs-jpss1",
+      "bytes": 13829594,
+      "sha256": "d70ad5a209b4ef0164f8a9c92e134dc207ad8e3f0a748fd258ec7da688316c19",
+      "rows": 169911,
+      "months": {
+        "2024-03": 39943,
+        "2024-04": 94178,
+        "2024-07": 23
+      }
+    },
+    {
+      "id": "1S7O0Tmv3bZ1MV6X90sHATNUGFrBWx567",
+      "filename": "viirs-jpss1_2024_Bangladesh.csv",
+      "country": "Bangladesh",
+      "sensor": "viirs-jpss1",
+      "bytes": 647052,
+      "sha256": "a3e8aaecfcdf966890d89893db5ae18aadbaf9a2cf8c17e8688063ec6330ff2a",
+      "rows": 8048,
+      "months": {
+        "2024-03": 648,
+        "2024-04": 5906,
+        "2024-07": 13
+      }
+    },
+    {
+      "id": "1SGfWE82gY-Qtg_oSED9hcxgzXUm09FxU",
+      "filename": "viirs-jpss1_2024_Philippines.csv",
+      "country": "Philippines",
+      "sensor": "viirs-jpss1",
+      "bytes": 3373413,
+      "sha256": "1f342d48130b4ece4b9711f7ee6fe3fb4c35b36ff447ac1ef185eefc3497621d",
+      "rows": 41652,
+      "months": {
+        "2024-03": 10783,
+        "2024-04": 15426,
+        "2024-07": 156
+      }
+    },
+    {
+      "id": "1X8UzU-q0-grfCJJUlmzOypup9ruEGQnx",
+      "filename": "modis_2024_Nepal.csv",
+      "country": "Nepal",
+      "sensor": "modis",
+      "bytes": 540892,
+      "sha256": "f896d421371ef562a967fa7cfe23c9184154ef09b3acbee787ec2403d2a2c39b",
+      "rows": 6860,
+      "months": {
+        "2024-03": 739,
+        "2024-04": 4386,
+        "2024-07": 0
+      }
+    },
+    {
+      "filename": "viirs-snpp_2024_Dem_Rep_Korea.csv",
+      "country": "Dem_Rep_Korea",
+      "sensor": "viirs-snpp",
+      "bytes": 161358,
+      "sha256": "5539062493e258fd4c53f267b683ca49838937c8c7f4faad972dad13eb4205a7",
+      "rows": 2032,
+      "months": {
+        "2024-03": 581,
+        "2024-04": 349,
+        "2024-07": 4
+      },
+      "id": "1XFPN4E17A0SwcqmkJK-hMliVPCOjI4wB"
+    },
+    {
+      "filename": "modis_2024_Republic_of_Korea.csv",
+      "country": "Republic_of_Korea",
+      "sensor": "modis",
+      "bytes": 86275,
+      "sha256": "68b5cdc6366714bd35b023772fefcb113007594ec84c0233d75f4b4c3ae6a3e2",
+      "rows": 1079,
+      "months": {
+        "2024-03": 105,
+        "2024-04": 62,
+        "2024-07": 85
+      },
+      "id": "1Z42Itj2tiFW_E8G-xu_JPavbEoWKDB_E"
+    },
+    {
+      "id": "1dxnGu0O17l3zd37duyhoxYzW8NEXESAz",
+      "filename": "viirs-snpp_2024_Pakistan.csv",
+      "country": "Pakistan",
+      "sensor": "viirs-snpp",
+      "bytes": 5205198,
+      "sha256": "598d2dcf9181fcd034a634ddf50945a238c352aac1f7473f36af29616b1a73f3",
+      "rows": 66543,
+      "months": {
+        "2024-03": 3313,
+        "2024-04": 3199,
+        "2024-07": 990
+      }
+    },
+    {
+      "id": "1hjWiVLTB-PDm61qDLoUBJMRcbf9DTczP",
+      "filename": "modis_2024_Pakistan.csv",
+      "country": "Pakistan",
+      "sensor": "modis",
+      "bytes": 972881,
+      "sha256": "7f02fa12a1f0dd548eca2f01281a6302d6d37fe7f659623cf016d32b2415c62b",
+      "rows": 12399,
+      "months": {
+        "2024-03": 885,
+        "2024-04": 502,
+        "2024-07": 214
+      }
+    },
+    {
+      "id": "1kaFcD0YcoUOUiQ3fF4JZ6MhxcrOaDRE5",
+      "filename": "modis_2024_India.csv",
+      "country": "India",
+      "sensor": "modis",
+      "bytes": 5822801,
+      "sha256": "8b4a7056fb7324c225b2792253980b964c0a3d4912d97302692a6b7b32d862de",
+      "rows": 74029,
+      "months": {
+        "2024-03": 14139,
+        "2024-04": 15735,
+        "2024-07": 329
+      }
+    },
+    {
+      "id": "1maSKIWWuPUMZl1NMyKaUfx3pgb9lssVs",
+      "filename": "modis_2024_Japan.csv",
+      "country": "Japan",
+      "sensor": "modis",
+      "bytes": 258885,
+      "sha256": "ee71460dfe93b6c5452a18f590f5aad2b774cfa115cbe9501e4bb77efe55354a",
+      "rows": 3236,
+      "months": {
+        "2024-03": 360,
+        "2024-04": 363,
+        "2024-07": 307
+      }
+    },
+    {
+      "id": "1nNeUtx9UyHwytBcFA2oRRwAY5fKov3YM",
+      "filename": "modis_2024_Sri_Lanka.csv",
+      "country": "Sri_Lanka",
+      "sensor": "modis",
+      "bytes": 42582,
+      "sha256": "d25d5a30f2c099087587fae7587744b3c4b0db7c5948eb729b26c6975d92a4c9",
+      "rows": 553,
+      "months": {
+        "2024-03": 75,
+        "2024-04": 19,
+        "2024-07": 116
+      }
+    },
+    {
+      "filename": "viirs-jpss1_2024_Republic_of_Korea.csv",
+      "country": "Republic_of_Korea",
+      "sensor": "viirs-jpss1",
+      "bytes": 582148,
+      "sha256": "1e950173aa36d776217a178b5be6b535699fb4e6cd949e03e35dc552258ef1f3",
+      "rows": 7164,
+      "months": {
+        "2024-03": 596,
+        "2024-04": 539,
+        "2024-07": 350
+      },
+      "id": "1ol7tBlmh1LcSbm0j0Cwlneifdf7hEtQq"
+    },
+    {
+      "id": "1qIpbKQFUp5lRgvAZE1xtgwwzimpIRRNf",
+      "filename": "viirs-jpss1_2024_Australia.csv",
+      "country": "Australia",
+      "sensor": "viirs-jpss1",
+      "bytes": 87165772,
+      "sha256": "29a615d6ec1adcf70e687ccd66a5ccdd39ab787203e606db37bea3b6f76d4aa2",
+      "rows": 1059409,
+      "months": {
+        "2024-03": 20448,
+        "2024-04": 93905,
+        "2024-07": 83018
+      }
+    },
+    {
+      "id": "1qZR2x3zHChv84dhKrkRzZL2A1tzHox_x",
+      "filename": "viirs-jpss1_2024_Sri_Lanka.csv",
+      "country": "Sri_Lanka",
+      "sensor": "viirs-jpss1",
+      "bytes": 460128,
+      "sha256": "e62b20b06a7c4b06993abfdd821e360741eea2e6baa2674d91cd2e5ccde9f89a",
+      "rows": 5802,
+      "months": {
+        "2024-03": 1607,
+        "2024-04": 172,
+        "2024-07": 650
+      }
+    },
+    {
+      "id": "1qsMd1g1MBLWsCO9F2JWcnVf7e-C4ecdj",
+      "filename": "viirs-snpp_2024_Australia.csv",
+      "country": "Australia",
+      "sensor": "viirs-snpp",
+      "bytes": 78623446,
+      "sha256": "5a99b9dcd82cd6d51df36da06eb4b7f504b3d80efeb1c4b2c4789153251983e0",
+      "rows": 979867,
+      "months": {
+        "2024-03": 21662,
+        "2024-04": 95721,
+        "2024-07": 55641
+      }
+    },
+    {
+      "id": "1v7NlYTznmZa3Cb9_nJzghAyWvqkugZeq",
+      "filename": "viirs-jpss1_2024_Pakistan.csv",
+      "country": "Pakistan",
+      "sensor": "viirs-jpss1",
+      "bytes": 5759831,
+      "sha256": "f5733a198ce5485f8a256a37197eb2b3e8e069687c74b36e6466fd69036fd0f2",
+      "rows": 71798,
+      "months": {
+        "2024-03": 3390,
+        "2024-04": 3708,
+        "2024-07": 1838
+      }
+    },
+    {
+      "id": "1vg9fcLTjUHLvgh0t2LYFPFCk1sIoOj9L",
+      "filename": "viirs-snpp_2024_Bangladesh.csv",
+      "country": "Bangladesh",
+      "sensor": "viirs-snpp",
+      "bytes": 633974,
+      "sha256": "529d46bcb849dbc6b1056be8d97cd39cc67e2b30f0cd1796b7fd29dbf447ddc6",
+      "rows": 8083,
+      "months": {
+        "2024-03": 679,
+        "2024-04": 5918,
+        "2024-07": 6
+      }
+    },
+    {
+      "id": "1xLgaK_galcLnoQSOQIuyRfoSbZ0DhTL_",
+      "filename": "viirs-jpss1_2024_Bhutan.csv",
+      "country": "Bhutan",
+      "sensor": "viirs-jpss1",
+      "bytes": 68009,
+      "sha256": "35c81d6209957494d8a158c5dff23eb8700a38ff0078f45958dbc574ede6dbb1",
+      "rows": 845,
+      "months": {
+        "2024-03": 253,
+        "2024-04": 217,
+        "2024-07": 2
+      }
+    },
+    {
+      "id": "1xRclbATrL_2Lkc0AKLtkeornG2N6fXBb",
+      "filename": "modis_2024_Australia.csv",
+      "country": "Australia",
+      "sensor": "modis",
+      "bytes": 18232002,
+      "sha256": "95dd19c6d7a0a062a85cf2ec7efaa18862b8cd9d2d2d53d78275cf7c5b0f26cc",
+      "rows": 223807,
+      "months": {
+        "2024-03": 4710,
+        "2024-04": 19496,
+        "2024-07": 16200
+      }
+    }
+  ],
+  "local_catalogs": {
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Cambodia.csv": "cbb0df46d276659070db33fdcd699bb67dc8a94d45fc239e48ca87f94250d846",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_China.csv": "634a59362daa0ac2e22514b0daf231267ced6cd57c91f9d99af3d202bdbab391",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Indonesia.csv": "ac90c680c1d0cd493b6997388ea5084037b2f1104c415a4570e4a05c6ef359d2",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Kazakhstan.csv": "44d737884d9e359119dab49e2d212d12be022dcefdb0afea93ba040e2ea30326",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Malaysia.csv": "0fe8e80d3d5e9bbf0d0ce9335574fbe35670e8304e8b2016fc873307ef466699",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Mongolia.csv": "ede254cc6e90d88d9eccc93b77bc2071c286063467f2002d74088d33dc0fff58",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Myanmar.csv": "11cd1c7c29f50481095ac56f15f60df1290fe9730979aead4d0c5a65956076d6",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Russian_Federation.csv": "806953b1d7d5c1ec90fb0673f66e8a20444cce0cf2204c5055fa5e427be35bc2",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Thailand.csv": "668fab2f7ac0b5f9e3d056f230b152de56da8d43164c569e05687360e8b22567",
+    "C:\\Users\\msi-beijing-home\\Downloads\\modis_2024_Vietnam.csv": "84a296d251d977f093e4e13eb19663d9cd845ce775a6cfe16a848bfe8d5a96be",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Cambodia.csv": "fb55c90bebd52db9f0940e8dd03e7e42cfc0ca93d9f8f0184387e1b8be12e074",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_China.csv": "f28343006cebe1a4f8dfccbcc8eb2ab5cb48ab715700305057870b7bcba31176",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Indonesia.csv": "23be16b48fb6ac3a21fd2130e66149d305af71c62bbb39e76a6a0632a9dd69bd",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Kazakhstan.csv": "5a3d8a92aeb3f654c1ff431a2b52e4eb44f7b1c16c42fa58fbcfaf36d819cfda",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Malaysia.csv": "0b1192e023ff3bcc6eb70cf5f4bbc321eed38ddfc6e7d049536d1ec159883e21",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Mongolia.csv": "9f6befc704d9545912371279d189e613e1acaeffc5aeb0999592a9872aa69c4b",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Myanmar.csv": "92426610711105b4b58a8f9f79919d8e6fd4cbb233a4a3711adb5608b1008c23",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Russian_Federation.csv": "bca0d8d9d8bb2b7c13de9e083b9c7cc76ed30a9d3d9515a77e6f575d7c484f14",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Thailand.csv": "2ca29f148a0ecc9233208350375eb31e85f6b1543b22875b00dcb7148b0b7c6d",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-snpp_2024_Vietnam.csv": "db16e34ff03f373ccca6d66b4b7f2472d1421dec6005f27ad6b2766133b91f04",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Cambodia.csv": "d804010333be8479010b01922ed852dc47a118f4f3d4d9fbde5f591f80e4fa2f",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_China.csv": "21ca54921e8cebbe5fa4bac318a92097a6bafc6454dd924c662d08646e01f48f",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Indonesia.csv": "f978dc06ac3d14c3852ab3a0410422346678a4f221179d8f2f891695caeeaaad",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Kazakhstan.csv": "c822f0a8a1bd82da7f10d7de77b15b98a785b441f5ef92276c4e7a5776698a50",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Malaysia.csv": "5109c8f0cf8aaf4e30d3eea11db578063dcaf1d0bf554dfafa3d2ce7587e606e",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Mongolia.csv": "5417b55ae2d259c499a2309258bad4630c2e9a1fd2b66aee00c90b28b12a824c",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Myanmar.csv": "a8da8d3a1ff5d70ca156af8f515bf9105de6adaac191363f15f826438aaffe75",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Russian_Federation.csv": "db72ed0c4bce4cce06082a66dd9481a12dc7acf774d1d7181d73913b816f4bc3",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Thailand.csv": "dab18e541f924cc07e2d2beba7efa9a409a2ba923774fb2cad5840fb8865303b",
+    "C:\\Users\\msi-beijing-home\\Downloads\\viirs-jpss1_2024_Vietnam.csv": "d91d5a470ddeab7c2edac604aec4669a80d9633b241196f667d0c5e84e878897",
+    "D:\\playground\\jobs\\2026-04\\J-20260412-001-fy4b-super-resolution\\data\\experiments\\ch07_r1\\stage4-20261104-v1\\labels\\firms\\extracted\\fire_archive_SV-C2_837468.csv": "b52d9dad1fd478a886df25b66d85e0a01d3744f969e9d1e8fe81cd0356ac0ee8",
+    "D:\\playground\\jobs\\2026-04\\J-20260412-001-fy4b-super-resolution\\data\\experiments\\ch07_r1\\stage4-20261104-v1\\labels\\firms\\extracted\\fire_archive_J1V-C2_837466.csv": "c2bb03d6f1de0ab14b1e918c3a1f8eef506a7a6713d10110c9893dce93eea76c",
+    "D:\\playground\\jobs\\2026-04\\J-20260412-001-fy4b-super-resolution\\data\\experiments\\ch07_r1\\stage4-20261104-v1\\labels\\firms\\extracted\\fire_archive_J2V-C2_837467.csv": "d684d97e37e80440022115cb50807cb8dccd6bf410b5ee7e0942f0793362ee66",
+    "C:\\Users\\msi-beijing-home\\Downloads\\DL_FIRE_M-C61_860236.zip": "548417c185c0a295f2429126ebab0a966e949cb849616b936b83a9dbc9510655"
+  },
+  "outputs": {
+    "stage5d_comparison.csv": "ed1b1d40dd52e81d9e095ffed0e3783845a70c5bb3fdc042352908814c2d4dad",
+    "stage5d_intervals.csv": "a9f74268fbc628f18fd77300e5f54d58a37ebef77ab68b6b1164a34271afbe47",
+    "stage5d_spatial_439.csv": "8beb85fb16fe1904808953d4771f93d6eb884e610a14ba45f2de3d6d6f4f02e3",
+    "stage5d_multisensor_audit.csv": "979986297a4b212bef10241f58a6fd6b40cf8c6aecfb4ec615e566f811775031",
+    "stage5d_modis_terra_night.csv": "3e32f5e64c1fdad2b2f44cfa0c5ac221226782255b7f457de0c3310eaf0f1189"
+  },
+  "bootstrap": {
+    "dates": "paired UTC-date blocks",
+    "draws": 10000,
+    "seed": 19
+  },
+  "sources": {
+    "D:\\playground\\jobs\\2026-12\\J-20261203-001-fy4b-fire-detection\\src\\module3\\multiframe_catalog.py": "dc89a046710f7246f00052df89cb3d0df57f8b0078f03ba5a8081f45877a2f68",
+    "D:\\playground\\jobs\\2026-12\\J-20261203-001-fy4b-fire-detection\\src\\module3\\multiframe_metrics.py": "ce36956291734f010029f0f7156f72cb235275b232a2d51466f0b6a7de1a6974",
+    "D:\\playground\\jobs\\2026-12\\J-20261203-001-fy4b-fire-detection\\src\\module3\\multiframe_model.py": "cc7d9ef18210f87303f7b10af340725d4a165738b20ad2643c74598b690b319b"
+  },
+  "evaluation_source": "2e7836b36c48c5101504b5d5910f5a1debfd849a2ebc7f30e5c1c5b02be7d004"
+}

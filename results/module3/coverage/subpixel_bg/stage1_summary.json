@@ -1,0 +1,70 @@
+{
+  "stage": 1,
+  "manifest": "G:\\01_FY卫星档案\\FY4B\\AGRI\\03_试验样本与特征\\fy4b_fire_expansion\\manifest.json",
+  "sha256": "cbf4f40ee46707a053b5d24ba619c51a4d73d5f77255903e4b5e8473d3bf0af1",
+  "totals": {
+    "multiday_cache": {
+      "windows": 433,
+      "bytes": 115858982,
+      "slots": 3140,
+      "cells": 8694448,
+      "clear_days": 18069512,
+      "md1": 6068948,
+      "md3": 3028618,
+      "windows_md1": 403
+    },
+    "fit_windows": {
+      "windows": 552,
+      "bytes": 960063479,
+      "slots": 3176,
+      "edge": 1222861,
+      "short_lt2": 2203420,
+      "short_lt2_md1": 1873142,
+      "high_vza": 2840471,
+      "positive": 29184,
+      "faint": 9244,
+      "weak": 21777,
+      "strong": 7407,
+      "isolated": 4056,
+      "background": 5620449,
+      "unknown": 169388,
+      "backgrounds_only": 8,
+      "bg_edge": 1190980,
+      "bg_short_lt2": 2132528,
+      "cells": 5819021,
+      "clear_days": 13279729,
+      "md1": 4691042,
+      "md3": 2420543,
+      "windows_md1": 495
+    },
+    "ssl_background": {
+      "windows": 555,
+      "bytes": 966527480,
+      "slots": 3558,
+      "edge": 1974031,
+      "short_lt2": 3655843,
+      "short_lt2_md1": 3034283,
+      "high_vza": 2819516,
+      "ssl_target": 7773184,
+      "cells": 7774679,
+      "clear_days": 16850704,
+      "md1": 6307932,
+      "md3": 2971864,
+      "windows_md1": 522
+    }
+  },
+  "spatial_night": {
+    "windows": 37,
+    "supported_windows": 25,
+    "cells": 214229,
+    "missing": 154882,
+    "md1": 153481,
+    "md3": 141506,
+    "archive": 0,
+    "row_or_fill": 142027,
+    "other_thermal": 0,
+    "creation": 0,
+    "cloud_or_dqf": 11569,
+    "remaining": 1286
+  }
+}

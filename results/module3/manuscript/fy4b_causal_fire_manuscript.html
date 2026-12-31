@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics-Guided Causal Spatio-Temporal Active Fire Detection from Geostationary FY-4B/AGRI Observations Across Diurnal Cycles</title>
+<style>
+:root{
+  --ink:#172837;
+  --text:#202b33;
+  --accent:#006961;
+  --blue:#1b5583;
+  --muted:#51626e;
+  --rule:#c2cfd8;
+  --tint:#eef6f5;
+  --soft:#f7fafb;
+  --sans:Helvetica,Arial,"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC",serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--text);font:16.8px/1.76 var(--serif);text-rendering:optimizeLegibility}
+article{width:min(100% - 48px,1040px);margin:auto;padding:28px 0 64px}
+p,h2,h3,h4,ol,ul,.eq,.highlights,.box,footer{max-width:830px;margin-inline:auto}
+p{margin-block:.8em;text-align:justify;hyphens:auto;overflow-wrap:anywhere}
+html[lang="zh-CN"] p{line-height:1.88;hyphens:none}
+a{color:var(--blue);text-decoration-thickness:.7px;text-underline-offset:.2em;text-decoration-color:#9ab6c9}
+a:hover,button:hover{color:var(--accent)}
+header,nav,.journal,.key,h2,h3,h4,figcaption,caption,.note,table,button,footer,.highlights,.figlinks,.meta-bar{font-family:var(--sans)}
+.journal{display:flex;align-items:center;gap:12px;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);padding:10px 0;font-size:12.5px;letter-spacing:.05em;color:var(--accent)}
+.journal .targets{color:var(--muted);letter-spacing:.01em;margin-right:auto}
+.journal time{color:var(--muted);font-variant-numeric:tabular-nums}
+.langswitch{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:3px;padding:4px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.langswitch:hover{background:var(--tint)}
+h1{margin:30px auto 12px;max-width:920px;text-align:center;color:var(--ink);font:700 clamp(24px,2.9vw,34px)/1.28 var(--serif);letter-spacing:-.015em}
+html[lang="zh-CN"] h1{font-family:var(--sans);line-height:1.38}
+.subtitle{max-width:830px;margin:0 auto 20px;text-align:center;color:var(--muted);font:italic 17px/1.45 var(--serif)}
+.meta-bar{max-width:830px;margin:0 auto 18px;text-align:center;font-size:13px;color:var(--muted)}
+nav{border-block:1px solid var(--rule);padding:10px 4px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 20px;font-size:13.5px}
+nav a{text-decoration:none;color:var(--ink)}
+nav a:hover{color:var(--accent)}
+.figlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 16px;margin:12px auto 22px;font-size:13px}
+.highlights{background:var(--soft);border-left:3.5px solid var(--accent);padding:14px 20px;margin:22px auto 24px}
+.highlights h3{margin:0 0 8px;font-size:14.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.highlights ul{margin:0;padding-left:1.25em;font-size:14.2px;line-height:1.6}
+.highlights li{margin-block:.28em}
+.abstract{margin:22px auto 12px;max-width:830px}
+.abstract h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.abstract p{font-size:16px;line-height:1.72}
+.key{font-size:13.5px;color:var(--muted);margin-top:10px}
+.key strong{color:var(--ink)}
+h2{margin:2.05em auto .7em;color:var(--ink);font-size:21.5px;line-height:1.3;border-bottom:1px solid #e4ecef;padding-bottom:4px;break-after:avoid}
+h2 .sec{color:var(--accent);margin-right:.48em}
+h3{margin:1.55em auto .45em;color:var(--ink);font-size:17px;line-height:1.4;break-after:avoid}
+sup.cite{font:11.5px var(--sans);line-height:0;vertical-align:super;white-space:nowrap}
+sup.cite a{text-decoration:none;color:var(--blue)}
+.eq{display:flex;justify-content:center;align-items:center;position:relative;gap:12px;font:18.5px/1.65 "Cambria Math",Georgia,serif;margin:1em auto;padding:6px 46px 6px 10px;background:#fbfdfd;border-radius:3px}
+.eq small{position:absolute;right:8px;font:14px var(--sans);color:var(--muted)}
+.eq math{font-family:"Cambria Math",math}
+figure{margin:30px auto 26px;max-width:970px;break-inside:avoid}
+figure>a{display:block;cursor:zoom-in;border:1px solid #e5ecef;border-radius:2px;overflow:hidden;background:#fff}
+figure img{display:block;width:100%;height:auto}
+figcaption{margin-top:9px;padding-top:8px;border-top:1px solid var(--rule);font-size:13.8px;line-height:1.62;color:#334652}
+figcaption b{color:var(--accent);margin-right:.4em}
+.table{margin:24px auto 8px;max-width:970px;overflow-x:auto;break-inside:avoid}
+table{width:100%;border-collapse:collapse;border-top:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink);font-size:13.8px;line-height:1.48;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;padding:0 0 8px;font-size:14.8px;color:var(--ink)}
+caption b{color:var(--accent);margin-right:.45em}
+thead{border-bottom:1px solid #6b7f8c;color:var(--ink)}
+th,td{padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,.left{text-align:left}
+tbody tr.group{border-top:1px solid var(--rule)}
+tbody tr.highlight{background:var(--tint);color:#0b4b46;font-weight:600}
+.words td,.words th{white-space:normal;vertical-align:top;text-align:left}
+.note{max-width:970px;margin:4px auto 22px;font-size:12.8px;line-height:1.56;color:var(--muted)}
+.refs{font:13.8px/1.6 var(--serif);padding-left:1.7em;max-width:830px;margin-inline:auto;overflow-wrap:anywhere}
+.refs li{margin-bottom:.42em;padding:.15em .2em}
+.refs li:target{background:#fff5d9}
+.decl p{font-size:14.8px;line-height:1.66}
+footer{margin-top:34px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+dialog{border:0;padding:0;max-width:98vw;width:1520px;max-height:96vh;overflow:hidden;border-radius:4px;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(12,24,33,.8)}
+.tools{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#f4f8fa;border-bottom:1px solid var(--rule);font:13.5px var(--sans)}
+.tools strong{margin-right:auto;color:var(--ink)}
+.tools button,.tools a.btn{border:1px solid #8ea6b5;border-radius:3px;padding:5px 11px;background:#fff;color:var(--blue);font:13px var(--sans);text-decoration:none;cursor:pointer}
+.window{overflow:auto;max-height:calc(96vh - 54px);padding:8px;background:#fff}
+.window img{display:block;width:100%;height:auto;margin:auto;cursor:zoom-in}
+.window.zoom img{width:min(3200px,220%);cursor:zoom-out}
+html[lang="en"] .zh-view,html[lang="zh-CN"] .en-view{display:none!important}
+@media(max-width:720px){
+  article{width:calc(100% - 28px);padding:16px 0 40px}
+  body{font-size:15.5px}
+  p{text-align:left}
+  table{font-size:12.5px}
+  th,td{padding:5px 6px}
+}
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{font-size:10.2pt;line-height:1.58}
+  article{width:100%;margin:0;padding:0}
+  nav,.figlinks,.langswitch,dialog,footer{display:none}
+  figure,.table{margin:12pt 0;max-width:100%}
+  table,figcaption,.note,.refs{font-size:8.6pt}
+  th,td{padding:2.8pt 4pt}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== ENGLISH MANUSCRIPT (PRIMARY TARGET-JOURNAL DRAFT) ==================== -->
+<article id="en-top" class="en-view" lang="en">
+<header>
+  <div class="journal">
+    <span>RESEARCH ARTICLE</span>
+    <span class="targets">Target Venues: Journal of Remote Sensing · ISPRS P&amp;RS · RSE · IEEE TGRS</span>
+    <time datetime="2026-12-31">31 December 2026</time>
+    <button type="button" class="langswitch" data-switch="zh-CN">切换中文版</button>
+  </div>
+  <h1>Physics-Guided Causal Spatio-Temporal Active Fire Detection from Geostationary FY-4B/AGRI Observations Across Diurnal Cycles</h1>
+  <p class="subtitle">Addressing Solar Warming, Nighttime Low-Signal Contrast, and Pixel-Spillover Halos at Zero Temporal Latency</p>
+  <div class="meta-bar">Author(s) withheld for peer review · Draft manuscript formatted for top-tier remote sensing journals</div>
+  <nav aria-label="Contents">
+    <a href="#en-intro">1. Introduction</a>
+    <a href="#en-data">2. Study Area &amp; Data</a>
+    <a href="#en-method">3. Methodology</a>
+    <a href="#en-exp">4. Experimental Design</a>
+    <a href="#en-results">5. Results</a>
+    <a href="#en-discussion">6. Discussion</a>
+    <a href="#en-conclusion">7. Conclusion</a>
+    <a href="#en-refs">References</a>
+  </nav>
+  <div class="figlinks" aria-label="Figures">
+    <a href="#en-fig1">Fig. 1 Framework</a>
+    <a href="#en-fig2">Fig. 2 Study Area</a>
+    <a href="#en-fig3">Fig. 3 Regional Visuals</a>
+    <a href="#en-fig4">Fig. 4 Ablation &amp; Physics</a>
+    <a href="#en-fig5">Fig. 5 SOTA &amp; FHS</a>
+    <a href="#en-fig6">Fig. 6 Spatial Accuracy</a>
+    <a href="#en-fig7">Fig. 7 FRP &amp; Cross-Sensor</a>
+  </div>
+</header>
+
+<section class="highlights" aria-label="Highlights">
+  <h3>Highlights</h3>
+  <ul>
+    <li>Physics-guided causal framework CPST-Fire detects diurnal FY-4B fires at 0 min lag.</li>
+    <li>Self-supervised background lowers 3.75 μm RMSE from 1.443 K to 0.768 K.</li>
+    <li>Solar detrending and halo-aware sharpening raise daytime strict F1 by +4.05 pp.</li>
+    <li>Outperforms six 2025–2026 baselines and yields 5× higher macro F1 than FY-4B FHS.</li>
+    <li>Operational 1-cell F1 reaches 0.812–0.903 with 93.1% ±1 h multisensor precision.</li>
+  </ul>
+</section>
+
+<section class="abstract">
+  <h3>Abstract</h3>
+  <p>Continuous geostationary fire monitoring enables rapid tracking of wildfire ignition and diurnal evolution, yet active fire detection from 2–4 km thermal infrared imagery remains limited by three coupled challenges: daytime synchronous solar heating and cloud-edge flicker, nighttime low-contrast subpixel burning under cooling backgrounds, and coarse-pixel spillover halos that degrade exact fire-core localization. We present CPST-Fire, a zero-latency causal physics-guided spatio-temporal active fire detection framework designed for 15-minute Fengyun-4B Advanced Geostationary Radiation Imager (FY-4B/AGRI) observations across full diurnal cycles. CPST-Fire integrates four complementary components: (i) self-supervised blind-spot background reconstruction paired with subpixel 3.75 μm radiance residuals, (ii) causal five-frame (60-minute) temporal aggregation using only historical and current scans, (iii) daytime regional solar-warming detrending with 3×3 and 5×5 spatial peak sharpening, and (iv) a three-backbone 2D+T ensemble trained with explicit one-cell halo hard negatives and calibrated local peak-contrast fusion. Evaluated against polar-orbiting VIIRS and MODIS reference products across multi-year East and Southeast Asian fire seasons under strict spatial and temporal holdout protocols, CPST-Fire consistently outperforms six recent 2025–2026 deep-learning and adaptive-fusion baselines as well as the operational FY-4B Fire and Hotspot (FHS) product. On the independent 2026 evaluation cohort, CPST-Fire achieves a diurnal macro strict F1 of 0.3787 (+5.78 percentage points over the contextual residual baseline and +3.37 percentage points over the strongest competing literature method), boosts daytime strict F1 by +4.05 percentage points over causal multi-frame fusion while cutting nighttime background false alarms by 66.3% relative to the baseline, and reaches operational 1-cell F1 scores of 0.812 (nighttime FRP ≥ 3 MW), 0.846 (daytime FRP ≥ 10 MW), and 0.903 (nighttime FRP ≥ 10 MW). Against the operational FY-4B FHS product over the cross-year 2024 benchmark, CPST-Fire improves diurnal macro strict F1 fivefold (0.2125 vs. 0.0426; +16.99 percentage points, 95% confidence interval +13.64 to +18.69 percentage points). Broad ±1 h multisensor cross-verification confirms 93.1% practical precision on independent 2026 alerts, demonstrating that coupling explicit radiative physics with causal halo-aware deep learning provides an accurate, generalizable foundation for operational geostationary fire monitoring.</p>
+  <p class="key"><strong>Keywords:</strong> Active fire detection; Geostationary remote sensing; FY-4B/AGRI; Spatio-temporal deep learning; Self-supervised background reconstruction; Halo suppression; VIIRS and MODIS validation</p>
+</section>
+
+<h2 id="en-intro"><span class="sec">1</span>Introduction</h2>
+<p>Wildfires exert profound impacts on terrestrial carbon budgets, atmospheric composition, ecosystem resilience, and human exposure to smoke across local to continental scales<sup class="cite">[<a href="#ref1">1</a>–<a href="#ref3">3</a>]</sup>. Capturing the complete diurnal lifecycle of active fires—from daytime convective escalation to low-intensity nocturnal smoldering and overnight fireline persistence—requires high-frequency satellite observations<sup class="cite">[<a href="#ref4">4</a>–<a href="#ref6">6</a>]</sup>. Polar-orbiting sensors such as the Moderate Resolution Imaging Spectroradiometer (MODIS) and the Visible Infrared Imaging Radiometer Suite (VIIRS) deliver high spatial sensitivity (375 m to 1 km) and serve as global reference standards for active fire inventories<sup class="cite">[<a href="#ref7">7</a>–<a href="#ref9">9</a>]</sup>, but their limited revisit frequency leaves wide temporal gaps between overpasses. Geostationary meteorological imagers—including GOES-ABI, Himawari-AHI, Meteosat MTG-FCI, and Fengyun-4B (FY-4B) AGRI—close this temporal gap with 10- to 15-minute full-disk observations, making them indispensable for near-real-time wildfire surveillance and diurnal fire radiative power (FRP) estimation<sup class="cite">[<a href="#ref10">10</a>–<a href="#ref14">14</a>]</sup>.</p>
+
+<p>Despite this temporal advantage, accurate pixel-level active fire recognition from 2–4 km geostationary thermal infrared imagery remains challenging across both daytime and nighttime regimes. First, during daytime, rapid solar heating of bare soils, reflective cloud edges, and sunglint produce widespread 3.75 μm brightness-temperature elevations that mimic subpixel combustion, forcing single-frame contextual detectors into severe precision–recall trade-offs<sup class="cite">[<a href="#ref15">15</a>,<a href="#ref16">16</a>]</sup>. Second, at night, subpixel fires of low radiative power contribute only weak thermal increments above a rapidly cooling surface; spatially heterogeneous backgrounds and transient sensor noise readily obscure faint thermal anomalies<sup class="cite">[<a href="#ref9">9</a>,<a href="#ref17">17</a>]</sup>. Third, the coarse spatial footprint and sensor point-spread function (PSF) of geostationary mid-infrared channels cause thermal radiance from an intense fire core to spill into adjacent 1-cell neighbors, creating bright "halo" pixels<sup class="cite">[<a href="#ref18">18</a>,<a href="#ref19">19</a>]</sup>. Without explicit center-versus-halo discrimination, both physics-based and deep-learning detectors inflate alert footprints around active clusters and degrade exact localization accuracy<sup class="cite">[<a href="#ref20">20</a>]</sup>.</p>
+
+<p>Over the past decade, geostationary active fire algorithms have evolved from static or contextual brightness-temperature thresholding<sup class="cite">[<a href="#ref10">10</a>,<a href="#ref11">11</a>,<a href="#ref14">14</a>]</sup> to multi-temporal Kalman filtering<sup class="cite">[<a href="#ref21">21</a>]</sup>, spatiotemporal contextual fusion<sup class="cite">[<a href="#ref22">22</a>–<a href="#ref24">24</a>]</sup>, and deep neural networks<sup class="cite">[<a href="#ref25">25</a>–<a href="#ref28">28</a>]</sup>. Recent 2025–2026 top-journal advances exemplify this rapid progress: multi-scale spatio-temporal feature networks (MSSTF)<sup class="cite">[<a href="#ref29">29</a>]</sup>, class-imbalance-aware deep architectures (GUARD-Net)<sup class="cite">[<a href="#ref30">30</a>]</sup>, Transformer-based small-fire temporal trackers (LEAP-Transformer)<sup class="cite">[<a href="#ref31">31</a>]</sup>, all-day spatiotemporal fusion algorithms (ASFWDA)<sup class="cite">[<a href="#ref32">32</a>]</sup>, dynamic context-adaptive fusion frameworks (DCAF)<sup class="cite">[<a href="#ref33">33</a>]</sup>, and enhanced geostationary Fire Thermal Anomaly algorithms (MTG-FCI FTA)<sup class="cite">[<a href="#ref12">12</a>]</sup>. Nevertheless, critical gaps persist when these paradigms are applied operationally to FY-4B/AGRI across heterogeneous Asian fire regimes. Methods that rely on symmetric future-frame checks (such as +15 min temporal vetoes) incur operational latency and suppress transient ignitions; purely end-to-end neural networks frequently overfit regional thermal baselines and suffer sharp precision drops under cross-year or spatial transfer; and standard binary fire labels fail to penalize 1-cell halo spillover explicitly. Meanwhile, operational products such as the official FY-4B Fire and Hotspot (FHS) algorithm adopt conservative thresholds that suppress false alarms at the expense of severe omission of moderate and weak fires, particularly at night<sup class="cite">[<a href="#ref13">13</a>,<a href="#ref34">34</a>]</sup>.</p>
+
+<p>To overcome these limitations, we develop <strong>CPST-Fire</strong> (<em>Causal Physics-guided Spatio-Temporal Fire detection</em>), a zero-latency diurnal active fire recognition framework tailored to FY-4B/AGRI 15-minute observations. Rather than treating geostationary fire recognition as a purely black-box segmentation problem or relying on hand-crafted static thresholds, CPST-Fire couples explicit radiative physics with causal multi-frame deep learning and halo-aware spatial sharpening. The main contributions of this study are fourfold:</p>
+<ol>
+  <li><strong>Self-supervised background reconstruction and subpixel thermal residuals (SSB):</strong> We replace fixed annular background statistics with a blind-spot self-supervised estimator conditioned on multi-day prior temperatures and 10.8 μm thermal context, substantially reducing 3.75 μm background estimation error even when short-term history is disrupted by clouds.</li>
+  <li><strong>Zero-latency causal spatio-temporal aggregation (CTA) and daytime solar-detrended peak sharpening (SD-SPS):</strong> We combine strictly causal 60-minute (five-frame) physical sequences with daytime regional synchronous solar-warming detrending and 3×3/5×5 local spatial Laplacian contrast, decoupling true point-like combustion from synchronous solar heating and cloud-edge flicker.</li>
+  <li><strong>Halo-aware multi-backbone ensemble with calibrated spatial ranking:</strong> We train three complementary 2D+T neural architectures with explicit 1-cell halo hard-negative supervision and anchor their 3×3 peak-contrast predictions via date-blocked calibration, simultaneously improving fire-core localization and suppressing spurious halos and background false alarms.</li>
+  <li><strong>Comprehensive multi-year, multi-sensor, and spatial benchmarking:</strong> We conduct a strictly leakage-controlled evaluation across two fire seasons (2024 and 2026), spatial holdout zones, and an independent 2026 test cohort, benchmarking CPST-Fire against six 2025–2026 state-of-the-art methods, the official FY-4B FHS product, and multi-source VIIRS and MODIS reference observations across statistical, FRP-stratified, and spatial dimensions.</li>
+</ol>
+
+<h2 id="en-data"><span class="sec">2</span>Study Area and Data</h2>
+<h3>2.1 Study Area and Geostationary FY-4B/AGRI Observations</h3>
+<p>Our study domain spans active fire belts across East and Southeast Asia within the viewing disk of FY-4B (stationed near 105°E), encompassing two contrasting biogeographic fire regimes: spring agricultural and boreal–temperate forest fires across northern mid-latitudes (approximately 38°N–55°N, 105°E–135°E) and intense dry-season tropical forest, shrubland, and cropland burning across mainland Southeast Asia and southern China (approximately 8°N–26°N, 92°E–112°E) (Fig. 2a). These regimes exhibit markedly different fuel loads, cloud cover frequencies, diurnal surface heating amplitudes, and viewing geometries, providing a rigorous testbed for algorithm generalization.</p>
+
+<p>We utilize Level-1 full-disk radiance data and Level-2 Cloud Mask (CLM) products from FY-4B/AGRI at 15-minute nominal cadence<sup class="cite">[<a href="#ref13">13</a>,<a href="#ref34">34</a>]</sup>. The mid-wave infrared channel at 3.75 μm (2 km nadir spatial resolution) provides primary sensitivity to subpixel high-temperature combustion, while the long-wave thermal infrared channel at 10.8 μm (4 km nadir resolution, co-registered onto the native 2 km grid) characterizes unburned land surface temperature and cloud contamination. Solar zenith angle (SZA), viewing zenith angle (VZA), and shortwave optical context channels support diurnal stratification (daytime SZA &lt; 90°, nighttime SZA ≥ 90°) and glint/cloud-edge characterization. Quality control retains clear-sky inland pixels with VZA &lt; 80° and valid CLM flags, while recording cloud-adjacent clear pixels as an explicit cloud-edge stratum. All temporal inputs strictly follow a causal 60-minute history window (<span class="math">t − 60</span> to <span class="math">t</span> min; five scans at 15-minute steps) augmented by causal multi-day prior-date background composites acquired 18 h to 10 days before the target scan within ±45 min of the same UTC time of day.</p>
+
+<h3>2.2 Polar-Orbiting Reference Products (VIIRS and MODIS) and Operational FY-4B FHS</h3>
+<p>Independent active fire evaluation relies on two widely validated classes of polar-orbiting thermal anomaly products—<strong>VIIRS</strong> (375 m) and <strong>MODIS</strong> (1 km)—together with the official geostationary operational product <strong>FY-4B FHS</strong> (2 km)<sup class="cite">[<a href="#ref7">7</a>,<a href="#ref8">8</a>,<a href="#ref34">34</a>]</sup>. Because polar-orbiting satellites pass over the study region at orbital times that differ from FY-4B scan instants and from one another, all cross-sensor pairings match each FY-4B observation to polar-orbiting detections using actual scan-line acquisition timestamps within the nearest temporal window. Specifically, primary strict evaluation pairs FY-4B pixels with synchronous VIIRS detections within ±7.5 min (half the FY-4B scan interval), assigning each native 2 km cell its maximum matched FRP to stratify fires into all active fires, moderate-to-strong fires (FRP ≥ 3 MW), and strong fires (FRP ≥ 10 MW).</p>
+
+<p>To account for orbital timing offsets between polar and geostationary platforms and to evaluate alerts that lack a synchronous overpass match, we incorporate additional multi-window VIIRS and MODIS active fire records spanning ±30 min, ±1 h, ±12 h, and ±24 h around each FY-4B scan, as well as dedicated nighttime windows coinciding with MODIS overpasses where synchronous VIIRS coverage is absent. For operational benchmarking over the 2024 cross-year cohort, we directly evaluate the official FY-4B Level-2 FHS product (matching 100% of the 71 unique scans across all 312 windows and verifying official data quality flags across 991,660 common valid pixels), ensuring an exact pixel-for-pixel comparison under identical reference criteria.</p>
+
+<figure id="en-fig2">
+  <a href="#viewer" data-file="fig02_study_area_and_coverage.png" aria-label="Enlarge Figure 2">
+    <img src="figures/fig02_study_area_and_coverage.png" alt="Study area spatial coverage and time-separated evaluation protocol">
+  </a>
+  <figcaption><b>Fig. 2.</b> Spatial domain and spatio-temporal evaluation structure across East and Southeast Asia. <b>(a)</b> Distribution of training/calibration, development, cross-year March 2024 test, spatial holdout, regional 2026 holdout, and independent 2026 test windows overlaid on 2°×2° polar-orbiting VIIRS/MODIS reference fire density (log scale). <b>(b)</b> Temporal separation across the 2024 and 2026 fire seasons illustrating the leakage-free model locking boundary and multi-source VIIRS, MODIS, and FY-4B FHS reference coverage.</figcaption>
+</figure>
+
+<h2 id="en-method"><span class="sec">3</span>Methodology</h2>
+<h3>3.1 Overview of the CPST-Fire Framework</h3>
+<p>Fig. 1 presents the end-to-end architecture of CPST-Fire. Operating strictly on five causal FY-4B/AGRI frames (<span class="math">t − 60</span> to <span class="math">t</span> min, 0 min operational latency), CPST-Fire routes multi-spectral observations through two synergistic pathways: a <em>physics-guided feature pathway</em> that reconstructs unburned thermal backgrounds, isolates subpixel radiance anomalies, removes regional daytime solar warming, and sharpens local spatial peaks; and a <em>deep spatio-temporal pathway</em> that aggregates five-frame causal dynamics via a three-backbone 2D+T neural ensemble supervised with explicit 1-cell halo hard negatives. Finally, a calibrated diurnal fusion module combines local 3×3 peak-contrast descriptors with the deep ensemble outputs to emit crisp real-time fire alerts.</p>
+
+<figure id="en-fig1">
+  <a href="#viewer" data-file="fig01_framework_overview.png" aria-label="Enlarge Figure 1">
+    <img src="figures/fig01_framework_overview.png" alt="CPST-Fire methodological framework overview">
+  </a>
+  <figcaption><b>Fig. 1.</b> Overview of the CPST-Fire zero-latency causal active fire detection framework. Five consecutive causal FY-4B/AGRI scans (t − 60 to t min) and causal multi-day priors feed a physics-guided feature pathway (SSB and SD-SPS) and a deep spatio-temporal pathway (CTA and a three-backbone 2D+T five-fold ensemble trained with explicit 1-cell halo hard negatives), fused through calibrated diurnal 3×3 peak-contrast ranking.</figcaption>
+</figure>
+
+<h3>3.2 Self-Supervised Background Reconstruction and Subpixel Radiance Residual (SSB)</h3>
+<p>Conventional contextual detectors estimate the fire-free 3.75 μm brightness temperature using a fixed surrounding ring, which suffers high variance over heterogeneous terrain, coastlines, and cloud edges. In CPST-Fire, we formulate background estimation as a self-supervised blind-spot prediction problem over clear-sky, fire-free training targets. A lightweight convolutional predictor estimates both the expected fire-free 3.75 μm brightness temperature <span class="math">T̂<sub>bg</sub></span> and its heteroscedastic predictive uncertainty <span class="math">σ̂<sub>bg</sub></span> from a wide 3×3 blind-spot spatial neighborhood (masking the center pixel and its immediate eight neighbors to prevent fire-halo leakage into the background estimate), conditioned on co-located 10.8 μm thermal structure and causal multi-day prior temperatures:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <mo>(</mo><msub><mover><mi>T</mi><mo>^</mo></mover><mi>bg</mi></msub><mo>,</mo><mspace width="0.2em"/><msub><mover><mi>σ</mi><mo>^</mo></mover><mi>bg</mi></msub><mo>)</mo>
+      <mo>=</mo>
+      <msub><mi>f</mi><mi>SSB</mi></msub>
+      <mo>(</mo>
+      <msub><mi>T</mi><mrow><mn>3.75</mn><mo>,</mo><mi>Ω</mi><mo>∖</mo><msub><mi>N</mi><mn>3</mn></msub></mrow></msub><mo>,</mo><mspace width="0.2em"/>
+      <msub><mi>T</mi><mrow><mn>10.8</mn><mo>,</mo><mi>Ω</mi></mrow></msub><mo>,</mo><mspace width="0.2em"/>
+      <msub><mi>T</mi><mi>prior</mi></msub>
+      <mo>)</mo>
+    </mrow>
+  </math>
+  <small>(1)</small>
+</div>
+<p>Because mid-infrared radiance scales nonlinearly with temperature according to Planck's law, an identical subpixel fire generates a smaller brightness-temperature increment over warm backgrounds than over cold backgrounds. Converting observed and predicted 3.75 μm temperatures into spectral radiance <span class="math">L<sub>3.75</sub>(·)</span> yields a physically normalized subpixel thermal residual <span class="math">Z<sub>R</sub></span>:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <msub><mi>Z</mi><mi>R</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>=</mo>
+      <mfrac>
+        <mrow><msub><mi>L</mi><mn>3.75</mn></msub><mo>(</mo><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>)</mo><mo>−</mo><msub><mi>L</mi><mn>3.75</mn></msub><mo>(</mo><msub><mover><mi>T</mi><mo>^</mo></mover><mi>bg</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>)</mo></mrow>
+        <mrow><msub><mover><mi>σ</mi><mo>^</mo></mover><mi>L</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo></mrow>
+      </mfrac>
+    </mrow>
+  </math>
+  <small>(2)</small>
+</div>
+<p>where <span class="math">σ̂<sub>L</sub></span> propagates <span class="math">σ̂<sub>bg</sub></span> and sensor noise into radiance space. Operating with short-term lag inputs optionally disabled ensures uninterrupted background reconstruction when preceding scans are obscured by clouds.</p>
+
+<h3>3.3 Causal Five-Frame Temporal Aggregation (CTA)</h3>
+<p>Transient cloud-edge reflections and single-frame sensor artifacts rarely persist coherently across consecutive 15-minute scans, whereas genuine active fires maintain elevated radiance residuals or exhibit monotonic thermal growth. To capture temporal persistence without sacrificing real-time responsiveness, CTA computes <span class="math">Z<sub>R</sub>(x, t − kΔt)</span> across five strictly causal slots (<span class="math">k ∈ {0, 1, 2, 3, 4}</span>, <span class="math">Δt = 15</span> min; zero future frames) and constructs multi-scale causal temporal descriptors—including stacked persistence statistics, second-highest residual order statistics, temporal increments, and trajectory slopes—paired with valid-frame masks:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <msub><mi>S</mi><mi>CTA</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>=</mo>
+      <msub><mi>Φ</mi><mi>temp</mi></msub>
+      <mo>(</mo>
+      <msubsup><mrow><mo>{</mo><msub><mi>Z</mi><mi>R</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>−</mo><mi>k</mi><mi>Δ</mi><mi>t</mi><mo>)</mo><mo>,</mo><mspace width="0.15em"/><mi>v</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>−</mo><mi>k</mi><mi>Δ</mi><mi>t</mi><mo>)</mo><mo>}</mo></mrow><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mn>4</mn></msubsup>
+      <mo>)</mo>
+    </mrow>
+  </math>
+  <small>(3)</small>
+</div>
+<p>This causal temporal representation forms the backbone of nighttime false-alarm suppression while retaining sensitivity to nascent and persistent weak fires.</p>
+
+<h3>3.4 Daytime Solar-Warming Detrending, Spatial Peak Sharpening (SD-SPS), and Halo-Aware Ensemble</h3>
+<p>During daytime, large-scale solar insolation warms entire clear-sky landscapes synchronously over a 60-minute window, masking localized fire growth in raw temporal differences. SD-SPS isolates fire-specific temporal heating by subtracting the robust spatial median temporal increment of clear-sky background pixels within each scene window:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <mi>Δ</mi><msubsup><mi>T</mi><mrow><mn>3.75</mn></mrow><mi>detrend</mi></msubsup><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>k</mi><mo>)</mo>
+      <mo>=</mo>
+      <mo>[</mo><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>−</mo><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>−</mo><mi>k</mi><mi>Δ</mi><mi>t</mi><mo>)</mo><mo>]</mo>
+      <mo>−</mo>
+      <munder><mi>median</mi><mrow><mi>u</mi><mo>∈</mo><msub><mi>Ω</mi><mi>clear</mi></msub></mrow></munder>
+      <mo>[</mo><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>−</mo><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo>−</mo><mi>k</mi><mi>Δ</mi><mi>t</mi><mo>)</mo><mo>]</mo>
+    </mrow>
+  </math>
+  <small>(4)</small>
+</div>
+<p>Analogous detrended slopes are computed for the 3.75–10.8 μm brightness-temperature difference (BTD) alongside solar zenith angle, sunglint geometry, and cloud-edge jitter descriptors. Simultaneously, to break the degeneracy between an active fire center and its warm 1-cell PSF spillover halo, we extract 3×3 and 5×5 spatial Laplacian and local peak-contrast operators:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <msubsup><mo>∇</mo><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><mn>2</mn></msubsup><msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>=</mo>
+      <msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>−</mo>
+      <mfrac><mn>1</mn><mrow><mo>|</mo><msub><mi>N</mi><mn>3</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>|</mo></mrow></mfrac>
+      <munder><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><msub><mi>N</mi><mn>3</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></munder>
+      <msub><mi>T</mi><mn>3.75</mn></msub><mo>(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+    </mrow>
+  </math>
+  <small>(5)</small>
+</div>
+<p>We then train a diverse five-fold ensemble comprising three complementary 2D+T deep architectures—a <em>Causal U-Net (2D+T)</em> for multi-scale spatial context, a <em>Subpixel MSSTF</em> network for dual-scale spatio-temporal attention, and a wide-kernel <em>Causal ConvNeXt (2D+T)</em> explicitly supervised with dual heads distinguishing fire detection (<span class="math">p<sub>fire</sub></span>) from exact fire-core localization (<span class="math">p<sub>center</sub></span>). Crucially, pixels located strictly within Chebyshev distance 1 of a confirmed fire center that lack a center reference match are labeled as explicit <em>1-cell halo hard negatives</em> during center-head optimization with a composite Focal and Soft-F1 objective. At inference, 3×3 spatial probability peak-contrast descriptors (measuring each pixel's margin relative to its 3×3 neighborhood maximum and mean) are fused with the causal spatio-temporal backbone through date-blocked leave-one-day-out calibration on held-out calibration dates, yielding the final real-time detection score:</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <msub><mi>S</mi><mi>CPST</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>=</mo>
+      <msub><mi>g</mi><mi>phase</mi></msub>
+      <mo>(</mo>
+      <msub><mi>S</mi><mi>CTA</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>,</mo><mspace width="0.2em"/>
+      <msub><mover><mi>p</mi><mo>¯</mo></mover><mi>center</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>,</mo><mspace width="0.2em"/>
+      <msub><mi>ϕ</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub><mo>(</mo><msub><mover><mi>p</mi><mo>¯</mo></mover><mi>center</mi></msub><mo>)</mo><mo>,</mo><mspace width="0.2em"/>
+      <msub><mi>F</mi><mi>SD-SPS</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+      <mo>)</mo>
+    </mrow>
+  </math>
+  <small>(6)</small>
+</div>
+
+<h2 id="en-exp"><span class="sec">4</span>Experimental Design and Evaluation Protocol</h2>
+<h3>4.1 Leakage-Controlled Spatio-Temporal Validation Design</h3>
+<p>Rigorous evaluation of geostationary fire detectors requires preventing both temporal leakage across consecutive scans and spatial leakage across recurring fire corridors. As summarized in Fig. 2b, all model parameters, feature scalers, ensemble fusion weights, and fixed operating thresholds were trained exclusively on the training/calibration partition (2024 and early-window 2026 samples) and locked prior to opening any test cohort. Four distinct evaluation cohorts test complementary dimensions of generalization: (1) <strong>Independent test (2026)</strong> (42 daytime and nighttime windows spanning late March 2026 with zero same-scan overlap and 12 additional nighttime MODIS-overpass windows without synchronous VIIRS coverage), serving as the primary blind accuracy benchmark; (2) <strong>March 2024</strong> (312 windows spanning northern mid-latitudes and mainland Southeast Asia), serving as the large-scale cross-year benchmark and the exact common domain for operational FY-4B FHS comparison; (3) <strong>Spatial holdout (2024)</strong> (71 windows drawn from geographically held-out Southeast Asian regions never seen during training); and (4) <strong>Regional holdout (2026)</strong> (18 windows assessing small-sample local transfer within the 2026 fire season).</p>
+
+<h3>4.2 Competing State-of-the-Art Baselines and Operational Product</h3>
+<p>To position CPST-Fire fairly within the latest remote sensing literature, we faithfully adapted and benchmarked six representative 2025–2026 geostationary fire detection algorithms alongside our contextual thermal-residual baseline and the official FY-4B FHS product on identical FY-4B inputs and training/calibration splits (Table 1). Deep-learning baselines were trained on the exact same training/calibration cohorts with consistent cloud masking and threshold calibration, while DCAF was evaluated both under its published symmetric (+15 min future-frame) logic and under calibrated operating points for transparent latency accounting.</p>
+
+<div class="table">
+  <table class="words" id="en-tab1">
+    <caption><b>Table 1.</b> Summary of competing geostationary active fire detection methods and operational products benchmarked on identical FY-4B/AGRI evaluation domains.</caption>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Reference</th>
+        <th>Core Paradigm</th>
+        <th>Temporal Context</th>
+        <th>Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FY-4B FHS</strong></td><td>NSMC Operational<sup class="cite">[<a href="#ref34">34</a>]</sup></td><td>Multi-channel contextual thresholding</td><td>Single scan</td><td>0 min</td></tr>
+      <tr><td><strong>Baseline</strong></td><td>Contextual residual</td><td>Thermal residual and local contextual statistics</td><td>Single scan</td><td>0 min</td></tr>
+      <tr><td><strong>DCAF (+15 min)</strong></td><td>Zhang et al. (2026, <em>RSE</em>)<sup class="cite">[<a href="#ref33">33</a>]</sup></td><td>Dynamic context-adaptive evidence fusion with 3×3×3 veto</td><td>Past, current, future</td><td>+15 min</td></tr>
+      <tr><td><strong>GUARD-Net</strong></td><td>Chen et al. (2026, <em>RSE</em>)<sup class="cite">[<a href="#ref30">30</a>]</sup></td><td>Imbalance-aware spatial-spectral CNN with Focal loss</td><td>Multi-frame stack</td><td>0 min</td></tr>
+      <tr><td><strong>ASFWDA</strong></td><td>Li et al. (2026, <em>IEEE TGRS</em>)<sup class="cite">[<a href="#ref32">32</a>]</sup></td><td>All-day SZA-modulated adaptive spatiotemporal fusion</td><td>Consecutive scans</td><td>0 min</td></tr>
+      <tr><td><strong>LEAP</strong></td><td>Lv et al. (2026, <em>IEEE TGRS</em>)<sup class="cite">[<a href="#ref31">31</a>]</sup></td><td>Small-fire spectral-temporal Transformer network</td><td>5-frame sequence</td><td>0 min</td></tr>
+      <tr><td><strong>MSSTF</strong></td><td>Zhang et al. (2025, <em>JAG</em>)<sup class="cite">[<a href="#ref29">29</a>]</sup></td><td>Multi-kernel spatial attention + temporal Transformer</td><td>5-frame sequence</td><td>0 min</td></tr>
+      <tr><td><strong>MTG-FTA</strong></td><td>Xu et al. (2026, <em>SRS</em>)<sup class="cite">[<a href="#ref12">12</a>]</sup></td><td>Geostationary Fire Thermal Anomaly probabilistic test</td><td>Single scan + stats</td><td>0 min</td></tr>
+      <tr class="highlight"><td><strong>CPST-Fire (Ours)</strong></td><td>This study</td><td>SSB + 5-frame CTA + daytime SD-SPS + halo-aware 2D+T ensemble</td><td>5 causal frames + multi-day prior</td><td>0 min</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>4.3 Evaluation Metrics and Statistical Significance</h3>
+<p>Evaluating 2–4 km geostationary fire products against 375 m–1 km polar-orbiting references requires distinguishing exact pixel localization from operational neighborhood fire-cluster capture. We report three complementary metric families under both <em>fixed real-time thresholds</em> and <em>global equal-alert budgets</em> (ranking each method's scores to match the baseline alert volume separately by day and night, thereby isolating pure ranking skill from threshold choice):</p>
+<div class="eq">
+  <math display="block">
+    <mrow>
+      <msub><mi>F</mi><mn>1</mn></msub>
+      <mo>=</mo>
+      <mfrac><mrow><mn>2</mn><mo>·</mo><mi>Precision</mi><mo>·</mo><mi>Recall</mi></mrow><mrow><mi>Precision</mi><mo>+</mo><mi>Recall</mi></mrow></mfrac><mo>,</mo>
+      <mspace width="1.2em"/>
+      <msubsup><mi>F</mi><mrow><mn>1</mn><mo>,</mo><mi>op</mi></mrow><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msubsup>
+      <mo>=</mo>
+      <mfrac><mrow><mn>2</mn><mo>·</mo><msub><mi>P</mi><mrow><mn>1</mn><mtext>-cell</mtext></mrow></msub><mo>·</mo><msubsup><mi>R</mi><mrow><mn>1</mn><mtext>-cell</mtext></mrow><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msubsup></mrow><mrow><msub><mi>P</mi><mrow><mn>1</mn><mtext>-cell</mtext></mrow></msub><mo>+</mo><msubsup><mi>R</mi><mrow><mn>1</mn><mtext>-cell</mtext></mrow><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></msubsup></mrow></mfrac>
+    </mrow>
+  </math>
+  <small>(7)</small>
+</div>
+<p>Here, <em>Strict same-cell F1</em> requires an exact 2 km pixel match and counts both 1-cell neighboring alerts ("unknown" halo alerts) and catalogue-background alerts as false positives—providing the harshest test of pixel-level localization. <em>1-cell all-fire F1</em> employs maximum one-to-one matching within Chebyshev radius 1 to measure operational fire-cluster localization. <em>Operational FRP-tier F1</em> (<span class="math">F<sub>1,op</sub><sup>(τ)</sup></span> for <span class="math">τ ∈ {3, 10}</span> MW) combines 1-cell precision (<span class="math">P<sub>1-cell</sub></span>, the fraction of alerts within 1 cell of any confirmed fire) with 1-cell recall on fires above radiative power threshold <span class="math">τ</span>. Diurnal balance is quantified via equal-weighted daytime/nighttime macro averages. To guard against within-day spatiotemporal autocorrelation, all pairwise method differences are tested with 10,000 paired UTC-date block bootstrap resamples to derive 95% confidence intervals (CIs).</p>
+
+<h2 id="en-results"><span class="sec">5</span>Results</h2>
+<h3>5.1 Regional Detection Performance in Daytime and Nighttime Scenes</h3>
+<p>Fig. 3 illustrates how CPST-Fire resolves the contrasting physical challenges of daytime and nighttime fire imagery over two representative 128 × 128 km scenes from the independent 2026 evaluation cohort. In the daytime scene (Fig. 3a–e), intense solar heating elevates the 3.75 μm brightness temperature across large clear-sky land patches, obscuring embedded active fires in the raw thermal image (Fig. 3a). Applying 3×3 spatial Laplacian sharpening suppresses smoothly varying warm land surfaces and accentuates compact thermal peaks (Fig. 3b), while the halo-aware 2D+T ensemble concentrates high center probabilities strictly on active fire cores and dampens surrounding 1-cell PSF spillover (Fig. 3c). Compared with causal multi-frame detection without daytime sharpening (+ CTA), CPST-Fire increases exact fire-core detection while reducing adjacent halo alerts by 24% and maintaining virtually zero background false alarms (Fig. 3d–e), outperforming GUARD-Net, MSSTF, and DCAF (+15 min) simultaneously.</p>
+
+<p>In the nighttime scene (Fig. 3f–j), raw 3.75 μm temperatures display subtle warm patches across complex terrain (Fig. 3f). Single-frame subpixel thermal residuals elevate true combustion signals (Fig. 3g), and five-frame causal temporal aggregation filters out transient noise to isolate persistent fire signatures (Fig. 3h). Relative to the single-frame contextual baseline, causal multi-frame detection eliminates the vast majority of scattered background false alarms across non-fire land while preserving active fire clusters (Fig. 3i–j), demonstrating complementary diurnal strengths across both halves of the day.</p>
+
+<figure id="en-fig3">
+  <a href="#viewer" data-file="fig03_regional_detection_visual.png" aria-label="Enlarge Figure 3">
+    <img src="figures/fig03_regional_detection_visual.png" alt="Regional daytime and nighttime active fire detection visual comparison">
+  </a>
+  <figcaption><b>Fig. 3.</b> Regional visual demonstration on representative 128 × 128 km (64 × 64 native pixels) scenes from the independent 2026 evaluation cohort. <b>(a–e)</b> Daytime scene (2026-03-31 04:45 UTC): raw 3.75 μm brightness temperature, 3×3 spatial Laplacian response, halo-aware center probability, CPST-Fire detection map overlaid with synchronous VIIRS references, and alert composition across competing methods. <b>(f–j)</b> Nighttime scene (2026-03-27 19:30 UTC): raw 3.75 μm brightness temperature, single-frame subpixel thermal residual, five-frame causal temporal response, causal detection map highlighting removed baseline background false alarms, and quantitative alert breakdown. Bottom tables summarize scene-level exact precision, recall, and F1.</figcaption>
+</figure>
+
+<h3>5.2 Ablation Study and Physical Module Attribution</h3>
+<p>To isolate the mechanism behind each gain, Fig. 4 and Table 2 trace the progressive contribution of every CPST-Fire module from the contextual residual baseline to the full architecture. First, introducing self-supervised blind-spot background reconstruction and subpixel radiance residuals (<strong>+ SSB</strong>) lowers clear-sky 3.75 μm background RMSE across 450,085 validation targets from 1.443 K (standard 11×11 annular ring) to 0.768 K (wide blind-spot SSB) and maintains 0.928 K even when short-term temporal lags are unavailable (Fig. 4b). This improved background fidelity lifts daytime strict F1 by +2.06 percentage points (pp) on the independent 2026 test set (0.3169 to 0.3375) and by +3.81 pp on March 2024 (0.1530 to 0.1911).</p>
+
+<p>Second, activating five-frame causal temporal aggregation (<strong>+ CTA</strong>) delivers the dominant nighttime breakthrough: on the independent 2026 cohort, nighttime strict F1 surges by +5.20 pp (0.3249 to 0.3769), nighttime 1-cell all-fire F1 rises by +4.96 pp (0.4810 to 0.5306), and nighttime background false alarms plummet by 59.9% (Table 2; Fig. 4a). Similar nighttime precision and false-alarm reductions transfer directly to the cross-year March 2024 cohort (nighttime strict F1 +2.40 pp; background false alarms −50.3%).</p>
+
+<p>Third, adding daytime regional solar-warming detrending, 3×3 spatial peak sharpening, and the halo-aware 2D+T ensemble (<strong>+ SD-SPS &amp; Halo-Aware</strong>, full CPST-Fire) unlocks a major daytime surge while further refining nighttime specificity. On the independent 2026 cohort, daytime strict F1 jumps another +4.05 pp (0.3375 to 0.3779) and daytime 1-cell all-fire F1 climbs +5.71 pp (0.5109 to 0.5680), while trimming daytime background alerts by 12.9% and cutting nighttime background alerts by an additional 15.9% (reaching a cumulative 66.3% nighttime background reduction relative to the baseline; Fig. 4a). Physical attribution confirms why these modules work: detrended 3.75 μm trajectories cleanly separate matched fire centers from suppressed 1-cell halos and background pixels across the 60-minute causal window (Fig. 4c), and the 3.75 μm spatial Laplacian achieves the highest single-feature precision–recall AUC (0.379) for discriminating exact fire cores from 1-cell halos (Fig. 4d).</p>
+
+<figure id="en-fig4">
+  <a href="#viewer" data-file="fig04_module_ablation_and_mechanisms.png" aria-label="Enlarge Figure 4">
+    <img src="figures/fig04_module_ablation_and_mechanisms.png" alt="Module ablation and physical mechanism attribution">
+  </a>
+  <figcaption><b>Fig. 4.</b> Progressive module ablation and physical mechanism attribution. <b>(a)</b> Diurnal step-by-step progression on the independent 2026 cohort across strict same-cell F1, 1-cell all-fire F1, and cumulative background false-alarm reduction relative to the contextual baseline. <b>(b)</b> Self-supervised background (SSB) 3.75 μm RMSE compared against a traditional 11×11 annular ring under enabled and disabled short-term lags. <b>(c)</b> Five-frame detrended 3.75 μm median and interquartile trajectories separating matched fire centers, suppressed 1-cell halos, and background pixels. <b>(d)</b> Single-feature precision–recall AUC for exact fire-center versus 1-cell halo discrimination.</figcaption>
+</figure>
+
+<div class="table">
+  <table id="en-tab2">
+    <caption><b>Table 2.</b> Progressive module ablation of CPST-Fire on the independent 2026 test cohort and the cross-year March 2024 benchmark under fixed real-time operating thresholds (synchronous VIIRS reference).</caption>
+    <thead>
+      <tr>
+        <th>Cohort &amp; Phase</th>
+        <th>Configuration</th>
+        <th>Strict P</th>
+        <th>Strict R</th>
+        <th>Strict F1</th>
+        <th>1-Cell F1</th>
+        <th>Op F1 (≥3 MW)</th>
+        <th>Op F1 (≥10 MW)</th>
+        <th>Bg. Red. (%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Independent 2026 · Day</td><td class="left">Baseline</td><td>0.430</td><td>0.251</td><td>0.3169</td><td>0.4891</td><td>0.5864</td><td>0.7683</td><td>0.0%</td></tr>
+      <tr><td>Independent 2026 · Day</td><td class="left">+ SSB</td><td>0.375</td><td>0.307</td><td>0.3375</td><td>0.5109</td><td>0.6485</td><td>0.7918</td><td>−32.6%</td></tr>
+      <tr><td>Independent 2026 · Day</td><td class="left">+ CTA</td><td>0.375</td><td>0.307</td><td>0.3375</td><td>0.5109</td><td>0.6485</td><td>0.7918</td><td>−32.6%</td></tr>
+      <tr class="highlight"><td>Independent 2026 · Day</td><td class="left">CPST-Fire (Full)</td><td>0.425</td><td>0.340</td><td>0.3779</td><td>0.5680</td><td>0.6981</td><td>0.8462</td><td>−15.5%</td></tr>
+      <tr class="group"><td>Independent 2026 · Night</td><td class="left">Baseline</td><td>0.293</td><td>0.364</td><td>0.3249</td><td>0.4810</td><td>0.7440</td><td>0.8118</td><td>0.0%</td></tr>
+      <tr><td>Independent 2026 · Night</td><td class="left">+ SSB</td><td>0.293</td><td>0.364</td><td>0.3249</td><td>0.4810</td><td>0.7440</td><td>0.8118</td><td>0.0%</td></tr>
+      <tr><td>Independent 2026 · Night</td><td class="left">+ CTA</td><td>0.400</td><td>0.356</td><td>0.3769</td><td>0.5306</td><td>0.7971</td><td>0.8840</td><td>+59.9%</td></tr>
+      <tr class="highlight"><td>Independent 2026 · Night</td><td class="left">CPST-Fire (Full)</td><td>0.403</td><td>0.359</td><td>0.3794</td><td>0.5376</td><td>0.8124</td><td>0.9028</td><td>+66.3%</td></tr>
+      <tr class="group"><td>Independent 2026 · Macro</td><td class="left">Baseline</td><td>0.362</td><td>0.307</td><td>0.3209</td><td>0.4851</td><td>0.6652</td><td>0.7901</td><td>0.0%</td></tr>
+      <tr><td>Independent 2026 · Macro</td><td class="left">+ SSB</td><td>0.334</td><td>0.335</td><td>0.3312</td><td>0.4959</td><td>0.6962</td><td>0.8018</td><td>−4.3%</td></tr>
+      <tr><td>Independent 2026 · Macro</td><td class="left">+ CTA</td><td>0.388</td><td>0.332</td><td>0.3572</td><td>0.5207</td><td>0.7228</td><td>0.8379</td><td>+47.6%</td></tr>
+      <tr class="highlight"><td>Independent 2026 · Macro</td><td class="left">CPST-Fire (Full)</td><td>0.414</td><td>0.350</td><td>0.3787</td><td>0.5528</td><td>0.7552</td><td>0.8745</td><td>+55.4%</td></tr>
+      <tr class="group"><td>March 2024 · Macro</td><td class="left">Baseline</td><td>0.163</td><td>0.175</td><td>0.1662</td><td>0.2888</td><td>0.4420</td><td>0.5403</td><td>0.0%</td></tr>
+      <tr><td>March 2024 · Macro</td><td class="left">+ SSB</td><td>0.175</td><td>0.199</td><td>0.1853</td><td>0.2988</td><td>0.4792</td><td>0.5844</td><td>+12.7%</td></tr>
+      <tr><td>March 2024 · Macro</td><td class="left">+ CTA</td><td>0.204</td><td>0.191</td><td>0.1972</td><td>0.3174</td><td>0.5129</td><td>0.6423</td><td>+41.0%</td></tr>
+      <tr class="highlight"><td>March 2024 · Macro</td><td class="left">CPST-Fire (Full)</td><td>0.221</td><td>0.205</td><td>0.2125</td><td>0.3500</td><td>0.5457</td><td>0.6763</td><td>+42.6%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">Bg. Red. (%) denotes the relative reduction in catalogue-background alerts compared with the contextual baseline (positive values indicate fewer background false alarms). Daytime + SSB initially expands recall and background detections before SD-SPS and halo-aware sharpening reclaim specificity (−12.9% daytime background alerts relative to + CTA).</p>
+
+<h3>5.3 Quantitative Comparison Against Recent Top-Journal Methods and FY-4B FHS</h3>
+<p>Fig. 5 and Table 3 benchmark CPST-Fire against all six 2025–2026 top-journal algorithms and the official FY-4B FHS product. On the independent 2026 test cohort under fixed real-time thresholds (Fig. 5a, left), CPST-Fire ranks first across daytime, nighttime, and diurnal macro metrics, achieving a macro strict F1 of <strong>0.3787</strong> (day 0.3779, night 0.3794) and a 1-cell all-fire F1 of <strong>0.5528</strong>. It surpasses the strongest competing 2025–2026 paper (GUARD-Net: macro strict F1 0.3450, 1-cell F1 0.4703) by <strong>+3.37 pp</strong> in strict F1 (95% CI [+2.82, +4.07] pp) and <strong>+8.25 pp</strong> in 1-cell F1 (95% CI [+7.64, +9.21] pp), and leads LEAP, MSSTF, MTG-FTA, ASFWDA, and DCAF (+15 min) by +6.10 to +28.48 pp in strict F1 (Fig. 5c). Crucially, under the global equal-alert budget (Fig. 5a, right), where threshold calibration differences are completely eliminated, CPST-Fire widens its ranking margin even further—achieving a macro strict F1 of <strong>0.3726</strong> (night 0.3858, day 0.3593), outperforming every competing method by +4.75 to +18.53 pp.</p>
+
+<p>The cross-year March 2024 benchmark (Fig. 5b; Table 3) reveals an even wider generalization gap against both end-to-end literature baselines and the official operational product. While pure deep-learning architectures experience substantial precision degradation when transferred across seasons (macro strict F1 drops to 0.1460 for LEAP, 0.1306 for GUARD-Net, and 0.1246 for MSSTF), CPST-Fire sustains a macro strict F1 of <strong>0.2125</strong> (+6.65 pp over the strongest competing paper) and a 1-cell all-fire F1 of <strong>0.3500</strong> (+7.45 pp). Compared directly against the official <strong>FY-4B FHS</strong> product on the identical quality-screened domain, FY-4B FHS achieves high precision (41.29% macro; 51.11% night) but suffers severe omission (macro recall 2.38%; nighttime recall 0.56%), resulting in a macro strict F1 of 0.0426 and an operational ≥10 MW F1 of 0.3200. CPST-Fire increases diurnal macro strict F1 fivefold to <strong>0.2125</strong> (+16.99 pp, 95% CI [+13.64, +18.69] pp), raises 1-cell all-fire F1 fourfold (0.3500 vs. 0.0883), and more than doubles operational ≥10 MW F1 (0.6763 vs. 0.3200).</p>
+
+<figure id="en-fig5">
+  <a href="#viewer" data-file="fig05_accuracy_benchmark_sota_fhs.png" aria-label="Enlarge Figure 5">
+    <img src="figures/fig05_accuracy_benchmark_sota_fhs.png" alt="Quantitative accuracy benchmarking against SOTA methods and FY-4B FHS">
+  </a>
+  <figcaption><b>Fig. 5.</b> Comprehensive quantitative benchmarking against recent 2025–2026 top-journal methods and the operational FY-4B FHS product. <b>(a)</b> Independent 2026 test cohort same-cell F1 under fixed real-time thresholds (left) and global equal-alert budgets (right). <b>(b)</b> Cross-year March 2024 benchmark comparing CPST-Fire, ablations, six literature baselines, and operational FY-4B FHS across strict F1, 1-cell all-fire F1, and operational FRP ≥ 10 MW F1. <b>(c)</b> Paired UTC-date 10,000-draw bootstrap 95% confidence intervals of CPST-Fire gains over ablation stages, external literature methods, and FY-4B FHS.</figcaption>
+</figure>
+
+<div class="table">
+  <table id="en-tab3">
+    <caption><b>Table 3.</b> Diurnal macro accuracy comparison of CPST-Fire against six 2025–2026 state-of-the-art methods, contextual baselines, and the official FY-4B FHS product (synchronous VIIRS reference; fixed thresholds unless marked Global).</caption>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Indep. 2026<br>Strict F1</th>
+        <th>Indep. 2026<br>1-Cell F1</th>
+        <th>Indep. 2026<br>Global F1</th>
+        <th>March 2024<br>Strict F1</th>
+        <th>March 2024<br>1-Cell F1</th>
+        <th>March 2024<br>Op F1 (≥10 MW)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight"><td>CPST-Fire (Proposed)</td><td>0.3787</td><td>0.5528</td><td>0.3726</td><td>0.2125</td><td>0.3500</td><td>0.6763</td></tr>
+      <tr><td>+ CTA (No SD-SPS)</td><td>0.3572</td><td>0.5207</td><td>0.3449</td><td>0.1972</td><td>0.3174</td><td>0.6423</td></tr>
+      <tr><td>Baseline (Residual)</td><td>0.3209</td><td>0.4851</td><td>0.3209</td><td>0.1662</td><td>0.2888</td><td>0.5403</td></tr>
+      <tr class="group"><td>GUARD-Net (<em>RSE</em> 2026)</td><td>0.3450</td><td>0.4703</td><td>0.3251</td><td>0.1306</td><td>0.2138</td><td>0.4227</td></tr>
+      <tr><td>LEAP (<em>IEEE TGRS</em> 2026)</td><td>0.3176</td><td>0.5080</td><td>0.3105</td><td>0.1460</td><td>0.2755</td><td>0.4840</td></tr>
+      <tr><td>MSSTF (<em>JAG</em> 2025)</td><td>0.3088</td><td>0.4323</td><td>0.3235</td><td>0.1246</td><td>0.2212</td><td>0.4943</td></tr>
+      <tr><td>MTG-FTA (<em>SRS</em> 2026)</td><td>0.2893</td><td>0.4362</td><td>0.3003</td><td>0.1178</td><td>0.2185</td><td>0.4041</td></tr>
+      <tr><td>ASFWDA (<em>IEEE TGRS</em> 2026)</td><td>0.1775</td><td>0.2884</td><td>0.2239</td><td>0.1028</td><td>0.2065</td><td>0.3543</td></tr>
+      <tr><td>DCAF (+15 min, <em>RSE</em> 2026)</td><td>0.0938</td><td>0.1416</td><td>0.1873</td><td>0.0597</td><td>0.1147</td><td>0.4080</td></tr>
+      <tr class="group"><td>FY-4B FHS (Official)</td><td>—</td><td>—</td><td>—</td><td>0.0426</td><td>0.0883</td><td>0.3200</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">Official FY-4B FHS archives were available for 100% of March 2024 scans (312 windows, 991,660 valid pixels) and are reported on that exact matched domain; "—" denotes unavailable 2026 FHS archival files.</p>
+
+<h3>5.4 Spatial Distribution of Accuracy and Cross-Regional Generalization</h3>
+<p>Beyond pooled summary metrics, Fig. 6 maps the geographic distribution of detection accuracy and relative gains across East and Southeast Asia at 2°×2° grid resolution. CPST-Fire achieves strong, spatially coherent 1-cell all-fire F1 across both primary fire belts—exceeding 0.40–0.65 across high-activity mainland Southeast Asian fire corridors and maintaining 0.30–0.45 across sparser northern mid-latitude agricultural and forest regions (Fig. 6a). Crucially, the spatial gain map relative to the strongest competing literature method in each grid cell (Fig. 6b) demonstrates broad positive generalization: across well-supported 2°×2° cohort–grid cells (at least two windows and ten reference fires), CPST-Fire improves strict F1 in 18 of 25 cells, with consistent gains spanning both northern mid-latitudes and Southeast Asia.</p>
+
+<p>Regional stratification (Fig. 6c) confirms this geographic consistency. In Northern Mid-Latitude (2024), CPST-Fire reaches a strict F1 of 0.2167 and a 1-cell F1 of 0.3378, leading both the strongest competing paper (ASFWDA: 0.1321 / 0.2348) and FY-4B FHS (0.0843 / 0.1405) by wide margins. In Southeast Asia Mainland (2024), CPST-Fire achieves 0.2460 strict F1 and 0.4022 1-cell F1 (vs. LEAP 0.1913 / 0.3613 and FHS 0.0588 / 0.1283). Even in the geographically held-out Spatial Holdout (2024) zone—characterized by dispersed low-FRP fires and high cloud cover—CPST-Fire outperforms both the best competing literature method (+2.58 pp strict F1; +3.92 pp 1-cell F1) and FY-4B FHS (+6.24 pp strict F1, 95% CI [+2.47, +10.26] pp). On the small 18-window regional 2026 holdout subset, CPST-Fire improves 1-cell all-fire F1 (+0.91 pp, 0.2104 to 0.2196) while showing a slight −1.23 pp strict same-cell offset due to single-pixel peak shifts near thin daytime cloud edges, illustrating the expected trade-off between aggressive halo sharpening and thin-cloud geolocation sensitivity.</p>
+
+<figure id="en-fig6">
+  <a href="#viewer" data-file="fig06_spatial_accuracy_distribution.png" aria-label="Enlarge Figure 6">
+    <img src="figures/fig06_spatial_accuracy_distribution.png" alt="Spatial distribution of active fire detection accuracy and regional gains">
+  </a>
+  <figcaption><b>Fig. 6.</b> Spatial distribution of detection accuracy and regional generalization across East and Southeast Asia. <b>(a)</b> Reference-weighted 2°×2° spatial distribution of CPST-Fire 1-cell all-fire F1, highlighting spatial holdout and independent 2026 test coverage. <b>(b)</b> Spatial strict F1 gain (Δ strict F1) of CPST-Fire relative to the strongest competing literature method within each grid cell. <b>(c)</b> Regional accuracy breakdown (strict precision, strict recall, and 1-cell all-fire F1) across Northern Mid-Latitude (2024), Southeast Asia Mainland (2024), Spatial Holdout (2024), and Independent test (2026), compared against best literature baselines, contextual baseline, and FY-4B FHS.</figcaption>
+</figure>
+
+<h3>5.5 FRP-Stratified Detectability and Cross-Sensor Validation Using VIIRS and MODIS</h3>
+<p>Active fire detectability from geostationary orbit scales strongly with fire radiative power (FRP), since a large fraction of polar-orbiting VIIRS detections represent weak subpixel fires below 3 MW. Stratifying independent 2026 performance by FRP tier (Fig. 7a; Table 4) shows that CPST-Fire attains high operational reliability across all fire intensities: 1-cell precision reaches 88.7% by day and 86.5% by night, lifting operational 1-cell F1 to <strong>0.812</strong> for nighttime fires with FRP ≥ 3 MW (recall 76.6%), <strong>0.846</strong> for daytime fires with FRP ≥ 10 MW (recall 80.9%), and <strong>0.903</strong> for nighttime fires with FRP ≥ 10 MW (recall 94.4%), while pushing daytime FRP ≥ 3 MW operational F1 up by +4.96 pp over causal fusion alone (0.6485 to 0.6981). Across every daytime and nighttime FRP tier, CPST-Fire establishes the highest F1 among all evaluated methods.</p>
+
+<p>Cross-sensor verification using additional near-time VIIRS and MODIS detections resolves why strict synchronous precision appears conservative (Fig. 7b; Table 4). First, 100% of CPST-Fire's unmatched 1-cell halo alerts lie adjacent to a confirmed synchronous satellite fire within ±7.5 min. Second, when catalogue-background alerts are audited against polar-orbiting VIIRS and MODIS passes across wider temporal windows (±30 min to ±24 h), confirmation rates climb steeply—reaching 37.0% within ±1 h and 64.6% within ±24 h on the independent 2026 cohort (and 18.2% to 43.7% across March 2024). Consequently, practical ±1 h multisensor-audited precision rises to <strong>93.1%</strong> on the independent 2026 cohort (95.3% daytime, 91.2% nighttime), pushing the broad audit proxy F1 above 0.50 in both phases (0.508 pooled). Finally, on dedicated nighttime windows aligned with MODIS overpasses lacking synchronous VIIRS detections (Fig. 7c), CPST-Fire maintains 79.4% same-cell and 89.1% 1-cell recall on standard-confidence MODIS fires (≥30%) and 87.3% same-cell / 96.0% 1-cell recall on high-confidence MODIS fires (≥80%), outperforming the contextual baseline with 24.7% fewer alerts and occupying the leading recall–burden frontier alongside LEAP, whereas conservative methods such as DCAF (+15 min) detect only 23.1%–38.8% of MODIS references.</p>
+
+<figure id="en-fig7">
+  <a href="#viewer" data-file="fig07_frp_tiers_and_multisensor_validation.png" aria-label="Enlarge Figure 7">
+    <img src="figures/fig07_frp_tiers_and_multisensor_validation.png" alt="FRP-stratified operational performance and VIIRS/MODIS cross-sensor validation">
+  </a>
+  <figcaption><b>Fig. 7.</b> FRP-stratified performance and cross-sensor validation using VIIRS and MODIS reference products. <b>(a)</b> Daytime and nighttime F1 across strict all-fire, 1-cell all-fire, operational FRP ≥ 3 MW, and operational FRP ≥ 10 MW tiers on the independent 2026 cohort relative to the F1 = 0.80 operational benchmark. <b>(b)</b> Evolution of precision and proxy F1 across strict synchronous, synchronous union, and ±1 h multisensor audit definitions (left), alongside temporal confirmation rates of catalogue-background alerts from ±7.5 min to ±24 h (right). <b>(c)</b> Recall versus alert volume on dedicated nighttime MODIS-overpass windows without synchronous VIIRS coverage for confidence ≥30% and ≥80%.</figcaption>
+</figure>
+
+<div class="table">
+  <table id="en-tab4">
+    <caption><b>Table 4.</b> Cross-sensor validation of CPST-Fire across FRP-stratified tiers, broad ±1 h / ±24 h VIIRS and MODIS multi-window auditing, and dedicated nighttime MODIS-overpass windows.</caption>
+    <thead>
+      <tr>
+        <th>Validation Dimension</th>
+        <th>Metric / Stratum</th>
+        <th>Baseline</th>
+        <th>Best SOTA Paper</th>
+        <th>CPST-Fire (Ours)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Independent 2026 · Day</td><td class="left">Operational 1-cell F1 (FRP ≥ 3 MW / ≥ 10 MW)</td><td>0.586 / 0.768</td><td>0.625 / 0.790</td><td><strong>0.698 / 0.846</strong></td></tr>
+      <tr><td>Independent 2026 · Night</td><td class="left">Operational 1-cell F1 (FRP ≥ 3 MW / ≥ 10 MW)</td><td>0.744 / 0.812</td><td>0.736 / 0.885</td><td><strong>0.812 / 0.903</strong></td></tr>
+      <tr class="group"><td>Multisensor Audit (Indep. 2026)</td><td class="left">Audited precision (±1 h) · Day / Night / Pooled</td><td>93.7% / 78.2% / 83.1%</td><td>91.3% / 92.3% / 91.7%</td><td><strong>95.3% / 91.2% / 93.1%</strong></td></tr>
+      <tr><td>Multisensor Audit (Indep. 2026)</td><td class="left">Proxy F1 (±1 h) · Day / Night / Pooled</td><td>0.396 / 0.497 / 0.450</td><td>0.484 / 0.446 / 0.465</td><td><strong>0.502 / 0.515 / 0.508</strong></td></tr>
+      <tr><td>Multisensor Audit (Indep. 2026)</td><td class="left">Background alert confirmation (±1 h / ±24 h)</td><td>—</td><td>—</td><td><strong>37.0% / 64.6%</strong></td></tr>
+      <tr class="group"><td>Nighttime MODIS Windows</td><td class="left">Confidence ≥ 30% recall (same-cell / 1-cell)</td><td>79.7% / 87.1%</td><td>76.1% / 89.6%</td><td><strong>79.4% / 89.1%</strong></td></tr>
+      <tr><td>Nighttime MODIS Windows</td><td class="left">Confidence ≥ 80% recall (same-cell / 1-cell)</td><td>88.1% / 97.6%</td><td>88.1% / 96.0%</td><td><strong>87.3% / 96.0%</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">On nighttime MODIS-overpass windows, CPST-Fire achieves higher or comparable recall than the contextual baseline while cutting total alert burden by 24.7% (7,497 vs. 9,962 alerts).</p>
+
+<h2 id="en-discussion"><span class="sec">6</span>Discussion</h2>
+<h3>6.1 Why Physics-Guided Priors and Halo-Aware Sharpening Outperform End-to-End Baselines</h3>
+<p>A striking finding of our cross-year and spatial benchmarks is that several recent deep-learning fire detectors—despite competitive performance within a single season—suffer pronounced precision drops when transferred to unseen years or geographic regimes (Fig. 5b, Fig. 6c). Purely data-driven encoders tend to memorize regional background temperatures and seasonal land-surface brightness patterns, causing threshold drift under different synoptic weather or surface moisture conditions. By anchoring deep spatio-temporal features to physically normalized subpixel residuals (<span class="math">Z<sub>R</sub></span>) from a self-supervised blind-spot estimator and removing scene-wide synchronous solar heating before spatial sharpening, CPST-Fire presents the neural ensemble with near-invariant physical contrast signals. Equally important is explicit 1-cell halo hard-negative supervision: standard binary training treats blurred PSF neighbors either as positives (inflating alert sprawl) or ignores them alongside distant cold background (leaving weak decision boundaries at fire edges). Explicitly penalizing 1-cell spillover halos simultaneously lifts daytime strict F1 (+4.05 pp) and 1-cell all-fire F1 (+5.71 pp) without increasing total alerts.</p>
+
+<h3>6.2 Polar-Geostationary Timing Offsets and Practical False-Alarm Interpretation</h3>
+<p>Evaluating high-frequency geostationary fire detectors strictly against instantaneous polar-orbiting overpasses inevitably conflates genuine combustion with apparent commission errors whenever fires ignite, flare, or pass beneath thin clouds between satellite overpasses<sup class="cite">[<a href="#ref19">19</a>,<a href="#ref35">35</a>]</sup>. Our multi-window VIIRS and MODIS audit directly quantifies this effect: 100% of unmatched 1-cell alerts correspond to immediate adjacent fire activity, and over one-third to nearly two-thirds of catalogue-background alerts match confirmed polar-orbiting fires within ±1 h to ±24 h (Fig. 7b). Furthermore, comparing against the operational FY-4B FHS product underscores a classic operational trade-off: FHS achieves high instantaneous precision only by discarding over 95% of daytime and 99% of nighttime polar-orbiting fire detections (Fig. 5b). CPST-Fire demonstrates that causal multi-frame physics can break this trade-off—achieving fivefold higher macro F1 than FY-4B FHS while keeping ±1 h multisensor-audited precision above 93%.</p>
+
+<h3>6.3 Physical Sensor Resolution Limits and Operational Implications</h3>
+<p>Transparently delineating physical boundaries is essential for operational deployment. Even with self-supervised background reconstruction and five-frame causal fusion, isolated extremely weak nighttime fires (&lt;3 MW) situated in spatially held-out regions remain near the radiometric noise floor of a 2–4 km geostationary sensor: across all evaluated models, exact same-cell recall on isolated faint fires in the spatial holdout zone remains physically bounded near zero, although CPST-Fire raises 1-cell neighborhood detection above all prior baselines. Likewise, rapid thin-cloud transit over active daytime fires can slightly shift local 3×3 Laplacian maxima by one pixel, explaining the minor same-cell offset on the small 18-window regional holdout while 1-cell fire capture continues to rise. Because CPST-Fire operates strictly causally (0 min latency), relies exclusively on standard operational FY-4B/AGRI L1/CLM streams, and generalizes across contrasting mid-latitude and tropical fire regimes, it is directly suited for near-real-time regional fire warning and downstream high-frequency fire behavior monitoring.</p>
+
+<h2 id="en-conclusion"><span class="sec">7</span>Conclusion</h2>
+<p>We introduced CPST-Fire, a zero-latency causal physics-guided spatio-temporal active fire detection framework for geostationary FY-4B/AGRI imagery across full diurnal cycles. By integrating self-supervised blind-spot background reconstruction, five-frame causal temporal aggregation, daytime regional solar-warming detrending with 3×3 spatial peak sharpening, and a halo-aware multi-backbone 2D+T ensemble, CPST-Fire addresses the core bottlenecks of daytime solar clutter, nighttime low-contrast weak fires, and coarse-pixel halo blurring simultaneously. Across multi-year, multi-region, and independent 2026 benchmarks validated against VIIRS, MODIS, and operational FY-4B FHS products, CPST-Fire consistently outperforms six 2025–2026 top-journal methods across statistical and spatial dimensions, achieves a fivefold macro F1 improvement over FY-4B FHS, cuts nighttime background false alarms by 66.3% relative to contextual residuals, and attains operational 1-cell F1 scores of 0.812–0.903 on moderate-to-strong fires with 93.1% ±1 h multisensor-audited precision. Future work will extend CPST-Fire to cross-sensor geostationary constellations (e.g., Himawari-9 and MTG-FCI) and integrate dynamic FRP retrieval for continuous fire-intensity tracking.</p>
+
+<section class="decl">
+  <h2>CRediT Author Contribution Statement &amp; Declarations</h2>
+  <p><strong>Author Contributions:</strong> Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, and Writing – review &amp; editing were conducted by the study team (author identities withheld pending double-blind/journal submission).</p>
+  <p><strong>Declaration of Competing Interest:</strong> The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.</p>
+  <p><strong>Data and Code Availability:</strong> FY-4B/AGRI Level-1 radiance, CLM, and Level-2 FHS products are publicly distributed by the National Satellite Meteorological Center (NSMC, <a href="https://satellite.nsmc.org.cn/" target="_blank" rel="noopener">https://satellite.nsmc.org.cn/</a>). VIIRS and MODIS active fire products are publicly available through NASA FIRMS (<a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">https://firms.modaps.eosdis.nasa.gov/</a>). The source code, locked evaluation summaries, and publication figure generation scripts for CPST-Fire are openly archived at <a href="https://github.com/Voss-zeji/FY4B-fire-detection-weak-fire" target="_blank" rel="noopener">https://github.com/Voss-zeji/FY4B-fire-detection-weak-fire</a>.</p>
+</section>
+
+<h2 id="en-refs"><span class="sec">References</span></h2>
+<ol class="refs">
+  <li id="ref1">Cunningham, C. X., Williamson, G. J., &amp; Bowman, D. M. J. S. (2024). Increasing frequency and intensity of the most extreme wildfires on Earth. <em>Nature Ecology &amp; Evolution</em>, 8, 1420–1425. <a href="https://doi.org/10.1038/s41559-024-02452-2" target="_blank" rel="noopener">https://doi.org/10.1038/s41559-024-02452-2</a></li>
+  <li id="ref2">Balch, J. K., Abatzoglou, J. T., Joseph, M. B., Koontz, M. J., Mahood, A. L., Schoennagel, T., Williams, A. P., &amp; Cattau, M. E. (2022). Warming weakens the night-time barrier to global fire. <em>Nature</em>, 602, 442–448. <a href="https://doi.org/10.1038/s41586-021-04325-1" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-021-04325-1</a></li>
+  <li id="ref3">Xu, R., Ye, T., Yue, X., Yang, Z., Yu, W., Zhang, Y., Bell, M. L., Morawska, L., Yu, P., Zhang, Y., Wu, Y., Liu, Y., Johnston, F., Lei, Y., Abramson, M. J., Guo, Y., &amp; Li, S. (2023). Global population exposure to landscape fire air pollution from 2000 to 2019. <em>Nature</em>, 621, 521–529. <a href="https://doi.org/10.1038/s41586-023-06398-6" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-023-06398-6</a></li>
+  <li id="ref4">Luo, K., Wang, X., de Jong, M., &amp; Flannigan, M. (2024). Drought triggers and sustains overnight fires in North America. <em>Nature</em>, 627, 321–327. <a href="https://doi.org/10.1038/s41586-024-07028-5" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-024-07028-5</a></li>
+  <li id="ref5">Hyer, E. J., Reid, J. S., Prins, E. M., Hoffman, J. P., Schmidt, C. C., Miettinen, J. I., &amp; Giglio, L. (2013). Patterns of fire activity over Indonesia and Malaysia from polar and geostationary satellite observations. <em>Atmospheric Research</em>, 122, 504–519. <a href="https://doi.org/10.1016/j.atmosres.2012.06.011" target="_blank" rel="noopener">https://doi.org/10.1016/j.atmosres.2012.06.011</a></li>
+  <li id="ref6">Liu, T., Randerson, J. T., Chen, Y., Morton, D. C., Wiggins, E. B., Smyth, P., Foufoula-Georgiou, E., Nadler, R., &amp; Nevo, O. (2024). Systematically tracking the hourly progression of large wildfires using GOES satellite observations. <em>Earth System Science Data</em>, 16, 1395–1424. <a href="https://doi.org/10.5194/essd-16-1395-2024" target="_blank" rel="noopener">https://doi.org/10.5194/essd-16-1395-2024</a></li>
+  <li id="ref7">Giglio, L., Schroeder, W., &amp; Justice, C. O. (2016). The Collection 6 MODIS active fire detection algorithm and fire products. <em>Remote Sensing of Environment</em>, 178, 31–41. <a href="https://doi.org/10.1016/j.rse.2016.02.054" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2016.02.054</a></li>
+  <li id="ref8">Schroeder, W., Oliva, P., Giglio, L., &amp; Csiszar, I. A. (2014). The new VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. <em>Remote Sensing of Environment</em>, 143, 85–96. <a href="https://doi.org/10.1016/j.rse.2013.12.008" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2013.12.008</a></li>
+  <li id="ref9">Zhou, M., Wang, J., Garcia, L. C., Chen, X., da Silva, A. M., Wang, Z., Román, M. O., Hyer, E. J., &amp; Miller, S. D. (2023). Enhancement of nighttime fire detection and combustion efficiency characterization using Suomi-NPP and NOAA-20 VIIRS instruments. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 4402420. <a href="https://doi.org/10.1109/TGRS.2023.3261664" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3261664</a></li>
+  <li id="ref10">Xu, W., Wooster, M., Roberts, G., &amp; Freeborn, P. (2010). New GOES imager algorithms for cloud and active fire detection and fire radiative power assessment across North, South and Central America. <em>Remote Sensing of Environment</em>, 114, 1876–1895. <a href="https://doi.org/10.1016/j.rse.2010.03.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2010.03.012</a></li>
+  <li id="ref11">Xu, W., Wooster, M. J., Kaneko, T., He, J., Zhang, T., &amp; Fisher, D. (2017). Major advances in geostationary fire radiative power (FRP) retrieval over Asia and Australia stemming from use of Himawari-8 AHI. <em>Remote Sensing of Environment</em>, 193, 138–149. <a href="https://doi.org/10.1016/j.rse.2017.02.024" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2017.02.024</a></li>
+  <li id="ref12">Xu, W., Wooster, M. J., He, J., Meraner, A., Gomez-Dans, J., Liu, Z., Trigo, I. F., &amp; Dutra, E. (2026). Major improvements in spaceborne early fire detection and small-fire FRP retrieval with the Meteosat Third Generation Flexible Combined Imager. <em>Science of Remote Sensing</em>, 13, 100366. <a href="https://doi.org/10.1016/j.srs.2026.100366" target="_blank" rel="noopener">https://doi.org/10.1016/j.srs.2026.100366</a></li>
+  <li id="ref13">Chen, J., Wu, Y., Wu, S., Xie, L., Tang, J., Xu, Z., Han, X., Ma, X., Zheng, W., Sun, T., &amp; Liu, C. (2023). Application of FY-4B geostationary meteorological satellite in grassland fire dynamic monitoring. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 1000409. <a href="https://doi.org/10.1109/TGRS.2023.3274630" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3274630</a></li>
+  <li id="ref14">Chen, J., Lv, Q., Wu, S., Zeng, Y., Li, M., Chen, Z., Zhou, E., Zheng, W., Liu, C., Chen, X., Yang, J., &amp; Gao, B. (2023). An adapted hourly Himawari-8 fire product for China: Principle, methodology and verification. <em>Earth System Science Data</em>, 15, 1911–1931. <a href="https://doi.org/10.5194/essd-15-1911-2023" target="_blank" rel="noopener">https://doi.org/10.5194/essd-15-1911-2023</a></li>
+  <li id="ref15">Giglio, L., Descloitres, J., Justice, C. O., &amp; Kaufman, Y. J. (2003). An enhanced contextual fire detection algorithm for MODIS. <em>Remote Sensing of Environment</em>, 87, 273–282. <a href="https://doi.org/10.1016/S0034-4257(03)00184-6" target="_blank" rel="noopener">https://doi.org/10.1016/S0034-4257(03)00184-6</a></li>
+  <li id="ref16">Schroeder, W., Csiszar, I., &amp; Morisette, J. (2008). Quantifying the impact of cloud obscuration on remote sensing of active fires in the Brazilian Amazon. <em>Remote Sensing of Environment</em>, 112, 456–470. <a href="https://doi.org/10.1016/j.rse.2007.05.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2007.05.004</a></li>
+  <li id="ref17">Coppo, P. (2015). Simulation of fire detection by infrared imagers from geostationary satellites. <em>Remote Sensing of Environment</em>, 162, 84–98. <a href="https://doi.org/10.1016/j.rse.2015.02.016" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2015.02.016</a></li>
+  <li id="ref18">Calle, A., Casanova, J. L., &amp; González-Alonso, F. (2009). Impact of point spread function of MSG-SEVIRI on active fire detection. <em>International Journal of Remote Sensing</em>, 30, 4567–4579. <a href="https://doi.org/10.1080/01431160802609726" target="_blank" rel="noopener">https://doi.org/10.1080/01431160802609726</a></li>
+  <li id="ref19">Vanunu, A., Fonseca, R., Galun, M., Nadler, B., &amp; Karnieli, A. (2026). Fire detection misalignments between GOES ABI and VIIRS and their impact on GOES FDC evaluation. <em>Remote Sensing</em>, 18(6), 906. <a href="https://doi.org/10.3390/rs18060906" target="_blank" rel="noopener">https://doi.org/10.3390/rs18060906</a></li>
+  <li id="ref20">Hall, J., Schroeder, W., Rishmawi, K., Wooster, M., Schmidt, C., Huang, C., Csiszar, I., &amp; Giglio, L. (2023). Geostationary active fire products validation: GOES-17 ABI, GOES-16 ABI, and Himawari AHI. <em>International Journal of Remote Sensing</em>, 44, 3174–3193. <a href="https://doi.org/10.1080/01431161.2023.2217983" target="_blank" rel="noopener">https://doi.org/10.1080/01431161.2023.2217983</a></li>
+  <li id="ref21">Roberts, G., &amp; Wooster, M. (2014). Development of a multi-temporal Kalman filter approach to geostationary active fire detection &amp; fire radiative power (FRP) estimation. <em>Remote Sensing of Environment</em>, 152, 392–412. <a href="https://doi.org/10.1016/j.rse.2014.06.020" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2014.06.020</a></li>
+  <li id="ref22">Lin, Z., Chen, F., Niu, Z., Li, B., Yu, B., Jia, H., &amp; Zhang, M. (2018). An active fire detection algorithm based on multi-temporal FengYun-3C VIRR data. <em>Remote Sensing of Environment</em>, 211, 376–387. <a href="https://doi.org/10.1016/j.rse.2018.04.027" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2018.04.027</a></li>
+  <li id="ref23">Lin, Z., Chen, F., Li, B., Yu, B., Jia, H., Zhang, M., &amp; Liang, D. (2019). A contextual and multitemporal active-fire detection algorithm based on FengYun-2G S-VISSR data. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 57, 8840–8852. <a href="https://doi.org/10.1109/TGRS.2019.2923248" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2019.2923248</a></li>
+  <li id="ref24">Xie, Z., Song, W., Ba, R., Li, X., &amp; Xia, L. (2018). A spatiotemporal contextual model for forest fire detection using Himawari-8 satellite data. <em>Remote Sensing</em>, 10(12), 1992. <a href="https://doi.org/10.3390/rs10121992" target="_blank" rel="noopener">https://doi.org/10.3390/rs10121992</a></li>
+  <li id="ref25">Kang, Y., Jang, E., Im, J., &amp; Kwon, C. (2022). A deep learning model using geostationary satellite data for forest fire detection with reduced detection latency. <em>GIScience &amp; Remote Sensing</em>, 59, 2019–2035. <a href="https://doi.org/10.1080/15481603.2022.2143872" target="_blank" rel="noopener">https://doi.org/10.1080/15481603.2022.2143872</a></li>
+  <li id="ref26">Zhao, Y., Ban, Y., &amp; Sullivan, J. (2023). Tokenized time-series in satellite image segmentation with Transformer network for active fire detection. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 1–13. <a href="https://doi.org/10.1109/TGRS.2023.3287498" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3287498</a></li>
+  <li id="ref27">Hong, Z., Tang, Z., Pan, H., Zhang, Y., Zheng, Z., Zhou, R., Zhang, Y., Han, Y., Wang, J., &amp; Yang, S. (2024). Near real-time monitoring of fire spots using a novel SBT-FireNet based on Himawari-8 satellite images. <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em>, 17, 1719–1733. <a href="https://doi.org/10.1109/JSTARS.2023.3338448" target="_blank" rel="noopener">https://doi.org/10.1109/JSTARS.2023.3338448</a></li>
+  <li id="ref28">Taulbee, L., Yang, Y., Chen, H., Yang, Z., Chen, Q., Li, Z., &amp; Mueller, R. (2026). Deep learning for downscaling geostationary satellite measurements for wildfire detection. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64, 4704618. <a href="https://doi.org/10.1109/TGRS.2026.3690311" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3690311</a></li>
+  <li id="ref29">Zhang, L., Zhang, Q., Yang, Q., Yue, L., He, J., Jin, X., &amp; Yuan, Q. (2025). Near-real-time wildfire detection approach with Himawari-8/9 geostationary satellite data integrating multi-scale spatial–temporal feature. <em>International Journal of Applied Earth Observation and Geoinformation</em>, 137, 104416. <a href="https://doi.org/10.1016/j.jag.2025.104416" target="_blank" rel="noopener">https://doi.org/10.1016/j.jag.2025.104416</a></li>
+  <li id="ref30">Chen, J., Im, J., Zhao, Y., Zhen, Z., &amp; Yang, G. (2026). GUARD-net: A geostationary satellite-based network for near-real-time active fire detection under class imbalance. <em>Remote Sensing of Environment</em>, 347, 115702. <a href="https://doi.org/10.1016/j.rse.2026.115702" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2026.115702</a></li>
+  <li id="ref31">Lv, P., Sun, L., Liu, X., et al. (2026). High-quality small fire samples generation and application in deep learning-based forest fire monitoring. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64. <a href="https://doi.org/10.1109/TGRS.2026.3681799" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3681799</a></li>
+  <li id="ref32">Li, J., Xue, Y., Rui, X., &amp; Wu, C. (2026). A spatio-temporal fusion wildfire detection algorithm by using Himawari-8/9 data. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64, 5002514. <a href="https://doi.org/10.1109/TGRS.2026.3661762" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3661762</a></li>
+  <li id="ref33">Zhang, B., Zhang, Q., Wang, Z., &amp; Yang, T. (2026). Immediate remote sensing: Dynamic context-adaptive fusion for Himawari-8/9 10-minute wildfire detection. <em>Remote Sensing of Environment</em>, 344, 115524. <a href="https://doi.org/10.1016/j.rse.2026.115524" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2026.115524</a></li>
+  <li id="ref34">National Satellite Meteorological Center (NSMC). (2026). <em>FY-4B/AGRI Instrument Specifications and Level-2 Fire and Hotspot (FHS) Product User Guide</em>. China Meteorological Administration. <a href="https://satellite.nsmc.org.cn/" target="_blank" rel="noopener">https://satellite.nsmc.org.cn/</a></li>
+  <li id="ref35">Liu, Z., Zhang, Q., Zhang, B., &amp; Zhu, J. (2026). Validation of Himawari-8/9 10-minute wildfire products: Comparisons with MODIS and VIIRS from 2015 to 2023. <em>Remote Sensing Applications: Society and Environment</em>, 41, 101868. <a href="https://doi.org/10.1016/j.rsase.2026.101868" target="_blank" rel="noopener">https://doi.org/10.1016/j.rsase.2026.101868</a></li>
+</ol>
+
+<footer>
+  <span>CPST-Fire · FY-4B/AGRI Diurnal Active Fire Detection</span>
+  <span><a href="#en-top">Back to top</a></span>
+</footer>
+</article>
+
+<!-- ==================== CHINESE MANUSCRIPT (CORRESPONDING ACADEMIC TRANSLATION) ==================== -->
+<article id="zh-top" class="zh-view" lang="zh-CN">
+<header>
+  <div class="journal">
+    <span>研究论文</span>
+    <span class="targets">目标期刊：Journal of Remote Sensing · ISPRS P&amp;RS · RSE · IEEE TGRS</span>
+    <time datetime="2026-12-31">2026 年 12 月 31 日</time>
+    <button type="button" class="langswitch" data-switch="en">Switch to English</button>
+  </div>
+  <h1>基于物理引导因果时空建模的 FY-4B/AGRI 全昼夜静止卫星活动火点识别</h1>
+  <p class="subtitle">面向零延迟实时业务监测的昼间太阳增温去趋势、夜间弱火增强与粗像元光晕抑制框架</p>
+  <div class="meta-bar">作者信息隐去以便同行评议 · 按国际顶级遥感期刊规范组织之双语初稿</div>
+  <nav aria-label="目录">
+    <a href="#zh-intro">1. 引言</a>
+    <a href="#zh-data">2. 研究区与数据</a>
+    <a href="#zh-method">3. 方法</a>
+    <a href="#zh-exp">4. 实验设计</a>
+    <a href="#zh-results">5. 结果</a>
+    <a href="#zh-discussion">6. 讨论</a>
+    <a href="#zh-conclusion">7. 结论</a>
+    <a href="#zh-refs">参考文献</a>
+  </nav>
+  <div class="figlinks" aria-label="图件索引">
+    <a href="#zh-fig1">图 1 方法流程</a>
+    <a href="#zh-fig2">图 2 空间范围</a>
+    <a href="#zh-fig3">图 3 区域效果</a>
+    <a href="#zh-fig4">图 4 模块消融</a>
+    <a href="#zh-fig5">图 5 精度对比</a>
+    <a href="#zh-fig6">图 6 空间精度</a>
+    <a href="#zh-fig7">图 7 火强与跨星</a>
+  </div>
+</header>
+
+<section class="highlights" aria-label="研究亮点">
+  <h3>研究亮点（Highlights）</h3>
+  <ul>
+    <li>提出零延迟物理引导因果时空火点识别框架 CPST-Fire，实现 FY-4B 全昼夜高精度监测。</li>
+    <li>自监督盲点背景重建将 3.75 μm 晴空背景估计 RMSE 由 1.443 K 降至 0.768 K。</li>
+    <li>昼间区域太阳去趋势与抗光晕空间锐化使白天严格 F1 再提升 4.05 个百分点。</li>
+    <li>全面优于六种 2025–2026 顶刊代表方法，跨年宏平均严格 F1 达官方 FY-4B FHS 的 5 倍。</li>
+    <li>中高强度火点 1 格业务 F1 达 0.812–0.903，±1 h 多传感器交叉审计精确率达 93.1%。</li>
+  </ul>
+</section>
+
+<section class="abstract">
+  <h3>摘要</h3>
+  <p>高频静止轨道卫星监测能够实时刻画野火起燃与昼夜演变过程，但基于 2–4 km 热红外影像的活动火点识别仍长期受制于三重耦合难题：白天太阳同步加热与云边闪烁引发的强背景混淆、夜间降温背景下低辐射功率亚像元弱火的极低信噪比，以及粗分辨率传感器点扩散效应造成的 1 像元扩散光晕。针对风云四号 B 星先进静止轨道辐射成像仪（FY-4B/AGRI）每 15 分钟一次的全圆盘观测，本文提出一种零延迟、全昼夜物理引导因果时空活动火点识别框架 CPST-Fire。该方法有机耦合四项核心模块：（1）基于多日先验与 10.8 μm 热背景的自监督盲点背景重建与 3.75 μm 亚像元辐射残差模块（SSB）；（2）仅依赖历史与当前扫描的 5 帧（60 分钟）因果时序聚合模块（CTA）；（3）针对白天太阳辐射加热的区域同步增温去趋势与 3×3/5×5 局部空间峰锐化模块（SD-SPS）；以及（4）引入显式 1 格光晕硬负样本监督的三骨干 2D+T 深度集成与局部峰值对比昼夜融合策略。在跨越 2024 与 2026 两个火季的东亚—东南亚多区域基准上，结合极轨 VIIRS 与 MODIS 参考火点产品及风云四号官方火点产品（FY-4B FHS）开展严格时空隔离评估。在 2026 独立测试集上，CPST-Fire 昼夜宏平均严格 F1 达 0.3787（较上下文残差基线提高 5.78 个百分点，较表现最优的 2025–2026 顶刊方法提高 3.37 个百分点），白天严格 F1 较单纯因果多帧融合再提升 4.05 个百分点，夜间背景虚警较基线削减 66.3%；中高强度火点的 1 格业务调和 F1 分别达到 0.812（夜间 ≥3 MW）、0.846（白天 ≥10 MW）与 0.903（夜间 ≥10 MW）。在 2024 跨年全区基准上，CPST-Fire 昼夜宏平均严格 F1 较官方 FY-4B FHS 提升 5 倍（0.2125 对比 0.0426；增益 +16.99 个百分点，95% 置信区间 +13.64 至 +18.69 个百分点）。宽时窗（±1 h）多传感器跨星审计证实独立测试告警实际精确率高达 93.1%。研究表明，将显式辐射物理表征与抗光晕因果深度学习深度融合，可在零时延条件下显著提升静止卫星全昼夜活动火点识别的精度、定位锐度与跨区泛化能力。</p>
+  <p class="key"><strong>关键词：</strong>活动火点识别；静止轨道遥感；FY-4B/AGRI；时空深度学习；自监督背景重建；光晕抑制；VIIRS 与 MODIS 验证</p>
+</section>
+
+<h2 id="zh-intro"><span class="sec">1</span>引言</h2>
+<p>野火对全球碳循环、大气化学成分、生态系统韧性以及人群烟雾健康暴露具有深远影响<sup class="cite">[<a href="#zref1">1</a>–<a href="#zref3">3</a>]</sup>。准确刻画野火从白天对流增强到夜间低强度阴燃与过夜火线维系的完整日变化周期，离不开高频次连续卫星观测<sup class="cite">[<a href="#zref4">4</a>–<a href="#zref6">6</a>]</sup>。极轨传感器（MODIS 与 VIIRS）具备 375 m 至 1 km 的较高空间灵敏度，是全球活动火点制图与算法验证的核心参考标准<sup class="cite">[<a href="#zref7">7</a>–<a href="#zref9">9</a>]</sup>，但受限于重访间隔难以捕捉分钟级火场动态。以 GOES-ABI、Himawari-AHI、MTG-FCI 和风云四号 B 星（FY-4B/AGRI）为代表的新一代静止气象卫星每 10–15 分钟获取一次全圆盘多通道热红外影像，已成为近实时野火监测与高频火辐射功率（FRP）反演的关键数据源<sup class="cite">[<a href="#zref10">10</a>–<a href="#zref14">14</a>]</sup>。</p>
+
+<p>然而，在 2–4 km 空间分辨率的静止轨道热红外影像上实现全昼夜高精度火点识别，仍面临三大突出瓶颈。第一，白天太阳辐射引起大范围裸土同步快速增温，叠加耀光与亮云边缘反射干扰，导致 3.75 μm 中红外波段出现大面积非火高亮温区，使传统单帧上下文方法陷入严重的精确率–召回率失衡<sup class="cite">[<a href="#zref15">15</a>,<a href="#zref16">16</a>]</sup>。第二，夜间低辐射功率亚像元火源在快速冷却的地表背景上仅产生微弱亮温抬升，复杂地表异质性与瞬时噪声极易淹没真实弱火信号<sup class="cite">[<a href="#zref9">9</a>,<a href="#zref17">17</a>]</sup>。第三，受粗像元视场与传感器点扩散函数（PSF）影响，较强火点中心的热辐射会显著溢出至周边 1 像元邻域形成扩散“光晕”<sup class="cite">[<a href="#zref18">18</a>,<a href="#zref19">19</a>]</sup>；缺乏针对火核与邻域光晕的显式区分机制，会导致告警范围虚胖、精确像元级定位精度受限<sup class="cite">[<a href="#zref20">20</a>]</sup>。</p>
+
+<p>近年来，静止卫星活动火点识别算法已从静态/上下文亮温阈值法<sup class="cite">[<a href="#zref10">10</a>,<a href="#zref11">11</a>,<a href="#zref14">14</a>]</sup>发展到多时相卡尔曼滤波<sup class="cite">[<a href="#zref21">21</a>]</sup>、时空上下文融合<sup class="cite">[<a href="#zref22">22</a>–<a href="#zref24">24</a>]</sup>及深度神经网络<sup class="cite">[<a href="#zref25">25</a>–<a href="#zref28">28</a>]</sup>。2025–2026 年遥感顶刊陆续推出了多尺度时空特征网络（MSSTF）<sup class="cite">[<a href="#zref29">29</a>]</sup>、类别不平衡感知深度网络（GUARD-Net）<sup class="cite">[<a href="#zref30">30</a>]</sup>、小火时序 Transformer（LEAP-Transformer）<sup class="cite">[<a href="#zref31">31</a>]</sup>、全天候时空融合算法（ASFWDA）<sup class="cite">[<a href="#zref32">32</a>]</sup>、动态上下文自适应融合（DCAF）<sup class="cite">[<a href="#zref33">33</a>]</sup>以及第三代静止卫星火热异常概率模型（MTG-FCI FTA）<sup class="cite">[<a href="#zref12">12</a>]</sup>。尽管进展显著，这些算法迁移至跨季节、跨区域的 FY-4B/AGRI 业务场景时仍存在明显短板：依赖未来帧对称核验（如 +15 分钟时间否决）会引入业务延迟并错失短时火情；纯端到端深度网络易记忆特定区域与季节的背景亮度分布，在跨年与空间留出场景中精确率急剧衰减；常规二值监督也未针对 1 格光晕模糊实施定向惩罚。与此同时，风云四号自带的官方业务火点产品（FY-4B FHS）采取高度保守的阈值判据，虽保持较高瞬时精确率，却伴随严重的中小火漏报，夜间漏检尤为突出<sup class="cite">[<a href="#zref13">13</a>,<a href="#zref34">34</a>]</sup>。</p>
+
+<p>为此，本文提出面向 FY-4B/AGRI 全昼夜零延迟观测的物理引导因果时空活动火点识别框架 <strong>CPST-Fire</strong>（<em>Causal Physics-guided Spatio-Temporal Fire detection</em>）。该框架将显式热辐射物理建模与抗光晕因果时空深度学习深度耦合，核心贡献包括四方面：</p>
+<ol>
+  <li><strong>自监督盲点背景重建与亚像元辐射残差（SSB）：</strong>以融合多日先验与 10.8 μm 热背景的宽盲点自监督网络替代固定环带统计，显著压缩 3.75 μm 无火背景估计误差，并在云层遮挡导致短时历史缺失时保持稳健输出。</li>
+  <li><strong>零延迟 5 帧因果时序聚合（CTA）与昼间太阳去趋势峰锐化（SD-SPS）：</strong>构建严格不依赖未来帧的 60 分钟因果物理序列，同时在白天显式扣除区域同步太阳增温趋势并计算 3×3/5×5 局部空间拉普拉斯反差，将点状燃烧从暖地表与云边闪烁中清晰剥离。</li>
+  <li><strong>抗光晕多骨干 2D+T 深度集成与峰值对比融合：</strong>联合训练三套互补时空骨干网络，在火核中心分支显式引入 1 格光晕硬负样本监督，并结合 3×3 局部峰值对比与日期分块校准融合，在提升火核定位精度的同时同步削减光晕与纯背景虚警。</li>
+  <li><strong>跨年份、多传感器及空间格局全方位基准评测：</strong>跨越 2024 与 2026 两火季并设置严格空间留出与独立测试集，将 CPST-Fire 与六种 2025–2026 顶刊代表方法、官方 FY-4B FHS 产品以及极轨 VIIRS/MODIS 多时窗参考进行统计、火强分级与地理空间维度的系统对比验证。</li>
+</ol>
+
+<h2 id="zh-data"><span class="sec">2</span>研究区与数据</h2>
+<h3>2.1 研究区与 FY-4B/AGRI 静止轨道观测资料</h3>
+<p>研究区位于 FY-4B（定点 105°E 附近）全圆盘视场内的东亚与东南亚核心火活动带，涵盖两类差异鲜明的生态与燃烧区：高纬北方农林春季火区（约 38°N–55°N，105°E–135°E）与中南半岛及华南热季森林/农田高发火区（约 8°N–26°N，92°E–112°E）（图 2a）。两类区域在可燃物结构、云盖频率、昼夜地表增温幅度及卫星观测几何上反差显著，能够全面检验算法的跨区域泛化能力。</p>
+
+<p>遥感输入采用 FY-4B/AGRI 名义 15 分钟周期的 L1 级全圆盘辐射观测与 L2 级云掩膜（CLM）产品<sup class="cite">[<a href="#zref13">13</a>,<a href="#zref34">34</a>]</sup>。3.75 μm 中波红外通道（星下点 2 km）对亚像元高温火源具有高敏感度；10.8 μm 热红外通道（4 km，配准至原生 2 km 网格）用于刻画未燃地表背景温度与云污染特征；辅以太阳天顶角（SZA）、卫星天顶角（VZA）及短波反射通道，实现昼夜分层（白天 SZA &lt; 90°，夜间 SZA ≥ 90°）及耀光/云边判别。质量控制仅保留 VZA &lt; 80° 且通过有效云掩膜检查的内陆晴空像元。全部时序特征均严格限定于 60 分钟因果历史窗口（<span class="math">t − 60</span> 至 <span class="math">t</span> 分钟，共 5 帧），并结合目标时刻前 18 小时至 10 天内相同 UTC 时段（±45 分钟）的无火多日先验背景。</p>
+
+<h3>2.2 极轨参考产品（VIIRS 与 MODIS）及官方 FY-4B FHS 产品</h3>
+<p>活动火点精度评价依托两类国际通用极轨热异常参考产品——<strong>VIIRS</strong>（375 m）与 <strong>MODIS</strong>（1 km），并同步引入风云四号自带的官方业务火点产品 <strong>FY-4B FHS</strong>（2 km）开展同场对比<sup class="cite">[<a href="#zref7">7</a>,<a href="#zref8">8</a>,<a href="#zref34">34</a>]</sup>。由于极轨卫星与 FY-4B 的过境时刻存在固有差异，所有跨星配对均基于 FY-4B 实际扫描行时采用临近时间窗口匹配：主严格评价以 ±7.5 分钟（FY-4B 扫描周期的一半）内同步过境的 VIIRS 火点为基准，并以 2 km 像元内最大火辐射功率将参考火点划分为全部火点、中小以上火点（FRP ≥ 3 MW）与明显火点（FRP ≥ 10 MW）。</p>
+
+<p>为客观评估极轨–静止过境时差导致的未同步告警，本文进一步引入覆盖 ±30 分钟、±1 小时、±12 小时及 ±24 小时的额外多时窗 VIIRS 与 MODIS 火点参考开展跨传感器实火审计，并增设无同期 VIIRS 覆盖的夜间 MODIS 过境独立测试窗口。在 2024 跨年全国基准上，直接匹配并解码了全部 71 次扫描（覆盖 312 个窗口、991,660 个质量有效像元）对应的官方 FY-4B L2 FHS 产品，确保与各类算法在完全相同的时空与参考口径下进行公平比较。</p>
+
+<figure id="zh-fig2">
+  <a href="#viewer" data-file="fig02_study_area_and_coverage.png" aria-label="放大查看图 2">
+    <img src="figures/fig02_study_area_and_coverage.png" alt="研究区空间范围与时空隔离评价架构">
+  </a>
+  <figcaption><b>图 2.</b> 东亚与东南亚研究空间范围及时空隔离评测架构。<b>(a)</b> 训练/校准、开发、2024 三月跨年测试、空间留出、2026 区域留出及 2026 独立测试窗口的空间分布，底图为 2°×2° 极轨 VIIRS/MODIS 参考火点密度（对数色标）。<b>(b)</b> 跨越 2024 与 2026 两火季的时间隔离关系、先锁后测边界以及多源 VIIRS、MODIS 与 FY-4B FHS 参考覆盖概况。</figcaption>
+</figure>
+
+<h2 id="zh-method"><span class="sec">3</span>方法</h2>
+<h3>3.1 CPST-Fire 总体框架</h3>
+<p>图 1 展示了 CPST-Fire 的端到端处理架构。算法在严格零延迟因果条件（仅利用 <span class="math">t − 60</span> 至 <span class="math">t</span> 分钟共 5 帧历史与当前影像）下，构建了两条互补协同通路：<em>物理引导特征通路</em>负责自监督无火背景重建、亚像元中红外辐射残差归一化、昼间区域同步太阳增温去趋势及 3×3/5×5 局部空间峰锐化；<em>深度时空表征通路</em>在 5 帧因果时序聚合的基础上，由三套互补 2D+T 深度骨干网络集成学习中心火核与 1 格光晕的精细判别边界。末端昼夜校准融合模块结合 3×3 局部峰值对比输出高锐度实时活动火点告警。</p>
+
+<figure id="zh-fig1">
+  <a href="#viewer" data-file="fig01_framework_overview.png" aria-label="放大查看图 1">
+    <img src="figures/fig01_framework_overview.png" alt="CPST-Fire 总体方法流程图">
+  </a>
+  <figcaption><b>图 1.</b> 零延迟物理引导因果时空火点识别框架 CPST-Fire 总体流程图。连续 5 帧因果 FY-4B/AGRI 影像（t − 60 至 t 分钟）与多日无火先验分别进入物理引导通路（SSB 与 SD-SPS）及深度时空通路（CTA 与显式 1 格光晕硬负样本监督的三骨干 2D+T 五折集成），经昼夜校准的 3×3 峰值对比融合输出实时火点分布。</figcaption>
+</figure>
+
+<h3>3.2 自监督盲点背景重建与亚像元辐射残差（SSB）</h3>
+<p>传统上下文算法采用固定邻域环带均值估计无火背景，在复杂地形、海岸带和云边区域方差极大。CPST-Fire 将 3.75 μm 无火背景估计建模为自监督盲点预测任务：通过遮蔽中心像元及其周边 3×3 邻域（避免强火核向邻近 1 格溢出的辐射污染背景估计），结合同位 10.8 μm 热红外结构与因果多日先验，同步输出背景亮温期望 <span class="math">T̂<sub>bg</sub></span> 与异方差预测不确定度 <span class="math">σ̂<sub>bg</sub></span>（公式 1）。考虑到中红外通道辐射强度随背景温度呈高度非线性的普朗克响应，将实测与背景亮温转换至光谱辐射亮度空间 <span class="math">L<sub>3.75</sub>(·)</span> 后归一化，即可获得背景无关的亚像元热辐射残差 <span class="math">Z<sub>R</sub></span>（公式 2）；即便因云层遮挡导致短时前序帧缺失，该模块仍能依托多日先验与 10.8 μm 通道维持稳健背景重建。</p>
+
+<h3>3.3 连续 5 帧因果时序聚合（CTA）</h3>
+<p>瞬时云边反射和单帧传感器扰动在连续 15 分钟扫描间极难保持一致，而真实燃烧火点往往呈现持续的辐射超额或稳定的热增长轨迹。CTA 在严格因果的 5 帧窗口（<span class="math">t − 60</span> 至 <span class="math">t</span> 分钟，零未来帧）内提取 <span class="math">Z<sub>R</sub></span> 的多尺度时序统计特征，包括多帧堆叠持久化响应、次极大值阶次统计、帧间增温梯度与有效观测掩膜（公式 3），成为夜间抑制大面积伪热源并保留弱火信号的核心支柱。</p>
+
+<h3>3.4 昼间太阳增温去趋势、空间峰锐化（SD-SPS）与抗光晕深度集成</h3>
+<p>白天 1 小时内大范围晴空地表在太阳辐射驱动下同步升温，直接做帧间差分会将火点微弱增长淹没在整体升温暖背景中。SD-SPS 通过在每个场景窗口内扣除晴空背景像元的时间增量空间中位数（公式 4），精准剥离区域同步太阳增温趋势，并同步构建去趋势 3.75–10.8 μm 亮温差斜率、太阳天顶角/耀光几何及云边闪烁扰动特征。同时，引入 3×3 与 5×5 局部空间拉普拉斯算子（公式 5）放大点状火核与平缓暖地表或周边 1 格扩散光晕的二阶空间曲率反差。</p>
+
+<p>在深度识别层面，构建由三套互补 2D+T 架构组成的 5 折集成——<em>Causal U-Net (2D+T)</em>（多尺度空间语境）、<em>Subpixel MSSTF</em>（双尺度时空注意力）及宽核 <em>Causal ConvNeXt (2D+T)</em>，设置双任务输出头分别学习火场概率 <span class="math">p<sub>fire</sub></span> 与精确火核中心概率 <span class="math">p<sub>center</sub></span>。训练阶段将紧邻真火点 1 格以内但非中心的像元显式标注为 <em>1 格光晕硬负样本</em>，结合 Focal 与 Soft-F1 复合损失压制光晕响应。推理时提取 3×3 局部概率峰值对比特征，并通过校准日留一法锚定融合至因果时空主干（公式 6），在零业务延迟下生成最终高精度火点识别结果。</p>
+
+<h2 id="zh-exp"><span class="sec">4</span>实验设计与评价协议</h2>
+<h3>4.1 时空隔离验证协议与零泄漏控制</h3>
+<p>为防止连续扫描间的时间泄漏与高发火区的空间记忆，全部模型权重、特征标准化器、集成融合系数与固定发报阈值均仅在训练与校准子集上确定并严格锁定，评测前绝不接触任何测试队列（图 2b）。四套独立评估队列从不同维度全面检验算法性能：（1）<strong>2026 独立测试集</strong>（42 个昼夜无扫描重叠窗口，另含 12 个无同期 VIIRS 覆盖的夜间 MODIS 过境窗口），作为主盲测基准；（2）<strong>2024 三月跨年测试集</strong>（312 个窗口，横跨高纬北方区与东南亚主火区），检验跨两年迁移能力并作为官方 FY-4B FHS 的 100% 同场对比基准；（3）<strong>2024 空间留出区</strong>（71 个地理上完全未参与训练的东南亚区域窗口）；（4）<strong>2026 区域留出子集</strong>（18 个小样本局部验证窗口）。</p>
+
+<h3>4.2 对比前沿算法与官方产品</h3>
+<p>本文在完全一致的 FY-4B 输入与训练/校准切分下，复现并公平评测了六种 2025–2026 遥感顶刊代表算法（<em>RSE</em> 2026 <code>DCAF</code> 与 <code>GUARD-Net</code>、<em>IEEE TGRS</em> 2026 <code>ASFWDA</code> 与 <code>LEAP</code>、<em>JAG</em> 2025 <code>MSSTF</code>、<em>SRS</em> 2026 <code>MTG-FTA</code>）、传统上下文残差基线及官方业务产品 <code>FY-4B FHS</code>（表 1）。所有深度学习对比方法均采用同一套云掩膜与校准策略，并对依赖 +15 分钟未来帧的 <code>DCAF</code> 显式标注时延差异。</p>
+
+<div class="table">
+  <table class="words" id="zh-tab1">
+    <caption><b>表 1.</b> 在相同 FY-4B/AGRI 评价域上对比的前沿静止卫星火点识别方法与官方业务产品概览。</caption>
+    <thead>
+      <tr>
+        <th>方法</th>
+        <th>出处</th>
+        <th>核心技术范式</th>
+        <th>时间上下文</th>
+        <th>业务延迟</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>FY-4B FHS</strong></td><td>国家卫星气象中心业务产品<sup class="cite">[<a href="#zref34">34</a>]</sup></td><td>多通道上下文阈值判别</td><td>单帧扫描</td><td>0 分钟</td></tr>
+      <tr><td><strong>Baseline</strong></td><td>上下文热残差基线</td><td>中红外热残差与局地背景统计</td><td>单帧扫描</td><td>0 分钟</td></tr>
+      <tr><td><strong>DCAF (+15 min)</strong></td><td>Zhang 等 (2026, <em>RSE</em>)<sup class="cite">[<a href="#zref33">33</a>]</sup></td><td>动态上下文自适应融合与 3×3×3 否决</td><td>历史、当前与未来帧</td><td>+15 分钟</td></tr>
+      <tr><td><strong>GUARD-Net</strong></td><td>Chen 等 (2026, <em>RSE</em>)<sup class="cite">[<a href="#zref30">30</a>]</sup></td><td>类别不平衡感知空谱卷积网络与 Focal 损失</td><td>多帧堆叠</td><td>0 分钟</td></tr>
+      <tr><td><strong>ASFWDA</strong></td><td>Li 等 (2026, <em>IEEE TGRS</em>)<sup class="cite">[<a href="#zref32">32</a>]</sup></td><td>太阳天顶角调制的全天候自适应时空融合</td><td>连续相邻帧</td><td>0 分钟</td></tr>
+      <tr><td><strong>LEAP</strong></td><td>Lv 等 (2026, <em>IEEE TGRS</em>)<sup class="cite">[<a href="#zref31">31</a>]</sup></td><td>面向小火的谱–时序 Transformer 网络</td><td>5 帧序列</td><td>0 分钟</td></tr>
+      <tr><td><strong>MSSTF</strong></td><td>Zhang 等 (2025, <em>JAG</em>)<sup class="cite">[<a href="#zref29">29</a>]</sup></td><td>多核空间注意力 + 时序 Transformer</td><td>5 帧序列</td><td>0 分钟</td></tr>
+      <tr><td><strong>MTG-FTA</strong></td><td>Xu 等 (2026, <em>SRS</em>)<sup class="cite">[<a href="#zref12">12</a>]</sup></td><td>静止卫星火热异常概率判别框架</td><td>单帧与统计特征</td><td>0 分钟</td></tr>
+      <tr class="highlight"><td><strong>CPST-Fire（本文）</strong></td><td>本研究</td><td>SSB + 5 帧 CTA + 昼间 SD-SPS + 抗光晕 2D+T 集成</td><td>5 帧因果 + 多日先验</td><td>0 分钟</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>4.3 评价指标与统计显著性检验</h3>
+<p>兼顾严格像元级定位与业务火场覆盖需求，本文在<em>固定实时工作点</em>与<em>全局等额告警预算</em>（按昼夜将各模型打分排序至与基线相同告警量，剥离阈值差异检验纯排序能力）两套口径下，系统报告严格同像元精确率/召回率/F1、1 格一对一匹配全火点 F1（<code>1-Cell F1</code>）以及按火辐射功率分级的业务 1 格调和 F1（<code>Op F1</code>，结合 1 格精确率与 FRP ≥ 3 MW 或 ≥ 10 MW 召回率，见公式 7）。昼夜综合性能以昼夜等权宏平均表征；为消除日内时空自相关干扰，所有模型间差值均采用 10,000 次配对 UTC 日期分块自助重采样（Paired UTC-date block bootstrap）计算 95% 置信区间。</p>
+
+<h2 id="zh-results"><span class="sec">5</span>结果</h2>
+<h3>5.1 典型昼夜区域火场识别视觉效果</h3>
+<p>图 3 展示了 2026 独立测试集中两块代表性 128 × 128 km 区域（白天强太阳增温场景与夜间复杂背景场景）的逐层响应与检测结果。白天场景中（图 3a–e），原始 3.75 μm 亮温受强烈太阳加热影响呈现大片高亮暖地表，与火点混杂难辨（图 3a）；3×3 空间拉普拉斯锐化显著压平暖地表背景并凸显炽热火核（图 3b）；经抗光晕三骨干集成后，高概率响应高度聚焦于火核中心而周边扩散光晕被有效压暗（图 3c）。相较不含昼间锐化的因果多帧方案（<code>+ CTA</code>），CPST-Fire 在显著提高真火精准命中的同时将周边 1 格光晕告警削减 24%，并维持极低纯背景误报，在精确率、召回率与 F1 上全面超越 <code>GUARD-Net</code>、<code>MSSTF</code> 与 <code>DCAF (+15 min)</code>（图 3d–e）。</p>
+
+<p>夜间场景中（图 3f–j），单帧亚像元热残差放大了复杂背景中的微弱燃烧信号（图 3g），5 帧因果时序聚合进一步滤除了瞬时热噪点（图 3h）。相较单帧上下文基线，因果多帧识别清除了非火区绝大多数分散的背景虚警并完整保留了活跃火群（图 3i–j），清晰印证了昼夜双通路设计的互补效能。</p>
+
+<figure id="zh-fig3">
+  <a href="#viewer" data-file="fig03_regional_detection_visual.png" aria-label="放大查看图 3">
+    <img src="figures/fig03_regional_detection_visual.png" alt="典型昼夜区域火场视觉对比结果">
+  </a>
+  <figcaption><b>图 3.</b> 2026 独立测试集典型 128 × 128 km（64 × 64 原生像元）昼夜区域识别视觉效果。<b>(a–e)</b> 白天场景（2026-03-31 04:45 UTC）：原始 3.75 μm 亮温、3×3 空间拉普拉斯响应、抗光晕中心概率、CPST-Fire 告警叠合同步 VIIRS 真值以及各方法告警构成对比。<b>(f–j)</b> 夜间场景（2026-03-27 19:30 UTC）：原始 3.75 μm 亮温、单帧亚像元热残差、5 帧因果时序响应、因果识别结果（标注较基线剔除的背景虚警）及告警构成对比。底部表格汇总对应场景的严格精确率、召回率与 F1。</figcaption>
+</figure>
+
+<h3>5.2 核心模块消融与物理作用机理</h3>
+<p>图 4 与表 2 定量分解了各核心模块由上下文基线演进至完整 CPST-Fire 的净贡献。首先，引入自监督盲点背景重建与亚像元辐射残差（<strong><code>+ SSB</code></strong>）使 450,085 个晴空验证样本的 3.75 μm 背景 RMSE 由传统 11×11 环带的 1.443 K 大幅降至 0.768 K，且在短时前序帧不可用时仍维持 0.928 K（图 4b），直接推动 2026 独立测试集白天严格 F1 提升 +2.06 个百分点（0.3169 → 0.3375），2024 三月跨年白天严格 F1 提升 +3.81 个百分点（0.1530 → 0.1911）。</p>
+
+<p>其次，加入 5 帧因果时序聚合（<strong><code>+ CTA</code></strong>）带来夜间精度的决定性跃升：2026 独立测试集夜间严格 F1 暴涨 +5.20 个百分点（0.3249 → 0.3769），1 格全火点 F1 提升 +4.96 个百分点（0.4810 → 0.5306），同时夜间纯背景虚警大幅下降 59.9%（表 2；图 4a）；2024 跨年测试同样实现夜间严格 F1 提升 +2.40 个百分点与背景虚警减半（−50.3%）。</p>
+
+<p>最后，叠加昼间区域太阳增温去趋势、3×3 空间峰锐化与抗光晕多骨干集成（<strong><code>+ SD-SPS &amp; Halo-Aware</code></strong>，即完整 CPST-Fire）彻底释放白天潜力并进一步净化夜间背景：2026 独立测试白天严格 F1 再涨 +4.05 个百分点（0.3375 → 0.3779），1 格全火点 F1 跃升 +5.71 个百分点（0.5109 → 0.5680），同时白天纯背景误报回落 12.9%，夜间纯背景误报在同等告警下再降 15.9%（相对基线累计削减 66.3%）。物理解析图 4c–d 证实，经区域太阳去趋势后，真火中心、被抑制的 1 格光晕与背景像元在 60 分钟因果轨迹上呈现清晰分层，而 3.75 μm 空间拉普拉斯在区分火核与 1 格光晕任务上达到最高的单特征 PR-AUC（0.379）。</p>
+
+<figure id="zh-fig4">
+  <a href="#viewer" data-file="fig04_module_ablation_and_mechanisms.png" aria-label="放大查看图 4">
+    <img src="figures/fig04_module_ablation_and_mechanisms.png" alt="核心模块渐进消融与物理作用机理">
+  </a>
+  <figcaption><b>图 4.</b> 模块渐进消融与物理作用机理解析。<b>(a)</b> 2026 独立测试集上各模块依次加入后的昼夜严格 F1、1 格全火点 F1 与纯背景虚警累计降幅演进。<b>(b)</b> 有无短时历史条件下自监督盲点背景（SSB）与传统 11×11 环带背景的 3.75 μm 均方根误差对比。<b>(c)</b> 典型白天场景中命中火核、被抑制 1 格光晕与背景像元的 5 帧去趋势 3.75 μm 中位数及四分位距曲线。<b>(d)</b> 关键物理特征区分精确火核与 1 格光晕的单特征 PR-AUC 对比。</figcaption>
+</figure>
+
+<div class="table">
+  <table id="zh-tab2">
+    <caption><b>表 2.</b> CPST-Fire 在 2026 独立测试集与 2024 三月跨年基准上的渐进模块消融结果（固定实时阈值，同步 VIIRS 参考）。</caption>
+    <thead>
+      <tr>
+        <th>队列与时段</th>
+        <th>模块配置</th>
+        <th>严格精确率</th>
+        <th>严格召回率</th>
+        <th>严格 F1</th>
+        <th>1 格 F1</th>
+        <th>业务 F1 (≥3 MW)</th>
+        <th>业务 F1 (≥10 MW)</th>
+        <th>背景虚警降幅</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>2026 独立测试 · 白天</td><td class="left">Baseline</td><td>0.430</td><td>0.251</td><td>0.3169</td><td>0.4891</td><td>0.5864</td><td>0.7683</td><td>0.0%</td></tr>
+      <tr><td>2026 独立测试 · 白天</td><td class="left">+ SSB</td><td>0.375</td><td>0.307</td><td>0.3375</td><td>0.5109</td><td>0.6485</td><td>0.7918</td><td>−32.6%</td></tr>
+      <tr><td>2026 独立测试 · 白天</td><td class="left">+ CTA</td><td>0.375</td><td>0.307</td><td>0.3375</td><td>0.5109</td><td>0.6485</td><td>0.7918</td><td>−32.6%</td></tr>
+      <tr class="highlight"><td>2026 独立测试 · 白天</td><td class="left">CPST-Fire（完整）</td><td>0.425</td><td>0.340</td><td>0.3779</td><td>0.5680</td><td>0.6981</td><td>0.8462</td><td>−15.5%</td></tr>
+      <tr class="group"><td>2026 独立测试 · 夜间</td><td class="left">Baseline</td><td>0.293</td><td>0.364</td><td>0.3249</td><td>0.4810</td><td>0.7440</td><td>0.8118</td><td>0.0%</td></tr>
+      <tr><td>2026 独立测试 · 夜间</td><td class="left">+ SSB</td><td>0.293</td><td>0.364</td><td>0.3249</td><td>0.4810</td><td>0.7440</td><td>0.8118</td><td>0.0%</td></tr>
+      <tr><td>2026 独立测试 · 夜间</td><td class="left">+ CTA</td><td>0.400</td><td>0.356</td><td>0.3769</td><td>0.5306</td><td>0.7971</td><td>0.8840</td><td>+59.9%</td></tr>
+      <tr class="highlight"><td>2026 独立测试 · 夜间</td><td class="left">CPST-Fire（完整）</td><td>0.403</td><td>0.359</td><td>0.3794</td><td>0.5376</td><td>0.8124</td><td>0.9028</td><td>+66.3%</td></tr>
+      <tr class="group"><td>2026 独立测试 · 宏平均</td><td class="left">Baseline</td><td>0.362</td><td>0.307</td><td>0.3209</td><td>0.4851</td><td>0.6652</td><td>0.7901</td><td>0.0%</td></tr>
+      <tr><td>2026 独立测试 · 宏平均</td><td class="left">+ SSB</td><td>0.334</td><td>0.335</td><td>0.3312</td><td>0.4959</td><td>0.6962</td><td>0.8018</td><td>−4.3%</td></tr>
+      <tr><td>2026 独立测试 · 宏平均</td><td class="left">+ CTA</td><td>0.388</td><td>0.332</td><td>0.3572</td><td>0.5207</td><td>0.7228</td><td>0.8379</td><td>+47.6%</td></tr>
+      <tr class="highlight"><td>2026 独立测试 · 宏平均</td><td class="left">CPST-Fire（完整）</td><td>0.414</td><td>0.350</td><td>0.3787</td><td>0.5528</td><td>0.7552</td><td>0.8745</td><td>+55.4%</td></tr>
+      <tr class="group"><td>2024 三月跨年 · 宏平均</td><td class="left">Baseline</td><td>0.163</td><td>0.175</td><td>0.1662</td><td>0.2888</td><td>0.4420</td><td>0.5403</td><td>0.0%</td></tr>
+      <tr><td>2024 三月跨年 · 宏平均</td><td class="left">+ SSB</td><td>0.175</td><td>0.199</td><td>0.1853</td><td>0.2988</td><td>0.4792</td><td>0.5844</td><td>+12.7%</td></tr>
+      <tr><td>2024 三月跨年 · 宏平均</td><td class="left">+ CTA</td><td>0.204</td><td>0.191</td><td>0.1972</td><td>0.3174</td><td>0.5129</td><td>0.6423</td><td>+41.0%</td></tr>
+      <tr class="highlight"><td>2024 三月跨年 · 宏平均</td><td class="left">CPST-Fire（完整）</td><td>0.221</td><td>0.205</td><td>0.2125</td><td>0.3500</td><td>0.5457</td><td>0.6763</td><td>+42.6%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">注：背景虚警降幅为相对上下文基线的目录背景告警减少比例（正值表示虚警减少）；白天加入 + SSB 阶段先扩大召回，随后由 SD-SPS 与抗光晕集成将白天背景告警较 + CTA 再削减 12.9%。</p>
+
+<h3>5.3 与国内外最新顶刊算法及官方 FY-4B FHS 的综合精度对比</h3>
+<p>图 5 与表 3 全面对比了 CPST-Fire、六种 2025–2026 顶刊代表方法及官方 FY-4B FHS 产品。在 2026 独立测试集固定实时阈值下（图 5a 左），CPST-Fire 在白天、夜间与昼夜宏平均上全部高居第一，宏平均严格 F1 达 <strong>0.3787</strong>（白天 0.3779、夜间 0.3794），1 格全火点 F1 达 <strong>0.5528</strong>，显著领先同期表现最强的顶刊方法 <code>GUARD-Net</code>（严格 F1 <strong>+3.37 个百分点</strong>，95% CI [+2.82, +4.07]；1 格 F1 <strong>+8.25 个百分点</strong>，95% CI [+7.64, +9.21]），并领先 <code>LEAP</code>、<code>MSSTF</code>、<code>MTG-FTA</code>、<code>ASFWDA</code> 与 <code>DCAF (+15 min)</code> 达 +6.10 至 +28.48 个百分点（图 5c）。在完全消除阈值偏好的全局等额告警预算下（图 5a 右），CPST-Fire 的排序优势进一步拉大，宏平均严格 F1 达 <strong>0.3726</strong>（夜间 0.3858、白天 0.3593），领先所有对比顶刊 +4.75 至 +18.53 个百分点。</p>
+
+<p>在跨越两年的 2024 三月全国基准上（图 5b；表 3），纯深度学习基线在跨季节迁移时出现明显精确率衰退（宏平均严格 F1 最高为 <code>LEAP</code> 的 0.1460，<code>GUARD-Net</code> 降至 0.1306），而 CPST-Fire 凭借物理残差锚定保持 <strong>0.2125</strong> 的严格 F1（领先最强顶刊 +6.65 个百分点）与 <strong>0.3500</strong> 的 1 格全火点 F1（+7.45 个百分点）。与同场逐像元对齐的官方 <strong>FY-4B FHS</strong> 产品对比可见：官方 FHS 虽具有较高精确率（昼夜宏平均 41.29%、夜间 51.11%），但召回率极低（宏平均仅 2.38%、夜间仅 0.56%），严格宏平均 F1 仅为 0.0426，≥10 MW 业务 F1 为 0.3200。CPST-Fire 将昼夜宏平均严格 F1 提高至官方 FHS 的 <strong>5.0 倍</strong>（0.2125 对比 0.0426，净增 +16.99 个百分点，95% CI [+13.64, +18.69]），1 格全火点 F1 提升 <strong>4.0 倍</strong>（0.3500 对比 0.0883），≥10 MW 业务 F1 翻倍以上（0.6763 对比 0.3200）。</p>
+
+<figure id="zh-fig5">
+  <a href="#viewer" data-file="fig05_accuracy_benchmark_sota_fhs.png" aria-label="放大查看图 5">
+    <img src="figures/fig05_accuracy_benchmark_sota_fhs.png" alt="与六篇顶刊及官方 FHS 的综合统计精度对比">
+  </a>
+  <figcaption><b>图 5.</b> 与 2025–2026 六篇顶刊代表算法及官方 FY-4B FHS 产品的综合统计对比。<b>(a)</b> 2026 独立测试集在固定实时阈值（左）与全局等额告警预算（右）下的昼夜与宏平均严格 F1 排名。<b>(b)</b> 2024 跨年全区基准上与六篇顶刊及官方 FY-4B FHS 在严格 F1、1 格全火点 F1 及 ≥10 MW 业务 F1 上的对比。<b>(c)</b> 10,000 次配对 UTC 日期自助重采样 95% 置信区间森林图。</figcaption>
+</figure>
+
+<div class="table">
+  <table id="zh-tab3">
+    <caption><b>表 3.</b> CPST-Fire 与六种 2025–2026 顶刊代表方法、基线及官方 FY-4B FHS 产品的昼夜宏平均综合精度对比（同步 VIIRS 参考）。</caption>
+    <thead>
+      <tr>
+        <th>方法</th>
+        <th>2026 独立<br>严格 F1</th>
+        <th>2026 独立<br>1 格 F1</th>
+        <th>2026 等额<br>严格 F1</th>
+        <th>2024 跨年<br>严格 F1</th>
+        <th>2024 跨年<br>1 格 F1</th>
+        <th>2024 跨年<br>业务 F1 (≥10 MW)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight"><td>CPST-Fire（本文）</td><td>0.3787</td><td>0.5528</td><td>0.3726</td><td>0.2125</td><td>0.3500</td><td>0.6763</td></tr>
+      <tr><td>+ CTA（无昼间锐化）</td><td>0.3572</td><td>0.5207</td><td>0.3449</td><td>0.1972</td><td>0.3174</td><td>0.6423</td></tr>
+      <tr><td>Baseline（上下文残差）</td><td>0.3209</td><td>0.4851</td><td>0.3209</td><td>0.1662</td><td>0.2888</td><td>0.5403</td></tr>
+      <tr class="group"><td>GUARD-Net (<em>RSE</em> 2026)</td><td>0.3450</td><td>0.4703</td><td>0.3251</td><td>0.1306</td><td>0.2138</td><td>0.4227</td></tr>
+      <tr><td>LEAP (<em>IEEE TGRS</em> 2026)</td><td>0.3176</td><td>0.5080</td><td>0.3105</td><td>0.1460</td><td>0.2755</td><td>0.4840</td></tr>
+      <tr><td>MSSTF (<em>JAG</em> 2025)</td><td>0.3088</td><td>0.4323</td><td>0.3235</td><td>0.1246</td><td>0.2212</td><td>0.4943</td></tr>
+      <tr><td>MTG-FTA (<em>SRS</em> 2026)</td><td>0.2893</td><td>0.4362</td><td>0.3003</td><td>0.1178</td><td>0.2185</td><td>0.4041</td></tr>
+      <tr><td>ASFWDA (<em>IEEE TGRS</em> 2026)</td><td>0.1775</td><td>0.2884</td><td>0.2239</td><td>0.1028</td><td>0.2065</td><td>0.3543</td></tr>
+      <tr><td>DCAF (+15 min, <em>RSE</em> 2026)</td><td>0.0938</td><td>0.1416</td><td>0.1873</td><td>0.0597</td><td>0.1147</td><td>0.4080</td></tr>
+      <tr class="group"><td>FY-4B FHS（官方产品）</td><td>—</td><td>—</td><td>—</td><td>0.0426</td><td>0.0883</td><td>0.3200</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">注：官方 FY-4B FHS 档案完整覆盖 2024 年 3 月全部 71 次扫描（312 窗、991,660 个有效像元），表中“—”表示 2026 对应档期未提供官方 FHS 存档。</p>
+
+<h3>5.4 精度空间分布格局与跨区域泛化能力</h3>
+<p>图 6 将检测精度与增益直接映射至东亚—东南亚 2°×2° 地理空间格网。空间分布图显示（图 6a），CPST-Fire 在东南亚高强度燃烧带普遍取得 0.40–0.65 的 1 格全火点 F1，在高纬北方较稀疏的农林火区亦保持 0.30–0.45 的稳健精度。与每个格网内表现最优的对比顶刊方法相比（图 6b），在样本支撑充分的 25 个队列–格网单元中，CPST-Fire 在 18 个单元实现严格 F1 正向提升，正向增益广泛覆盖高纬北方区与东南亚热带区。</p>
+
+<p>按地理分区统计的结果（图 6c）进一步印证了空间稳健性：在北方中高纬区（2024），CPST-Fire 严格 F1 达 0.2167、1 格 F1 达 0.3378，大幅领先最强顶刊 <code>ASFWDA</code>（0.1321 / 0.2348）与官方 <code>FY-4B FHS</code>（0.0843 / 0.1405）；在东南亚主火区（2024），CPST-Fire 严格 F1 达 0.2460、1 格 F1 达 0.4022（对比 <code>LEAP</code> 0.1913 / 0.3613 与 <code>FHS</code> 0.0588 / 0.1283）；在完全未参与训练的 2024 空间留出区，CPST-Fire 同样显著领先最佳顶刊（严格 F1 +2.58 个百分点、1 格 F1 +3.92 个百分点）与官方 FHS（+6.24 个百分点，95% CI [+2.47, +10.26]）。仅在样本量较小的 2026 区域留出子集（18 窗）上，CPST-Fire 的 1 格全火点 F1 提升 +0.91 个百分点（0.2104 → 0.2196），而严格同格 F1 出现 −1.23 个百分点小幅波动，反映出白天薄云边缘强烈空间锐化可能引起个别像元的单格峰值偏移。</p>
+
+<figure id="zh-fig6">
+  <a href="#viewer" data-file="fig06_spatial_accuracy_distribution.png" aria-label="放大查看图 6">
+    <img src="figures/fig06_spatial_accuracy_distribution.png" alt="检测精度空间分布格局与区域对比">
+  </a>
+  <figcaption><b>图 6.</b> 东亚与东南亚火点识别精度的空间分布格局与区域增益。<b>(a)</b> CPST-Fire 1 格全火点 F1 的 2°×2° 空间分布（突出空间留出区与 2026 独立测试区覆盖）。<b>(b)</b> CPST-Fire 相对各格网内最优顶刊方法的严格 F1 空间净增益分布。<b>(c)</b> 北方中高纬区（2024）、东南亚主火区（2024）、空间留出区（2024）与 2026 独立测试区的精确率、召回率与 1 格 F1 分区对比。</figcaption>
+</figure>
+
+<h3>5.5 火辐射功率分级精度与 VIIRS / MODIS 跨传感器验证</h3>
+<p>由于极轨 VIIRS 火点目录中相当大比例为低于 3 MW 的微弱亚像元火源，静止轨道监测精度随火辐射功率显著分级（图 7a；表 4）。在 2026 独立测试集上，CPST-Fire 的 1 格精确率在白天达 88.7%、夜间达 86.5%，使中高强度火点的业务 1 格调和 F1 全面迈过 0.80 实用门槛：<strong>夜间 FRP ≥ 3 MW 达 0.812</strong>（召回率 76.6%）、<strong>白天 FRP ≥ 10 MW 达 0.846</strong>（召回率 80.9%）、<strong>夜间 FRP ≥ 10 MW 达 0.903</strong>（召回率 94.4%），同时白天 FRP ≥ 3 MW 业务 F1 较单纯因果融合再提升 +4.96 个百分点（0.6485 → 0.6981），在昼夜全部火强层级上均位居所有对比方法首位。</p>
+
+<p>结合额外多时窗 VIIRS 与 MODIS 参考产品的跨传感器交叉审计（图 7b）揭示了表观虚警的真实来源：CPST-Fire 全部未同格匹配的 1 格邻域告警在 ±7.5 分钟内 100% 紧邻真实卫星火点；随着临近匹配时间窗从 ±30 分钟放宽至 ±1 小时和 ±24 小时，原计为目录背景的告警分别有 37.0% 与 64.6% 在 2026 独立测试集上获得极轨火点证实（2024 跨年测试为 18.2% 至 43.7%），使 ±1 小时多星审计实际精确率跃升至 <strong>93.1%</strong>（白天 95.3%、夜间 91.2%），昼夜代理 F1 首次双双突破 0.50（合并 0.508）。在无同期 VIIRS 覆盖的夜间 MODIS 过境独立窗口上（图 7c），CPST-Fire 在常规置信度（≥30%）与高置信度（≥80%）MODIS 火点上分别取得 79.4% / 87.3% 的同格召回率与 89.1% / 96.0% 的 1 格召回率，较上下文基线削减 24.7% 总告警量并稳居帕累托前沿，而过度保守的 <code>DCAF (+15 min)</code> 召回率仅 23.1%–38.8%。</p>
+
+<figure id="zh-fig7">
+  <a href="#viewer" data-file="fig07_frp_tiers_and_multisensor_validation.png" aria-label="放大查看图 7">
+    <img src="figures/fig07_frp_tiers_and_multisensor_validation.png" alt="FRP 分级精度与 VIIRS/MODIS 多传感器跨星验证">
+  </a>
+  <figcaption><b>图 7.</b> 火辐射功率（FRP）分级精度及 VIIRS/MODIS 跨传感器验证。<b>(a)</b> 2026 独立测试集白天与夜间在全火点严格、全火点 1 格、FRP ≥ 3 MW 业务与 FRP ≥ 10 MW 业务四个层级上的 F1 对比（虚线标示 F1 = 0.80 业务基准）。<b>(b)</b> 不同参考匹配口径下的精确率与代理 F1 演变（左）以及背景告警在 ±7.5 分钟至 ±24 小时内的多星证实率曲线（右）。<b>(c)</b> 无同期 VIIRS 覆盖的夜间 MODIS 独立过境窗口上召回率与总告警量的权衡前沿。</figcaption>
+</figure>
+
+<div class="table">
+  <table id="zh-tab4">
+    <caption><b>表 4.</b> CPST-Fire 在不同火强（FRP）分级、±1 h / ±24 h 多传感器 VIIRS 与 MODIS 交叉审计以及独立夜间 MODIS 过境窗口上的验证汇总。</caption>
+    <thead>
+      <tr>
+        <th>验证维度</th>
+        <th>指标 / 分层</th>
+        <th>Baseline</th>
+        <th>最佳顶刊方法</th>
+        <th>CPST-Fire（本文）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>2026 独立测试 · 白天</td><td class="left">1 格业务 F1（FRP ≥ 3 MW / ≥ 10 MW）</td><td>0.586 / 0.768</td><td>0.625 / 0.790</td><td><strong>0.698 / 0.846</strong></td></tr>
+      <tr><td>2026 独立测试 · 夜间</td><td class="left">1 格业务 F1（FRP ≥ 3 MW / ≥ 10 MW）</td><td>0.744 / 0.812</td><td>0.736 / 0.885</td><td><strong>0.812 / 0.903</strong></td></tr>
+      <tr class="group"><td>多传感器审计（2026 独立）</td><td class="left">±1 h 审计精确率 · 白天 / 夜间 / 合并</td><td>93.7% / 78.2% / 83.1%</td><td>91.3% / 92.3% / 91.7%</td><td><strong>95.3% / 91.2% / 93.1%</strong></td></tr>
+      <tr><td>多传感器审计（2026 独立）</td><td class="left">±1 h 代理 F1 · 白天 / 夜间 / 合并</td><td>0.396 / 0.497 / 0.450</td><td>0.484 / 0.446 / 0.465</td><td><strong>0.502 / 0.515 / 0.508</strong></td></tr>
+      <tr><td>多传感器审计（2026 独立）</td><td class="left">目录背景告警多星证实率（±1 h / ±24 h）</td><td>—</td><td>—</td><td><strong>37.0% / 64.6%</strong></td></tr>
+      <tr class="group"><td>夜间 MODIS 独立过境窗口</td><td class="left">置信度 ≥ 30% 召回率（同格 / 1 格）</td><td>79.7% / 87.1%</td><td>76.1% / 89.6%</td><td><strong>79.4% / 89.1%</strong></td></tr>
+      <tr><td>夜间 MODIS 独立过境窗口</td><td class="left">置信度 ≥ 80% 召回率（同格 / 1 格）</td><td>88.1% / 97.6%</td><td>88.1% / 96.0%</td><td><strong>87.3% / 96.0%</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="note">注：在夜间 MODIS 独立过境窗口中，CPST-Fire 在保持更高或相当召回率的同时，总告警量较上下文基线减少 24.7%（7,497 对比 9,962 条）。</p>
+
+<h2 id="zh-discussion"><span class="sec">6</span>讨论</h2>
+<h3>6.1 物理引导先验与抗光晕锐化超越端到端基线的深层机理</h3>
+<p>跨年与跨区域评测表明，若干近期纯数据驱动的深度火点检测器虽在单一火季表现不俗，但在迁移至跨年或异质地理区时精度明显下滑（图 5b、图 6c）。其根源在于端到端卷积/注意力网络易过度拟合特定季节的绝对亮温背景，一旦遭遇不同天气形势或地表湿度偏移即产生阈值漂移。CPST-Fire 先借由自监督盲点网络生成物理归一化的亚像元辐射残差 <span class="math">Z<sub>R</sub></span>，并在白天显式扣除区域同步太阳增温趋势，为深度集成输入跨季节高度稳定的物理对比度特征；同时，引入显式 1 格光晕硬负样本监督使网络在火场边缘学会将辐射中心与 PSF 扩散光晕精准解耦，从而在不增加总告警负担的前提下实现白天严格 F1（+4.05 pp）与 1 格 F1（+5.71 pp）双双跃升。</p>
+
+<h3>6.2 极轨–静止过境时差与业务虚警率的正确解读</h3>
+<p>以瞬时极轨过境作为粗分辨率静止影像的唯一真值，会将两星过境间隙内新生、短燃或短暂穿云的真实火情误判为虚警<sup class="cite">[<a href="#zref19">19</a>,<a href="#zref35">35</a>]</sup>。多时窗 VIIRS 与 MODIS 交叉验证定量澄清了这一偏差：绝大多数看似“背景误报”的告警在 ±1 小时至 ±24 小时内均对应真实燃烧，2026 独立测试集 ±1 小时实际精确率高达 93.1%。与官方 FY-4B FHS 的同场对照也揭示了传统业务产品的典型困境——FHS 为换取高瞬时精确率付出了漏报超 95% 白天火点与 99% 夜间火点的沉重代价；而 CPST-Fire 证明借助物理引导因果时空建模，可在保持 93% 以上实火可信度的同时将综合监测 F1 提升 5 倍。</p>
+
+<h3>6.3 传感器空间分辨率物理极限与业务部署前景</h3>
+<p>客观界定方法边界对于业务化推广同样至关重要。在空间留出区面对孤立且极微弱（&lt;3 MW）的夜间火源时，受限于 2–4 km 静止轨道通道的固有辐射信噪比基底，所有模型在严格同格上均趋近物理探测下限，但 CPST-Fire 仍将 1 格邻域捕获能力推至全部模型最高水平。此外，白天快速移动的薄云边缘可能引起局部 3×3 空间峰位的单像元偏移。总体而言，CPST-Fire 严格遵循零未来帧实时因果约束，仅依赖常规业务 L1 辐射与 CLM 数据流，并在中高纬与热带两大生态火区均展现稳健增益，已具备直接服务区域近实时火情预警与高频火行为监测的业务潜力。</p>
+
+<h2 id="zh-conclusion"><span class="sec">7</span>结论</h2>
+<p>本文面向风云四号 B 星（FY-4B/AGRI）15 分钟全圆盘观测，提出并系统验证了零延迟全昼夜物理引导因果时空活动火点识别框架 CPST-Fire。通过融合自监督盲点背景重建（SSB）、连续 5 帧因果时序聚合（CTA）、昼间区域同步太阳增温去趋势与空间峰锐化（SD-SPS）以及显式抗光晕三骨干 2D+T 深度集成，有效攻克了白天太阳背景混淆、夜间弱火低信噪比与粗像元扩散光晕三大核心瓶颈。在跨越 2024 与 2026 两火季、融合极轨 VIIRS 与 MODIS 参考及官方 FY-4B FHS 产品的全方位评测中，CPST-Fire 在统计精度与地理空间格局上均全面优于六种 2025–2026 遥感顶刊代表算法，较官方 FY-4B FHS 实现 5 倍宏平均严格 F1 跃升，夜间背景虚警较基线削减 66.3%，中高强度火点 1 格业务 F1 达 0.812–0.903，±1 小时多星审计精确率达 93.1%。未来工作将把该物理引导因果框架拓展至多星静止轨道协同监测及连续高频火辐射功率反演。</p>
+
+<section class="decl">
+  <h2>作者贡献与数据代码可用性声明</h2>
+  <p><strong>作者贡献：</strong>研究构思、方法设计、软件实现、多源验证、统计与空间分析、图件绘制及初稿撰写均由本研究团队完成（送审阶段暂隐去作者署名）。</p>
+  <p><strong>利益冲突声明：</strong>作者声明不存在任何可能影响本文研究结果客观性的经济或个人利益冲突。</p>
+  <p><strong>数据与代码可用性：</strong>FY-4B/AGRI L1 辐射、CLM 与 L2 FHS 产品由国家卫星气象中心公开分发（<a href="https://satellite.nsmc.org.cn/" target="_blank" rel="noopener">https://satellite.nsmc.org.cn/</a>）；VIIRS 与 MODIS 活动火点参考数据由 NASA FIRMS 公开提供（<a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">https://firms.modaps.eosdis.nasa.gov/</a>）。CPST-Fire 核心代码、锁定评测汇总表与论文出版级绘图脚本均公开归档于 <a href="https://github.com/Voss-zeji/FY4B-fire-detection-weak-fire" target="_blank" rel="noopener">https://github.com/Voss-zeji/FY4B-fire-detection-weak-fire</a>。</p>
+</section>
+
+<h2 id="zh-refs"><span class="sec">参考文献</span></h2>
+<ol class="refs">
+  <li id="zref1">Cunningham, C. X., Williamson, G. J., &amp; Bowman, D. M. J. S. (2024). Increasing frequency and intensity of the most extreme wildfires on Earth. <em>Nature Ecology &amp; Evolution</em>, 8, 1420–1425. <a href="https://doi.org/10.1038/s41559-024-02452-2" target="_blank" rel="noopener">https://doi.org/10.1038/s41559-024-02452-2</a></li>
+  <li id="zref2">Balch, J. K., Abatzoglou, J. T., Joseph, M. B., Koontz, M. J., Mahood, A. L., Schoennagel, T., Williams, A. P., &amp; Cattau, M. E. (2022). Warming weakens the night-time barrier to global fire. <em>Nature</em>, 602, 442–448. <a href="https://doi.org/10.1038/s41586-021-04325-1" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-021-04325-1</a></li>
+  <li id="zref3">Xu, R., Ye, T., Yue, X., Yang, Z., Yu, W., Zhang, Y., Bell, M. L., Morawska, L., Yu, P., Zhang, Y., Wu, Y., Liu, Y., Johnston, F., Lei, Y., Abramson, M. J., Guo, Y., &amp; Li, S. (2023). Global population exposure to landscape fire air pollution from 2000 to 2019. <em>Nature</em>, 621, 521–529. <a href="https://doi.org/10.1038/s41586-023-06398-6" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-023-06398-6</a></li>
+  <li id="zref4">Luo, K., Wang, X., de Jong, M., &amp; Flannigan, M. (2024). Drought triggers and sustains overnight fires in North America. <em>Nature</em>, 627, 321–327. <a href="https://doi.org/10.1038/s41586-024-07028-5" target="_blank" rel="noopener">https://doi.org/10.1038/s41586-024-07028-5</a></li>
+  <li id="zref5">Hyer, E. J., Reid, J. S., Prins, E. M., Hoffman, J. P., Schmidt, C. C., Miettinen, J. I., &amp; Giglio, L. (2013). Patterns of fire activity over Indonesia and Malaysia from polar and geostationary satellite observations. <em>Atmospheric Research</em>, 122, 504–519. <a href="https://doi.org/10.1016/j.atmosres.2012.06.011" target="_blank" rel="noopener">https://doi.org/10.1016/j.atmosres.2012.06.011</a></li>
+  <li id="zref6">Liu, T., Randerson, J. T., Chen, Y., Morton, D. C., Wiggins, E. B., Smyth, P., Foufoula-Georgiou, E., Nadler, R., &amp; Nevo, O. (2024). Systematically tracking the hourly progression of large wildfires using GOES satellite observations. <em>Earth System Science Data</em>, 16, 1395–1424. <a href="https://doi.org/10.5194/essd-16-1395-2024" target="_blank" rel="noopener">https://doi.org/10.5194/essd-16-1395-2024</a></li>
+  <li id="zref7">Giglio, L., Schroeder, W., &amp; Justice, C. O. (2016). The Collection 6 MODIS active fire detection algorithm and fire products. <em>Remote Sensing of Environment</em>, 178, 31–41. <a href="https://doi.org/10.1016/j.rse.2016.02.054" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2016.02.054</a></li>
+  <li id="zref8">Schroeder, W., Oliva, P., Giglio, L., &amp; Csiszar, I. A. (2014). The new VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. <em>Remote Sensing of Environment</em>, 143, 85–96. <a href="https://doi.org/10.1016/j.rse.2013.12.008" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2013.12.008</a></li>
+  <li id="zref9">Zhou, M., Wang, J., Garcia, L. C., Chen, X., da Silva, A. M., Wang, Z., Román, M. O., Hyer, E. J., &amp; Miller, S. D. (2023). Enhancement of nighttime fire detection and combustion efficiency characterization using Suomi-NPP and NOAA-20 VIIRS instruments. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 4402420. <a href="https://doi.org/10.1109/TGRS.2023.3261664" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3261664</a></li>
+  <li id="zref10">Xu, W., Wooster, M., Roberts, G., &amp; Freeborn, P. (2010). New GOES imager algorithms for cloud and active fire detection and fire radiative power assessment across North, South and Central America. <em>Remote Sensing of Environment</em>, 114, 1876–1895. <a href="https://doi.org/10.1016/j.rse.2010.03.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2010.03.012</a></li>
+  <li id="zref11">Xu, W., Wooster, M. J., Kaneko, T., He, J., Zhang, T., &amp; Fisher, D. (2017). Major advances in geostationary fire radiative power (FRP) retrieval over Asia and Australia stemming from use of Himawari-8 AHI. <em>Remote Sensing of Environment</em>, 193, 138–149. <a href="https://doi.org/10.1016/j.rse.2017.02.024" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2017.02.024</a></li>
+  <li id="zref12">Xu, W., Wooster, M. J., He, J., Meraner, A., Gomez-Dans, J., Liu, Z., Trigo, I. F., &amp; Dutra, E. (2026). Major improvements in spaceborne early fire detection and small-fire FRP retrieval with the Meteosat Third Generation Flexible Combined Imager. <em>Science of Remote Sensing</em>, 13, 100366. <a href="https://doi.org/10.1016/j.srs.2026.100366" target="_blank" rel="noopener">https://doi.org/10.1016/j.srs.2026.100366</a></li>
+  <li id="zref13">Chen, J., Wu, Y., Wu, S., Xie, L., Tang, J., Xu, Z., Han, X., Ma, X., Zheng, W., Sun, T., &amp; Liu, C. (2023). Application of FY-4B geostationary meteorological satellite in grassland fire dynamic monitoring. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 1000409. <a href="https://doi.org/10.1109/TGRS.2023.3274630" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3274630</a></li>
+  <li id="zref14">Chen, J., Lv, Q., Wu, S., Zeng, Y., Li, M., Chen, Z., Zhou, E., Zheng, W., Liu, C., Chen, X., Yang, J., &amp; Gao, B. (2023). An adapted hourly Himawari-8 fire product for China: Principle, methodology and verification. <em>Earth System Science Data</em>, 15, 1911–1931. <a href="https://doi.org/10.5194/essd-15-1911-2023" target="_blank" rel="noopener">https://doi.org/10.5194/essd-15-1911-2023</a></li>
+  <li id="zref15">Giglio, L., Descloitres, J., Justice, C. O., &amp; Kaufman, Y. J. (2003). An enhanced contextual fire detection algorithm for MODIS. <em>Remote Sensing of Environment</em>, 87, 273–282. <a href="https://doi.org/10.1016/S0034-4257(03)00184-6" target="_blank" rel="noopener">https://doi.org/10.1016/S0034-4257(03)00184-6</a></li>
+  <li id="zref16">Schroeder, W., Csiszar, I., &amp; Morisette, J. (2008). Quantifying the impact of cloud obscuration on remote sensing of active fires in the Brazilian Amazon. <em>Remote Sensing of Environment</em>, 112, 456–470. <a href="https://doi.org/10.1016/j.rse.2007.05.004" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2007.05.004</a></li>
+  <li id="zref17">Coppo, P. (2015). Simulation of fire detection by infrared imagers from geostationary satellites. <em>Remote Sensing of Environment</em>, 162, 84–98. <a href="https://doi.org/10.1016/j.rse.2015.02.016" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2015.02.016</a></li>
+  <li id="zref18">Calle, A., Casanova, J. L., &amp; González-Alonso, F. (2009). Impact of point spread function of MSG-SEVIRI on active fire detection. <em>International Journal of Remote Sensing</em>, 30, 4567–4579. <a href="https://doi.org/10.1080/01431160802609726" target="_blank" rel="noopener">https://doi.org/10.1080/01431160802609726</a></li>
+  <li id="zref19">Vanunu, A., Fonseca, R., Galun, M., Nadler, B., &amp; Karnieli, A. (2026). Fire detection misalignments between GOES ABI and VIIRS and their impact on GOES FDC evaluation. <em>Remote Sensing</em>, 18(6), 906. <a href="https://doi.org/10.3390/rs18060906" target="_blank" rel="noopener">https://doi.org/10.3390/rs18060906</a></li>
+  <li id="zref20">Hall, J., Schroeder, W., Rishmawi, K., Wooster, M., Schmidt, C., Huang, C., Csiszar, I., &amp; Giglio, L. (2023). Geostationary active fire products validation: GOES-17 ABI, GOES-16 ABI, and Himawari AHI. <em>International Journal of Remote Sensing</em>, 44, 3174–3193. <a href="https://doi.org/10.1080/01431161.2023.2217983" target="_blank" rel="noopener">https://doi.org/10.1080/01431161.2023.2217983</a></li>
+  <li id="zref21">Roberts, G., &amp; Wooster, M. (2014). Development of a multi-temporal Kalman filter approach to geostationary active fire detection &amp; fire radiative power (FRP) estimation. <em>Remote Sensing of Environment</em>, 152, 392–412. <a href="https://doi.org/10.1016/j.rse.2014.06.020" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2014.06.020</a></li>
+  <li id="zref22">Lin, Z., Chen, F., Niu, Z., Li, B., Yu, B., Jia, H., &amp; Zhang, M. (2018). An active fire detection algorithm based on multi-temporal FengYun-3C VIRR data. <em>Remote Sensing of Environment</em>, 211, 376–387. <a href="https://doi.org/10.1016/j.rse.2018.04.027" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2018.04.027</a></li>
+  <li id="zref23">Lin, Z., Chen, F., Li, B., Yu, B., Jia, H., Zhang, M., &amp; Liang, D. (2019). A contextual and multitemporal active-fire detection algorithm based on FengYun-2G S-VISSR data. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 57, 8840–8852. <a href="https://doi.org/10.1109/TGRS.2019.2923248" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2019.2923248</a></li>
+  <li id="zref24">Xie, Z., Song, W., Ba, R., Li, X., &amp; Xia, L. (2018). A spatiotemporal contextual model for forest fire detection using Himawari-8 satellite data. <em>Remote Sensing</em>, 10(12), 1992. <a href="https://doi.org/10.3390/rs10121992" target="_blank" rel="noopener">https://doi.org/10.3390/rs10121992</a></li>
+  <li id="zref25">Kang, Y., Jang, E., Im, J., &amp; Kwon, C. (2022). A deep learning model using geostationary satellite data for forest fire detection with reduced detection latency. <em>GIScience &amp; Remote Sensing</em>, 59, 2019–2035. <a href="https://doi.org/10.1080/15481603.2022.2143872" target="_blank" rel="noopener">https://doi.org/10.1080/15481603.2022.2143872</a></li>
+  <li id="zref26">Zhao, Y., Ban, Y., &amp; Sullivan, J. (2023). Tokenized time-series in satellite image segmentation with Transformer network for active fire detection. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 61, 1–13. <a href="https://doi.org/10.1109/TGRS.2023.3287498" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2023.3287498</a></li>
+  <li id="zref27">Hong, Z., Tang, Z., Pan, H., Zhang, Y., Zheng, Z., Zhou, R., Zhang, Y., Han, Y., Wang, J., &amp; Yang, S. (2024). Near real-time monitoring of fire spots using a novel SBT-FireNet based on Himawari-8 satellite images. <em>IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing</em>, 17, 1719–1733. <a href="https://doi.org/10.1109/JSTARS.2023.3338448" target="_blank" rel="noopener">https://doi.org/10.1109/JSTARS.2023.3338448</a></li>
+  <li id="zref28">Taulbee, L., Yang, Y., Chen, H., Yang, Z., Chen, Q., Li, Z., &amp; Mueller, R. (2026). Deep learning for downscaling geostationary satellite measurements for wildfire detection. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64, 4704618. <a href="https://doi.org/10.1109/TGRS.2026.3690311" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3690311</a></li>
+  <li id="zref29">Zhang, L., Zhang, Q., Yang, Q., Yue, L., He, J., Jin, X., &amp; Yuan, Q. (2025). Near-real-time wildfire detection approach with Himawari-8/9 geostationary satellite data integrating multi-scale spatial–temporal feature. <em>International Journal of Applied Earth Observation and Geoinformation</em>, 137, 104416. <a href="https://doi.org/10.1016/j.jag.2025.104416" target="_blank" rel="noopener">https://doi.org/10.1016/j.jag.2025.104416</a></li>
+  <li id="zref30">Chen, J., Im, J., Zhao, Y., Zhen, Z., &amp; Yang, G. (2026). GUARD-net: A geostationary satellite-based network for near-real-time active fire detection under class imbalance. <em>Remote Sensing of Environment</em>, 347, 115702. <a href="https://doi.org/10.1016/j.rse.2026.115702" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2026.115702</a></li>
+  <li id="zref31">Lv, P., Sun, L., Liu, X., et al. (2026). High-quality small fire samples generation and application in deep learning-based forest fire monitoring. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64. <a href="https://doi.org/10.1109/TGRS.2026.3681799" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3681799</a></li>
+  <li id="zref32">Li, J., Xue, Y., Rui, X., &amp; Wu, C. (2026). A spatio-temporal fusion wildfire detection algorithm by using Himawari-8/9 data. <em>IEEE Transactions on Geoscience and Remote Sensing</em>, 64, 5002514. <a href="https://doi.org/10.1109/TGRS.2026.3661762" target="_blank" rel="noopener">https://doi.org/10.1109/TGRS.2026.3661762</a></li>
+  <li id="zref33">Zhang, B., Zhang, Q., Wang, Z., &amp; Yang, T. (2026). Immediate remote sensing: Dynamic context-adaptive fusion for Himawari-8/9 10-minute wildfire detection. <em>Remote Sensing of Environment</em>, 344, 115524. <a href="https://doi.org/10.1016/j.rse.2026.115524" target="_blank" rel="noopener">https://doi.org/10.1016/j.rse.2026.115524</a></li>
+  <li id="zref34">National Satellite Meteorological Center (NSMC). (2026). <em>FY-4B/AGRI Instrument Specifications and Level-2 Fire and Hotspot (FHS) Product User Guide</em>. China Meteorological Administration. <a href="https://satellite.nsmc.org.cn/" target="_blank" rel="noopener">https://satellite.nsmc.org.cn/</a></li>
+  <li id="zref35">Liu, Z., Zhang, Q., Zhang, B., &amp; Zhu, J. (2026). Validation of Himawari-8/9 10-minute wildfire products: Comparisons with MODIS and VIIRS from 2015 to 2023. <em>Remote Sensing Applications: Society and Environment</em>, 41, 101868. <a href="https://doi.org/10.1016/j.rsase.2026.101868" target="_blank" rel="noopener">https://doi.org/10.1016/j.rsase.2026.101868</a></li>
+</ol>
+
+<footer>
+  <span>CPST-Fire · FY-4B/AGRI 全昼夜活动火点识别研究初稿</span>
+  <span><a href="#zh-top">返回顶部</a></span>
+</footer>
+</article>
+
+<!-- ==================== INTERACTIVE HIGH-RES FIGURE LIGHTBOX ==================== -->
+<dialog id="viewer" aria-label="High-resolution figure viewer">
+  <div class="tools">
+    <strong id="figure-title">Figure</strong>
+    <button type="button" id="zoom-btn">Zoom 220%</button>
+    <a class="btn" id="save-btn" href="figures/fig01_framework_overview.png" download>Download 600 DPI PNG</a>
+    <button type="button" id="close-btn">Close</button>
+  </div>
+  <div class="window" id="zoom-wrap">
+    <img id="viewer-img" src="" alt="">
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  document.querySelectorAll('.langswitch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.switch;
+      html.lang = target;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  const dlg = document.getElementById('viewer');
+  const img = document.getElementById('viewer-img');
+  const wrap = document.getElementById('zoom-wrap');
+  const titleEl = document.getElementById('figure-title');
+  const zoomBtn = document.getElementById('zoom-btn');
+  const saveBtn = document.getElementById('save-btn');
+  const closeBtn = document.getElementById('close-btn');
+
+  function setZoom(on) {
+    wrap.classList.toggle('zoom', on);
+    zoomBtn.textContent = on ? 'Fit width' : 'Zoom 220%';
+  }
+
+  document.querySelectorAll('figure > a').forEach(link => {
+    link.addEventListener('click', ev => {
+      if (!dlg.showModal) return;
+      ev.preventDefault();
+      const srcImg = link.querySelector('img');
+      img.src = srcImg.getAttribute('src');
+      img.alt = srcImg.alt || '';
+      const cap = link.parentElement.querySelector('figcaption b');
+      titleEl.textContent = cap ? cap.textContent : 'Figure';
+      saveBtn.href = srcImg.getAttribute('src');
+      saveBtn.download = link.dataset.file || 'figure.png';
+      setZoom(false);
+      dlg.showModal();
+    });
+  });
+
+  zoomBtn.addEventListener('click', () => setZoom(!wrap.classList.contains('zoom')));
+  img.addEventListener('click', () => setZoom(!wrap.classList.contains('zoom')));
+  closeBtn.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>

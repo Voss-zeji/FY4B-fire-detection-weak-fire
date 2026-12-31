@@ -68,8 +68,18 @@ def released_mask(a, valid, original, phase, profile):
     return alarms
 
 
+def multiday_background(scan, window, scenes=None):
+    """Rebuild label-free Stage 1 fields on demand. An empty archive yields zero counts."""
+    from module3 import multiday
+    multiday.check_time(scan.start)
+    if scenes is None:
+        scenes = multiday.index()[0]
+    return multiday.single_scene(scan, window, scenes)
+
+
 def infer(view, cloud, scan, request, detector, land, region=None, countries=None, *, workload="fixed",
-          response_mode=None, component=None, enhancement=None, task=None, grid=None, dense_detector=None):
+          response_mode=None, component=None, enhancement=None, task=None, grid=None, dense_detector=None,
+          multiday_scenes=None):
     if workload not in ("fixed", "released"):
         raise ValueError("Unknown alert workload")
     engine, policy, models, day, night, digest = detector
@@ -117,6 +127,11 @@ def infer(view, cloud, scan, request, detector, land, region=None, countries=Non
         owned = np.zeros_like(clear)
         owned[y:y+core.height, x:x+core.width] = True
 
+        prior = {}
+        if multiday_scenes is not None:
+            prior, days = multiday_background(scan, win, multiday_scenes)
+            tile["multiday"] = dict(sources=days, supported=int((prior["md_count"] > 0).sum()))
+
         def capture(decision, _refs, coords, inland):
             raw = decision.features.data
             if raw.scan != scan:
@@ -124,6 +139,7 @@ def infer(view, cloud, scan, request, detector, land, region=None, countries=Non
             clock = line_midpoints(raw.row_start, raw.row_end)
             for phase, definition in policy["phases"].items():
                 a = fields_for_prediction(decision, coords, inland, clear, edge, phase, region)
+                a.update(prior)
                 valid = owned & a["eligible"]
                 if countries:
                     valid &= catalog_mask(a, countries)
@@ -136,7 +152,7 @@ def infer(view, cloud, scan, request, detector, land, region=None, countries=Non
                 if task:
                     spec["name"] = "module3_" + task.mode
                 if dense_detector is not None:
-                    spec["name"] = "module3_dense_" + dense_detector.mode
+                    spec["name"] = "module3_" + getattr(dense_detector,"family","dense") + "_" + dense_detector.mode
                 if "reliability" in policy:
                     spec["name"] = component or "calibrated"
                 if "response" in policy:
@@ -166,7 +182,10 @@ def infer(view, cloud, scan, request, detector, land, region=None, countries=Non
                     earlier = released_mask(a, valid, frozen, phase, day[0] if phase == "day" else night[0])
                     k = int(earlier.sum())
                     if dense_detector is not None:
-                        active,scores,reference = dense_detector.select(raw,a,maps,valid,k,phase,stats)
+                        extra = {"window":win} if getattr(dense_detector,"family",None)=="coverage" else {}
+                        if dense_detector.mode=="subpixel":
+                            extra["scenes"] = multiday_scenes
+                        active,scores,reference = dense_detector.select(raw,a,maps,valid,k,phase,stats,**extra)
                     elif task:
                         active,scores,offsets = task.select(raw,a,maps,valid,k,phase,win,stats)
                     elif enhancement:
@@ -247,6 +266,17 @@ if __name__ == "__main__":
     method.add_argument("--weak-mode",help="FRP detector with native K, e.g. priority_guided, boost_guided, night_boost, night_persist or selected")
     method.add_argument("--target-mode",help="Sub-10 MW research. heat/cloud retain native days, selected uses the seasonal policy")
     method.add_argument("--dense-mode",choices=(*DENSE_MODES,"selected"),help="Rank all eligible 2 km cells")
+    method.add_argument("--point-mode",help="Point detector: selected, joint, threshold, phase, adaptive, confirmed, bounded, protected or sparse")
+    method.add_argument("--coverage-mode",choices=("screen","limited","sensitive","broad","f1","isolated","residual","budget","subpixel"),
+                        help="Frozen FY detectors. Subpixel uses dual blind spots and causal prior days.")
+    method.add_argument("--association-mode",choices=("adaptive","direction","history","pulse","optical","split","weather",
+                                                      "guided","physics","snapshot","injection","intensive","unmixed","diurnal"),
+                        help="Causal FY-only scoring using the native observation-derived alert count")
+    method.add_argument("--thermal-mode",choices=("integrated","parent","cubic","simulation","instant","unassisted",
+                                                 "compact","balanced","fusion","replicated","interpolated","coherent",
+                                                 "solar","localized","robust","tempered","route","nearest","bicubic",
+                                                 "diffuse","spatial","radiant","transient","fixed","monitor","nominal","veto"),
+                        help="Thermal intervention research branch")
     cli.add_argument("--dense-threshold",action="store_true",help="Issue alerts strictly above the locked cutoff")
     cli.add_argument("--locate",choices=("c07","parent","cubic","frozen","radiometric","task"),
                      help="Append estimated daytime coordinates. Requires --task-mode native")
@@ -254,6 +284,7 @@ if __name__ == "__main__":
     cli.add_argument("--sr-followup",type=Path)
     cli.add_argument("--sr-device",choices=("cuda","cpu"),default="cpu")
     cli.add_argument("--detect", type=parse_utc, required=True)
+    cli.add_argument("--multiday", action="store_true", help="Compute causal prior-day fields and report support")
     cli.add_argument("--window", type=int, nargs=4, required=True)
     cli.add_argument("--region", choices=("north", "se_asia"))
     cli.add_argument("--countries", type=Path)
@@ -264,6 +295,14 @@ if __name__ == "__main__":
         cli.error("--target-mode requires --experiment fire-2km")
     if args.dense_mode and args.experiment!="fire-2km":
         cli.error("--dense-mode requires --experiment fire-2km")
+    if args.point_mode is not None and args.experiment!="fire-2km":
+        cli.error("--point-mode requires --experiment fire-2km")
+    if args.coverage_mode and args.experiment!="fire-2km":
+        cli.error("--coverage-mode requires --experiment fire-2km")
+    if args.association_mode is not None and args.experiment!="fire-2km":
+        cli.error("--association-mode requires --experiment fire-2km")
+    if args.thermal_mode is not None and args.experiment!="fire-2km":
+        cli.error("--thermal-mode requires --experiment fire-2km")
     if args.dense_threshold and args.dense_mode in (None,"selected"):
         cli.error("--dense-threshold requires an explicit full-grid scoring arm")
     request = Window(*args.window)
@@ -289,6 +328,36 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     task = None
     dense_detector = None
+    if args.coverage_mode:
+        if args.coverage_mode == "subpixel":
+            from module3.subpixel_model import Detector
+            dense_detector = Detector(args.root)
+        elif args.coverage_mode == "budget":
+            from module3.isolated_rank import Detector
+            dense_detector = Detector(args.root)
+        elif args.coverage_mode == "residual":
+            from module3.phase_selection import Detector
+            dense_detector = Detector(args.root)
+        elif args.coverage_mode == "isolated":
+            from module3.peak_boost import Detector
+            dense_detector = Detector(args.root)
+        elif args.coverage_mode == "f1":
+            from module3.fire_f1 import Detector
+            dense_detector = Detector(args.root)
+        else:
+            from module3.coverage_confirm import Detector
+            dense_detector = Detector(args.root,args.coverage_mode)
+    if args.thermal_mode is not None:
+        from module3 import perturbation_fusion, perturbation_route, perturbation_study
+        if args.thermal_mode in ("monitor","nominal","veto"):
+            from module3 import perturbation_monitor as entry
+        elif args.thermal_mode in perturbation_route.ARMS:
+            entry = perturbation_route
+        elif args.thermal_mode in perturbation_fusion.ARMS:
+            entry = perturbation_fusion
+        else:
+            entry = perturbation_study
+        task = entry.Detector(args.root,args.thermal_mode)
     if args.weak_mode is not None:
         from module3.deployment import WeakDetector
         task = WeakDetector(args.root,args.weak_mode)
@@ -301,6 +370,14 @@ if __name__ == "__main__":
     if args.dense_mode:
         from module3.deployment import DenseDetector
         dense_detector = DenseDetector(args.root,args.dense_mode,args.dense_threshold)
+    if args.point_mode is not None:
+        from module3 import point_policy, point_replay
+        if args.point_mode=="confirmed":
+            from module3.point_product import Detector
+            dense_detector = Detector(args.root)
+        else:
+            entry = point_policy if args.point_mode in point_policy.ROUTES else point_replay
+            dense_detector = entry.Detector(args.root,args.point_mode)
     if args.locate and args.task_mode!="native":
         cli.error("Daytime position refinement was evaluated only on --task-mode native")
     if args.task_mode:
@@ -325,18 +402,42 @@ if __name__ == "__main__":
         reconstruct, models = reconstruction.load(args.sr_source,args.sr_followup,args.sr_device)
         protocol.verify_models(models,lock)
         enhancement = (args.sr_mode,reconstruct,lock,sha256(protocol.path(args.root)))
+    multiday_scenes = None
+    if args.multiday or args.coverage_mode=="subpixel":
+        from module3 import multiday
+        multiday.check_time(args.detect)
+        multiday_scenes = multiday.index(args.archive, args.drop or args.cloud_dir)[0]
     sources = observation_inputs(args.archive, args.cloud_dir, args.drop, args.detect)
+    if args.association_mode is not None:
+        from module3 import fhs_pairing, thermal_injection
+        if args.association_mode=="diurnal":
+            from module3.fhs_delivery import Detector
+            task = Detector(args.root)
+        elif args.association_mode in thermal_injection.ARMS:
+            task = thermal_injection.Detector(args.root,args.association_mode)
+        else:
+            task = fhs_pairing.Detector(args.root,args.association_mode,sources[0],sources[1])
     receipt = infer(*sources, request, load(args.root, args.experiment),
                     args.land_zip, args.region, args.countries, workload=args.workload, response_mode=args.response_mode,
                     component=args.component, enhancement=enhancement, task=task, grid=grid,
-                    dense_detector=dense_detector)
+                    dense_detector=dense_detector, multiday_scenes=multiday_scenes)
     predictions = receipt.pop("detections")
     args.output.mkdir(parents=True, exist_ok=False)
     if grid is not None:
         receipt["product"] = grid.save(args.output/"fire_2km.npz",predictions,receipt["scan_utc"])
-        receipt["product"].update(mode=task.mode if args.target_mode else args.weak_mode or args.joint_mode or args.task_mode or args.sr_mode or "native",locator=args.locate,
+        receipt["product"].update(mode=task.mode if args.target_mode or args.association_mode or args.thermal_mode else args.weak_mode or args.joint_mode or args.task_mode or args.sr_mode or "native",locator=args.locate,
                                   entry=sha256(Path(__file__)))
-        if dense_detector is not None:
+        if args.coverage_mode:
+            receipt["product"].update(mode="coverage_"+args.coverage_mode,coverage_lock=dense_detector.lock,
+                                      operating_point="calibrated_threshold")
+            if args.coverage_mode=="budget":
+                receipt["product"].update(operating_point="native_residual_cap",
+                                          parent_lock=dense_detector.parent.lock,
+                                          selection_status=dense_detector.spec["status"])
+        elif args.point_mode is not None:
+            receipt["product"].update(mode="point_"+dense_detector.mode,point_lock=dense_detector.lock,
+                                      operating_point="threshold" if dense_detector.threshold else "native_k")
+        elif dense_detector is not None:
             receipt["product"].update(mode="dense_"+dense_detector.mode,dense_lock=dense_detector.lock,
                                       operating_point="threshold" if args.dense_threshold else "native_k")
     if predictions:

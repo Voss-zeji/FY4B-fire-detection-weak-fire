@@ -170,12 +170,88 @@ def analyze(folder):
                       "It cannot resolve candidate-only brightness or joint-versus-detached brightness differences.")
 
 
+def point_background(folder):
+    """8 to 4 km proxy errors and real 4 to 2 km perturbations for the two frozen SR branches."""
+    import torch
+    from torch.nn import functional as F
+    from . import point_detector as detector, point_replay
+
+    root,refs = folder.parent/"module1",folder.parent/"module2"
+    detector.configure("cpu")
+    point_replay.checked(root)
+    models = detector.load(root)
+    sums = defaultdict(Counter)
+    errors = []
+    summary = read(folder/"point_summary.json")
+    for cohort in ("season","march","transfer"):
+        file = folder/"data"/f"point_{cohort}.json"
+        if sha256(file)!=summary["data"][file.name]:
+            raise ValueError("Replay has changed")
+        panels = read(file)["panels"]
+        with torch.no_grad():
+            for c,a in point_replay.records(root,refs,cohort):
+                group = c["key"]+"/"+c["stage"]
+                total = sums[group]
+                total["cores"] += 1
+                if not a["native"].any():
+                    continue
+                x = joint.stack([detector.prepare(a,c["phase"],"cpu")])
+                support = torch.from_numpy(a["native"])[None,None]
+                def estimate(name,coarse):
+                    nets = models[name if name!="cubic" else "joint"]
+                    values = [net.sr(x,coarse=coarse,learn=name!="cubic") for net in nets]
+                    return torch.stack([v for v,ok in values]).mean(0),values[0][1]
+                synthetic_mask = F.avg_pool2d(support.float(),2)>0
+                synthetic_mask[:,:,:4] = synthetic_mask[:,:,-4:] = False
+                synthetic_mask[:,:,:,:4] = synthetic_mask[:,:,:,-4:] = False
+                bt = {}
+                for name in ("cubic","image","joint"):
+                    synthetic,ok = estimate(name,True)
+                    err = (synthetic-x["raw"])[synthetic_mask & ok]
+                    total[name+"_squared"] += float(err.double().square().sum())
+                    total[name+"_pixels"] += int(err.numel())
+                    fine,valid = estimate(name,False)
+                    errors.append(float((F.avg_pool2d(fine,2)-x["raw"]).abs().max()))
+                    bt[name] = detector.inverse_lut(fine,x)
+                total["eligible"] += int(support.sum())
+                total["with_detail"] += int((valid & support).sum())
+                for other in ("cubic","image"):
+                    total[other+"_abs"] += float((bt["joint"]-bt[other])[support].double().abs().sum())
+        for key,groups in panels.items():
+            for stamp,row in groups["released"].items():
+                total = sums[key+"/"+row["stage"]]
+                masks = row["methods"]
+                chosen = set(masks["joint"]["alarms"])
+                total["alerts"] += len(chosen)
+                for name,control in (("cubic","joint_cubic"),("image","image")):
+                    old = set(masks[control]["alarms"])
+                    total[name+"_replaced"] += len(chosen-old)
+                    total[name+"_weak_net"] += len(chosen.intersection(row["weak"]))-len(old.intersection(row["weak"]))
+    result = {}
+    for name,s in sorted(sums.items()):
+        if len({s[k+"_pixels"] for k in ("cubic","image","joint")})!=1:
+            raise ValueError("Different support for reconstruction diagnostics")
+        n = s["cubic_pixels"]
+        row = dict(cores=s["cores"],alerts=s["alerts"],synthetic=n,eligible=s["eligible"],detail=s["with_detail"])
+        for alg in ("cubic","image","joint"):
+            row[alg+"_rmse"] = float(np.sqrt(s[alg+"_squared"]/n)) if n else None
+        for ref in ("cubic","image"):
+            row["joint_vs_"+ref] = dict(temperature_mae=s[ref+"_abs"]/s["eligible"] if s["eligible"] else None,
+                                       replaced=s[ref+"_replaced"],weak_delta=s[ref+"_weak_net"])
+        result[name] = row
+    return dict(replay=sha256(folder/"point_summary.json"),groups=result,maximum_parent_error=max(errors),
+                scope="Two-seed mean radiance. Synthetic 8->4 RMSE in radiance, 4->2 changes in Kelvin. "
+                      "The image arm has separate detection weights; joint_cubic holds the detector fixed. "
+                      "Changes in the actual 4->2 background are not errors against a high-resolution reference.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--module3", type=Path, default=Path("results/module3"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--point",action="store_true",help="Audit the dense center-detector SR branches")
     args = parser.parse_args()
-    result = analyze(args.module3)
+    result = point_background(args.module3) if args.point else analyze(args.module3)
     if args.output is None:
         print(json.dumps(result, indent=2, allow_nan=False))
     elif args.output.exists():

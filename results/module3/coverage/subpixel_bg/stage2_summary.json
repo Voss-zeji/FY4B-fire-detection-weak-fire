@@ -1,0 +1,279 @@
+{
+  "stage": 2,
+  "git_base": "83cc81e280bbfb2aca3160f8f2b90df62b2e4434",
+  "sources": {
+    "subpixel_review.py": "7ddd0f8866ca49590fe1b570c87afd7a38bed765519f8dfc2e79e5794c8120d3",
+    "bg_predictor.py": "7e1aae97875bc8f50a062e33128102451da079e341cf1e4e6f06b45b381e74da",
+    "subpixel_inversion.py": "ee9de9d6a7b94783c735f5230fb68c3a3faeb03fde0672aa7d02d3a53c6ef881",
+    "expand_data.py": "0b1d679be3e0b60ebd553ad90fb1bb84166edc6a916914314e0eed9bf185e67f",
+    "multiday.py": "26a89a7a30086a3dd39aa1314feef97d46c8f00fb0468bf53d6e1e0e24568a52"
+  },
+  "model": "G:\\01_FY卫星档案\\FY4B\\AGRI\\03_试验样本与特征\\fy4b_fire_expansion\\stage2_bg\\background.pt",
+  "training": {
+    "file": "background.pt",
+    "sha256": "a8fdf2901da8602d4e97da0e97cc4d3e6e2d879a7a0bc10a7534de2f42d14907",
+    "manifest": "cbf4f40ee46707a053b5d24ba619c51a4d73d5f77255903e4b5e8473d3bf0af1",
+    "predictor": "7e1aae97875bc8f50a062e33128102451da079e341cf1e4e6f06b45b381e74da",
+    "seed": 2718,
+    "batch": 32768,
+    "device": "NVIDIA GeForce RTX 3060 Ti",
+    "torch": "2.11.0+cu126",
+    "peak_allocated_mib": 2820.51220703125,
+    "noise": 0.002195775697357347,
+    "noise_tiles": 152,
+    "nedt315": 0.06890186854280483,
+    "epochs": 57,
+    "best_epoch": 31,
+    "best_val_nll": 0.437299519777298,
+    "stopping": "joint full/noshort NLL, min_delta=0.0005, 15 stale epochs at LR floor or later",
+    "curves": "b730d5c31e8783b23dc8d362f62dd684cdc6bf34e509c8cbb678e0e004d1e86e"
+  },
+  "outputs": {
+    "training.csv": "b730d5c31e8783b23dc8d362f62dd684cdc6bf34e509c8cbb678e0e004d1e86e",
+    "ssl_split.csv": "4564b8d3a3cbb6c5aee6cdea1089006c8d4911ea87fcd85f099ce9b9c41eb568",
+    "validation.csv": "da20183340c3dd42895c1927d338a6eee753251af51ddf1d6f1f74d7a3c05be6",
+    "calibration.csv": "3c27258633dde08358bb14df280df07e814dc86142aa707dbd80d0626b1f094f",
+    "early_signals.csv": "d79f1027ccc6a73f964c3f7356a542edef56bb20b82a35fd3b2b9895faf16506"
+  },
+  "split": {
+    "ssl_train": {
+      "windows": 312,
+      "pixels": 4332185,
+      "locations": 132,
+      "dates": [
+        "2026-03-01",
+        "2026-03-02",
+        "2026-03-03",
+        "2026-03-04",
+        "2026-03-05",
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09",
+        "2026-03-10",
+        "2026-03-11",
+        "2026-03-12",
+        "2026-03-13",
+        "2026-03-16",
+        "2026-03-17"
+      ]
+    },
+    "ssl_val": {
+      "windows": 33,
+      "pixels": 450085,
+      "locations": 28,
+      "dates": [
+        "2026-03-18",
+        "2026-03-20",
+        "2026-03-21"
+      ]
+    },
+    "embargo": {
+      "windows": 210,
+      "pixels": 2990914,
+      "locations": 124,
+      "dates": [
+        "2026-03-01",
+        "2026-03-02",
+        "2026-03-03",
+        "2026-03-04",
+        "2026-03-05",
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09",
+        "2026-03-10",
+        "2026-03-11",
+        "2026-03-12",
+        "2026-03-13",
+        "2026-03-16",
+        "2026-03-17",
+        "2026-03-18",
+        "2026-03-20",
+        "2026-03-21"
+      ]
+    }
+  },
+  "sampling": "Latest 3 SSL fit dates, >=16 windows per phase. Disjoint 160x160 windows + 16 cell gap. Crossovers embargoed. Fixed physical scaling, no validation normalization.",
+  "architecture": "11x11 minus 3x3 color anchor, 3x3 minus center robust details, pointwise 60-64-48-32-4 SiLU and phase heads. Student t5 with intrinsic and sensor variances.",
+  "dropout": {
+    "lag_none_one_actual": [
+      0.4,
+      0.2,
+      0.4
+    ],
+    "md_none_degraded_actual": [
+      0.2,
+      0.2,
+      0.6
+    ],
+    "near_hole": 0.1
+  },
+  "blind_spot": {
+    "samples_per_mode": 3351,
+    "center_max_abs": [
+      0.0,
+      0.0
+    ],
+    "noshort_lag_max_abs": 0.0,
+    "neighbor_abs_mu_p50_p95_max": [
+      0.8679351806640625,
+      1.780360412597656,
+      5.814697265625
+    ],
+    "neighbor_abs_sigma_p50_p95_max": [
+      0.21567147970199585,
+      0.377858218550682,
+      2.597062349319458
+    ]
+  },
+  "overall": [
+    {
+      "method": "ring11",
+      "phase": "all",
+      "short_lags": "all",
+      "md_count": "all",
+      "cloud": "all",
+      "n": 450085,
+      "rmse": 1.4426984199840145,
+      "mae": 0.9251220036272337,
+      "bias_obs_minus_bg": -0.0068550158936450025,
+      "nll": 1.3690140401540876,
+      "sigma_bg": 1.3049736711549165,
+      "rms_total": 1.6899547807151356,
+      "rmse_over_rms_total": 0.8536905463077006,
+      "rms_z": 1.1268248538296788,
+      "tail2": 0.031140784518479844,
+      "tail3": 0.0036304253640978925
+    },
+    {
+      "method": "spatial",
+      "phase": "all",
+      "short_lags": "all",
+      "md_count": "all",
+      "cloud": "all",
+      "n": 450085,
+      "rmse": 0.93927902729663,
+      "mae": 0.6196727672210636,
+      "bias_obs_minus_bg": 0.002586002723411359,
+      "nll": 1.065731270586704,
+      "sigma_bg": 0.6815420286703922,
+      "rms_total": 0.8543827780106503,
+      "rmse_over_rms_total": 1.0993655905420432,
+      "rms_z": 1.1306014430652924,
+      "tail2": 0.07385716031416288,
+      "tail3": 0.013621871424286523
+    },
+    {
+      "method": "analytical",
+      "phase": "all",
+      "short_lags": "all",
+      "md_count": "all",
+      "cloud": "all",
+      "n": 450085,
+      "rmse": 1.260512436878069,
+      "mae": 0.8126156792738737,
+      "bias_obs_minus_bg": -0.010027163970319062,
+      "nll": 1.3665991336840584,
+      "sigma_bg": 1.3814190992001794,
+      "rms_total": 1.8181470318349924,
+      "rmse_over_rms_total": 0.6932951047451194,
+      "rms_z": 0.9115321620119817,
+      "tail2": 0.036990790628436854,
+      "tail3": 0.006321028250219403
+    },
+    {
+      "method": "full",
+      "phase": "all",
+      "short_lags": "all",
+      "md_count": "all",
+      "cloud": "all",
+      "n": 450085,
+      "rmse": 0.5335896456849298,
+      "mae": 0.34309680686616834,
+      "bias_obs_minus_bg": 0.0009103783054954203,
+      "nll": 0.41924477312447966,
+      "sigma_bg": 0.4261828758064612,
+      "rms_total": 0.5734387684076234,
+      "rmse_over_rms_total": 0.9305084955568138,
+      "rms_z": 0.9388676175835293,
+      "tail2": 0.03742404212537632,
+      "tail3": 0.0041725451859093285
+    },
+    {
+      "method": "noshort",
+      "phase": "all",
+      "short_lags": "all",
+      "md_count": "all",
+      "cloud": "all",
+      "n": 450085,
+      "rmse": 0.5590608281928827,
+      "mae": 0.35719873267373714,
+      "bias_obs_minus_bg": -0.009372579599439377,
+      "nll": 0.4553542645149834,
+      "sigma_bg": 0.44646117975405725,
+      "rms_total": 0.5929975002516813,
+      "rmse_over_rms_total": 0.9427709694486147,
+      "rms_z": 0.9389089268449712,
+      "tail2": 0.03768177122099159,
+      "tail3": 0.004623571103236055
+    }
+  ],
+  "early": [
+    {
+      "phase": "pooled",
+      "background": 94599,
+      "positive": 1360,
+      "faint": 504,
+      "isolated": 133,
+      "isolated_old_lt2": 40,
+      "isolated_raw_lt2": 40,
+      "isolated_raw_zero": 5,
+      "isolated_md_zero": 11,
+      "isolated_low": 117,
+      "outside_expansion_mask": 0
+    },
+    {
+      "phase": "day",
+      "background": 22669,
+      "positive": 219,
+      "faint": 31,
+      "isolated": 19,
+      "isolated_old_lt2": 3,
+      "isolated_raw_lt2": 3,
+      "isolated_raw_zero": 3,
+      "isolated_md_zero": 8,
+      "isolated_low": 13,
+      "outside_expansion_mask": 0
+    },
+    {
+      "phase": "night",
+      "background": 71930,
+      "positive": 1141,
+      "faint": 473,
+      "isolated": 114,
+      "isolated_old_lt2": 37,
+      "isolated_raw_lt2": 37,
+      "isolated_raw_zero": 2,
+      "isolated_md_zero": 3,
+      "isolated_low": 104,
+      "outside_expansion_mask": 0
+    }
+  ],
+  "early_definition": "14 early common windows, 2024-04-28 and 2024-07-07, 4 scans. Positive ranking vs y=0 only. Exclude unknowns and other fire groups. Short uses old z25:29, raw uses measured lag_valid, low is 3*z13 < 1 K. Only early scan labels decoded. Legacy C13 guide recomputed from fit only. Phase background includes all y=0, matched applies the same lag/contrast restriction. Midrank percentile = 100*AUC. PR-AUC trapezoidal, AP step-wise. Empty samples have blank metrics.",
+  "sensor": "Lower quintile of robust 2x2 diagonal high-pass radiance SD in night ssl_train. Effective noise proxy capped by NSMC 0.7 K at 315 K. NEDT evaluated at predicted background.",
+  "physics": {
+    "wavelength_um": [
+      3.75,
+      10.8,
+      12.0
+    ],
+    "beta": 0.75,
+    "c_mir": 17.165981462693,
+    "proxy": "MW, WGS84 cell area, monochromatic 650-1300 K fit, unit transmission",
+    "nsmc": "https://www.nsmc.org.cn/nsmc/en/theme/FY4B_instrument.html?type=1",
+    "mir_method": "https://doi.org/10.1029/2005JD006318"
+  },
+  "validation": "Mean t5 NLL in nats per pixel. Sigma_bg excludes sensor noise. Tails use total SD. Analytical switches to spatial when md_count=0, standalone Z_md is then zero. Ring11 is untrimmed C07 mean excluding 3x3, C13 if empty.",
+  "scope": "Research diagnostics only. No threshold selection or independent acceptance."
+}

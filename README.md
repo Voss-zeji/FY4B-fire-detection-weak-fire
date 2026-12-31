@@ -1,50 +1,40 @@
-# FY-4B weak-fire detection
+# CPST-Fire: Physics-Guided Causal Spatio-Temporal Active Fire Detection for FY-4B/AGRI
 
-This repository documents an interpretable method for ranking weak active-fire candidates in FY-4B/AGRI imagery. The detector works on the nominal 2-km grid, uses the current scan and up to four previous 15-minute scans, and preserves the native number of alerts in each tile.
+Public research repository accompanying the manuscript:
 
-![Workflow for FY-4B weak-fire selection](results/module3/target_flow.png)
+> **Physics-Guided Causal Spatio-Temporal Active Fire Detection from Geostationary FY-4B/AGRI Observations Across Diurnal Cycles**
 
-## Research results
+- **Rewritten Bilingual Top-Journal Manuscript Draft (HTML, English / 中文)**: [`results/module3/manuscript/fy4b_causal_fire_manuscript.html`](results/module3/manuscript/fy4b_causal_fire_manuscript.html)
+- **Publication Figures (600 DPI Helvetica PNG, 7 plates)**: [`results/module3/manuscript/figures/`](results/module3/manuscript/figures/)
+- **Locked Benchmark & Ablation Tables**: [`results/module3/manuscript/data/`](results/module3/manuscript/data/) and [`results/module3/coverage/stage6_day_sharpen/`](results/module3/coverage/stage6_day_sharpen/)
 
-The table uses March 2024 retrospective nighttime scenes and cell-level VIIRS references with positive fire radiative power below 10 MW. Methods use the same valid area and the native number of alerts in each tile.
+## Overview
 
-| Metric | S-NPP Native → Proposed | NOAA-20 Native → Proposed |
-| --- | ---: | ---: |
-| Exact-cell hits | 127 → 127 | 107 → 112 |
-| Hits within one native grid cell | 228 → 236 | 181 → 192 |
-| Clear-interior exact-cell hits | 96 → 103 | 84 → 91 |
-| Cloud-edge exact-cell hits | 31 → 24 | 23 → 21 |
+**CPST-Fire** is a zero-latency (0 min lag) causal active fire detection framework for 15-minute geostationary FY-4B/AGRI thermal observations (3.75 μm at 2 km, 10.8 μm at 4 km). It integrates four physical and deep spatio-temporal modules:
 
-The equivalent hot-component proxy explains how the estimated local background changes the ranking. Adding its features to the matched classifier gained three and five net exact hits. In a separate post hoc diagnostic, ranking by the proxy alone gained 15 and 16 net exact hits over a linear temperature residual at the same alert counts. The diagnostic and classifier comparison answer different questions.
+1. **SSB** — Self-supervised blind-spot background reconstruction and physically normalized 3.75 μm subpixel radiance residuals (reducing clear-sky 3.75 μm RMSE from 1.443 K to 0.768 K).
+2. **CTA** — Strictly causal 5-frame (60-minute) temporal aggregation suppressing nighttime background false alarms by 59.9%–66.3% with zero future-frame latency.
+3. **SD-SPS** — Daytime regional synchronous solar-warming detrending and 3×3 / 5×5 spatial Laplacian peak sharpening.
+4. **Halo-Aware 2D+T Ensemble** — Five-fold ensemble of three complementary 2D+T architectures (Causal U-Net, Subpixel MSSTF, Causal ConvNeXt) trained with explicit 1-cell halo hard negatives and date-blocked 3×3 peak-contrast fusion.
 
-At the FHS workload and common valid area, the native daytime branch matched 33 S-NPP weak-fire references to 27 for operational FHS. The comparison was specific to that sample. The experiment uses VIIRS as a reference at matched overpasses and a five-scan FY-4B sequence to illustrate additional observations between them.
+## Key Benchmark Highlights (Synchronous VIIRS Reference, Fixed Real-Time Thresholds)
 
-In one cached nighttime window covering two 128 × 128 tiles and 24,239 eligible cells, median single-threaded CPU selection took 0.045 s for Native and 0.643 s for Proposed with the native comparison layer. [Timing receipt](results/module3/selection_timing.json). These measurements start after shared preprocessing. The 15-minute value is the nominal AGRI observation interval.
+| Cohort | Method | Strict F1 | 1-Cell All F1 | Op F1 (≥3 MW) | Op F1 (≥10 MW) |
+|---|---|---:|---:|---:|---:|
+| Independent test (2026, Macro) | **CPST-Fire (Ours)** | **0.3787** | **0.5528** | **0.7552** | **0.8745** |
+| Independent test (2026, Macro) | Best 2025–2026 SOTA (GUARD-Net) | 0.3450 | 0.4703 | 0.6807 | 0.8142 |
+| Independent test (2026, Day / Night) | **CPST-Fire (Ours)** | **0.3779 / 0.3794** | **0.5680 / 0.5376** | **0.6981 / 0.8124** | **0.8462 / 0.9028** |
+| March 2024 (312 windows, Macro) | **CPST-Fire (Ours)** | **0.2125** | **0.3500** | **0.5457** | **0.6763** |
+| March 2024 (312 windows, Macro) | Best 2025–2026 SOTA (LEAP) | 0.1460 | 0.2755 | 0.3932 | 0.4840 |
+| March 2024 (312 windows, Macro) | Official FY-4B FHS | 0.0426 | 0.0883 | 0.1202 | 0.3200 |
 
-## Repository contents
+- **±1 h Multisensor Audit (VIIRS & MODIS, Independent 2026)**: **93.1%** audited precision (Day 95.3%, Night 91.2%; proxy F1 0.508).
+- **Nighttime MODIS Overpass Windows (No Synchronous VIIRS)**: **89.1%** (confidence ≥30%) and **96.0%** (≥80%) 1-cell recall with 24.7% fewer alerts than the contextual baseline.
 
-| Path | Contents |
-| --- | --- |
-| `src/module1/` | Native AGRI reading, background features and scoring |
-| `src/module2/` | Reference matching, study windows and replay inputs |
-| `src/module3/` | Weak-fire scoring, matched comparisons, diagnostics and figure generation |
-| `results/module3/target_counts.csv` | Stratified reference denominators, alert counts and matches |
-| `results/module3/target_daily.csv` | Per-UTC-date counts for paired analyses |
-| `results/module3/target_effects.csv` | Matched contrasts, changes in counts and date-paired intervals |
-| `results/module3/target_diagnostics.csv` | Single-score tests, FHS comparisons and two-overpass summary |
+## Repository Layout
 
-The numerical tables are ready to inspect. Start with `stage=retrospective` and the `S-NPP_night` and `NOAA-20_night` panels in `target_counts.csv`. The budget label `released` fixes the native operating count. The label `fhs` uses official FHS counts and the common support. Compare `native` with `edge_cubic` for the nighttime method. A one-cell match allows a one-row and one-column offset, including diagonals, and is assigned one-to-one.
-
-## Reproduction and data access
-
-The Python modules run from `src`. The study used Python 3.12 with NumPy, SciPy, pandas, PyTorch, scikit-learn, h5py, pyproj, pyshp, Shapely, rasterio, joblib, Matplotlib and Pillow. The project does not yet provide a locked public environment. Inspect the command interfaces with:
-
-```sh
-PYTHONPATH=src python -m module1.temporal_inference --help
-PYTHONPATH=src python -m module3.target_report --help
-PYTHONPATH=src python -m module3.target_diagnostics --help
-```
-
-Re-running image-level experiments requires the FY-4B AGRI L1 observations, operational cloud and fire products, a navigation lookup table, ancillary masks, and project model artifacts. Obtain provider data from the [NSMC FY-4B catalogue](https://satellite.nsmc.org.cn/DataPortal/en/code/FY4B.html) and [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/). The archived comparison tables allow independent checking of the reported counts without those inputs. The proposed Zenodo companion additionally includes the two derived candidate-point products and an English data dictionary. A DOI will be listed once the archive is published.
-
-The sensor data and external catalogues retain their providers' terms. Cite the originating products when using them. Repository and dataset licensing will be supplied with the release metadata.
+- `src/module1/` & `src/module3/` — Core FY-4B preprocessing, subpixel background inversion, causal multi-frame models, 2025–2026 literature baseline implementations, official FY-4B FHS benchmark (`manuscript_data.py`), and publication figure scripts (`manuscript_figures.py`).
+- `tests/module1/` — Automated regression suite (`387 passed, 130 subtests passed, 0 failed, 0 skipped`).
+- `results/module3/manuscript/` — Rewritten bilingual HTML manuscript, derived summary CSVs, and all 7 publication-ready 600 DPI figures (`fig01`–`fig07`).
+- `results/module3/coverage/` — Cryptographically locked selection & evaluation manifests and summary tables.
+- Raw FY-4B/AGRI L1/CLM/FHS archives and large model checkpoints are excluded from Git and obtainable from NSMC (`https://satellite.nsmc.org.cn/`) and NASA FIRMS (`https://firms.modaps.eosdis.nasa.gov/`).

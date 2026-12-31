@@ -27,8 +27,6 @@ METHODS = {
 }
 POSITION_METHODS = ("native", "bicubic", "sr")
 SENSORS = ("S-NPP", "NOAA-20")
-FIG_WIDTH_MM = 183
-PNG_DPI = 600
 
 
 def summarize(payload):
@@ -257,34 +255,23 @@ def target_cases(path):
     from module1.viirs_clear_support import sha256
 
     folder = path.parent
-    replay = json.loads(path.read_bytes())
-    heat = folder.parent / "target_heat_lock.json"
-    paired = "heat" in replay
-    lock_path = folder.parent / "target_cloud_pairing.json" if paired else heat
+    lock_path = folder.parent / "target_heat_lock.json"
     lock = json.loads(lock_path.read_bytes())
-    if paired and (lock["parent"] != sha256(folder.parent / "target_cloud_lock.json")
-                   or lock["heat"] != sha256(heat)
-                   or lock["source"] != sha256(Path(__file__).with_name("target_cloud.py"))
-                   or replay["heat"] != sha256(folder / "target_heat_march.json")):
-        raise ValueError("Different paired March retrospective")
+    replay = json.loads(path.read_bytes())
     strata = json.loads((folder / "strata.json").read_bytes())
-    roster_path = folder / "cores/march.json"
-    roster = json.loads(roster_path.read_bytes())["cases"]
+    roster = json.loads((folder / "cores/march.json").read_bytes())["cases"]
     arm = lock["policy"]["night"]
-    if ((lock["stage"], arm) != (("cloud", "edge_cubic") if paired else ("heat", "mix_guided"))
-            or arm not in lock["methods"]
+    if (lock["stage"] != "heat" or arm != "mix_guided" or arm not in lock["methods"]
             or replay["lock"] != sha256(lock_path) or replay["independent"] is not False
-            or strata["independent"] is not False or strata["cores"] != len(roster)
-            or strata["inputs"]["march.json"] != sha256(roster_path)):
-        raise ValueError("Expected a locked March retrospective and its registered cores")
+            or strata["independent"] is not False or strata["cores"] != len(roster)):
+        raise ValueError("Expected the locked first-round March retrospective")
 
     anchors = (
-        ("Same-cell gain", "faint", "S-NPP", "2024-03-25T18:15:00+00:00", 1818, 2406),
-        ("Same-cell gain", "low", "S-NPP", "2024-03-19T18:30:00+00:00", 1575, 2318),
-        ("Cloud-edge loss", "edge_weak", "NOAA-20", "2024-03-25T19:00:00+00:00", 1863, 2422),
+        ("极弱火新增同格", "faint", "S-NPP", "2024-03-25T18:15:00+00:00", 1818, 2406),
+        ("弱火新增同格", "low", "S-NPP", "2024-03-19T18:30:00+00:00", 1575, 2318),
+        ("云边丢失同格", "edge_weak", "NOAA-20", "2024-03-25T19:00:00+00:00", 1863, 2422),
     )
-    radius = 4
-    context_y, context_x = 13, 23
+    radius = 6
 
     def inside(origin, rr, cc, pad=0):
         r, c = origin["row"], origin["col"]
@@ -315,376 +302,118 @@ def target_cases(path):
                  and inside(item["core"], row, col, radius)]
         core, window = case["core"], case["window"]
         raster = folder / "cores" / (case["name"] + ".npz")
-        if (sha256(raster) != case["sha256"]
-                or not inside(window, row-context_y, col-context_x)
-                or not inside(window, row+context_y, col+context_x)):
+        if sha256(raster) != case["sha256"]:
             raise ValueError(f"Changed observation {case['name']}")
         crop = dict(row=row-radius, col=col-radius, height=2*radius+1, width=2*radius+1)
         center = row - window["row"], col - window["col"]
         ix = np.s_[center[0]-radius:center[0]+radius+1, center[1]-radius:center[1]+radius+1]
         y, x = core["row"] - window["row"], core["col"] - window["col"]
         whole = np.s_[y:y+core["height"], x:x+core["width"]]
-        scene_slice = np.s_[center[0]-context_y:center[0]+context_y+1,
-                            center[1]-context_x:center[1]+context_x+1]
         expected = set(cells(scan["weak"], crop))
         if any(not 0 < labels[str(r*FULL_SIZE+c)]["frp_mw"] < 10 for r, c in expected):
             raise ValueError("Different weak-reference classification")
         plotted = [cells(method["alarms"], crop) for method in (old, new)]
         with np.load(raster, allow_pickle=False) as raw:
             c07, edge, native = (raw[key][ix] for key in ("temperature", "edge", "native"))
-            overview, overview_edge = (raw[key][scene_slice] for key in ("temperature", "edge"))
             lat, lon = (float(raw[key][center]) for key in ("lat", "lon"))
             rr, cc = np.nonzero(raw["weak"][ix] & native)
             observed_refs = set(zip(rr + crop["row"], cc + crop["col"], strict=True))
             quota = int(raw["released"][whole].sum())
-            if (overview.shape != (2*context_y+1, 2*context_x+1)
-                    or not np.all(np.isfinite(overview) & (overview > 0))
-                    or c07.shape != (crop["height"], crop["width"])
+            if (c07.shape != (crop["height"], crop["width"]) or not np.all(np.isfinite(c07) & (c07 > 0))
                     or not np.isfinite([lat, lon]).all() or observed_refs != expected
                     or bool(edge[radius, radius]) != loss
                     or any(len(cells(method["alarms"], core)) != quota for method in (old, new))
                     or any(not native[r-crop["row"], c-crop["col"]] for row_pts in plotted for r, c in row_pts)):
                 raise ValueError(f"Different C07 support, labels or native quota at {case['name']}")
         scenes.append(dict(title=title, sensor=sensor, stamp=stamp, row=row, col=col, radius=radius,
-                           frp=frp, lat=lat, lon=lon, quota=quota, c07=c07, edge=edge, arm=arm,
-                           overview=overview, overview_edge=overview_edge, case=case,
+                           frp=frp, lat=lat, lon=lon, quota=quota, c07=c07, edge=edge,
                            reference=sorted(expected), alerts=plotted))
     return scenes
 
 
 def render_target_cases(scenes):
-    """Show native scene context and compare the two registered alarm masks."""
-    from datetime import datetime
-
-    import numpy as np
-    from matplotlib.collections import LineCollection
+    """Compare locked decisions over identical native C07 tiles."""
     from matplotlib.colors import Normalize
+    from matplotlib.lines import Line2D
     from matplotlib.patheffects import withStroke
 
-    width, height = FIG_WIDTH_MM, 168
+    width, height = 183, 208
     fig = Figure(figsize=(width / 25.4, height / 25.4), facecolor="white")
-    ink, border = "#161D27", "#58606A"
-    native, proposed, both, reference = (
-        ("s", 6.9, "#39D5FF"),
-        ("^", 7.8, "#C5F564"),
-        ("P", 7.8, "white"),
-        ("o", 9.1, "#F8F8F8"),
-    )
-    cloud, cloud_dashes = "#E4E4E4", (0, (2.3, 1.65))
-    thermal = Normalize(281, 300)
+    ink, muted = "#182E40", "#445D6D"
+    purple, blue, orange, cloud = "#9C267C", "#1764A0", "#C45C0D", "#D7EBEC"
+    thermal = Normalize(283, 297)
 
-    def label(x, y, value, size=7, *, bold=False, align="left"):
-        fig.text(x/width, 1-y/height, value, size=size, color=ink, ha=align, va="center",
+    def label(x, y, value, size=7.3, color=ink, *, bold=False, align="left"):
+        fig.text(x/width, 1-y/height, value, size=size, color=color, ha=align, va="center",
                  fontweight="bold" if bold else "normal")
 
     def axes(left, top, w, h):
         return fig.add_axes((left/width, 1-(top+h)/height, w/width, h/height))
 
-    def symbols(ax, points, style, *, comparison=False):
+    def symbols(ax, points, marker, size, color, *, open_marker=False):
         if points:
-            marker, size, color = style
             y, x = zip(*points)
-            outlined = marker == "o"
-            if comparison and not outlined:
-                size *= .78
-            group = ax.scatter(x, y, marker=marker, s=size**2, edgecolors=color if outlined else ink,
-                               facecolors="none" if outlined else color, linewidths=.72,
-                               zorder=5 if outlined else 6)
-            if outlined:
-                group.set_path_effects([withStroke(linewidth=1.65, foreground=ink)])
+            group = ax.scatter(x, y, marker=marker, s=size, edgecolors=color if open_marker else "white",
+                               facecolors="none" if open_marker else color, linewidths=.55, zorder=4)
+            if open_marker:
+                group.set_path_effects([withStroke(linewidth=1.5, foreground="white")])
 
-    def tile(ax, temperature, edge, row, col, letter, *, label_grid=True):
-        dy, dx = (count // 2 for count in temperature.shape)
-        x0, x1, y0, y1 = col-dx, col+dx, row-dy, row+dy
-        image = ax.imshow(temperature, cmap="inferno", norm=thermal, interpolation="nearest",
-                          origin="upper", extent=(x0-.5, x1+.5, y1+.5, y0-.5))
-        rr, cc = np.nonzero(edge[:-1, :] != edge[1:, :])
-        segments = [[(x0+c-.5, y0+r+.5), (x0+c+.5, y0+r+.5)] for r, c in zip(rr, cc)]
-        rr, cc = np.nonzero(edge[:, :-1] != edge[:, 1:])
-        segments.extend([[(x0+c+.5, y0+r-.5), (x0+c+.5, y0+r+.5)] for r, c in zip(rr, cc)])
-        if segments:
-            rim = LineCollection(segments, colors=cloud, linewidths=.66, linestyles=cloud_dashes,
-                                 path_effects=[withStroke(linewidth=1.2, foreground=ink)],
-                                 zorder=2)
-            ax.add_collection(rim)
-        ax.set_xticks((x0, col, x1) if label_grid else (col,))
-        ax.set_yticks((y0, row, y1) if label_grid else ())
-        ax.tick_params(direction="out", length=1.7, width=.45,
-                       labelsize=6.5, pad=1.35, colors=border)
-        for spine in ax.spines.values():
-            spine.set_linewidth(.45)
-            spine.set_edgecolor(border)
-        ax.annotate(letter, (0, 1), xycoords="axes fraction", xytext=(3.5, -3.3),
-                    textcoords="offset points", ha="left", va="top", fontsize=8, fontweight="bold",
-                    color="white", path_effects=[withStroke(linewidth=1.65, foreground=ink)], zorder=7)
-        return image
-
-    def frame(ax, row, col, span):
-        box = Rectangle((col-span/2, row-span/2), span, span, fill=False, edgecolor="white",
-                        linewidth=.6, path_effects=[withStroke(linewidth=1.25, foreground=ink)], zorder=4)
-        ax.add_patch(box)
-
-    context_width, zoom_width = 46, 37.6
-    context_height = context_width*27/47
-    columns = (10.2, 66.0, 105.2, 144.4)
-    method = "Proposed" if scenes[0]["arm"] == "edge_cubic" else "Stage 1 guided"
-    for left, span, title in zip(columns, (context_width, zoom_width, zoom_width, zoom_width),
-                                 ("C07 context", "Native", method, "Alarm comparison"), strict=True):
-        label(left+span/2, 4.55, title, 8, bold=True, align="center")
+    label(6, 6.0, "夜间弱火识别换位实景", 10.4, bold=True)
+    label(177, 6.0, "2024 年 3 月回放  /  逐核心同原生名额", 6.9, muted, align="right")
+    label(6, 12.3, "每行三图共用未插值的 AGRI C07 亮温。中心白框标出该行考察的参考格。", 6.9, muted)
+    for left, head in zip((18, 71, 124), ("C07 与 VIIRS 参考", "原生六路", "第一轮历史引导"),
+                          strict=True):
+        label(left+21, 18.4, head, 7.9, bold=True, align="center")
 
     for idx, scene in enumerate(scenes):
         row, col, radius = (scene[key] for key in ("row", "col", "radius"))
-        survey = datetime.fromisoformat(scene["stamp"]).strftime("%d %b %Y  %H:%M")
-        top = 15+47.1*idx
-        letters = "abcdefghijkl"[4*idx:4*idx+4]
-        label(columns[0], top-3, scene["title"], 8, bold=True)
-        label(40.0, top-3, f"{scene['sensor']}  ·  {survey} UTC")
-        label(181.7, top-3, f"{scene['lat']:.3f}°N, {scene['lon']:.3f}°E   ·   "
-                             f"FRP {scene['frp']:.2f} MW   ·   K = {scene['quota']}", align="right")
-        context = axes(columns[0], top+(zoom_width-context_height)/2, context_width, context_height)
-        background = tile(context, scene["overview"], scene["overview_edge"], row, col, letters[0])
-        frame(context, row, col, 2*radius+1)
-        for j, (x, style) in enumerate(zip(columns[1:3], (native, proposed), strict=True)):
-            ax = axes(x, top, zoom_width, zoom_width)
-            tile(ax, scene["c07"], scene["edge"], row, col, letters[j+1], label_grid=j == 0)
-            frame(ax, row, col, 1)
-            symbols(ax, scene["alerts"][j], style)
-        comparison = axes(columns[3], top, zoom_width, zoom_width)
-        tile(comparison, scene["c07"], scene["edge"], row, col, letters[3], label_grid=False)
-        frame(comparison, row, col, 1)
-        symbols(comparison, scene["reference"], reference)
-        old, new = map(set, scene["alerts"])
-        for cells, style in ((old-new, native), (new-old, proposed), (old & new, both)):
-            symbols(comparison, sorted(cells), style, comparison=True)
+        y0, y1, x0, x1 = row-radius, row+radius, col-radius, col+radius
+        stamp = scene["stamp"]
+        top = 29+52.0*idx
+        label(6, top-4.5, "abc"[idx], 8.6, blue, bold=True)
+        label(12, top-4.5, scene["title"], 7.5, bold=True)
+        label(42, top-4.5, f"{scene['sensor']}  {stamp[5:10]} {stamp[11:16]} UTC", 7.0)
+        label(128, top-4.5, f"{scene['lat']:.3f}°N  {scene['lon']:.3f}°E", 6.65, muted)
+        label(177, top-4.5, f"{scene['frp']:.2f} MW  ·  K={scene['quota']}", 7.1, bold=True, align="right")
+        for j, left in enumerate((18, 71, 124)):
+            ax = axes(left, top, 42, 42)
+            background = ax.imshow(scene["c07"], cmap="gray", norm=thermal, interpolation="nearest",
+                                   origin="upper", extent=(x0-.5, x1+.5, y1+.5, y0-.5))
+            if scene["edge"].any() and not scene["edge"].all():
+                ax.contour(range(x0, x1+1), range(y0, y1+1), scene["edge"], levels=[.5],
+                           colors=[cloud], linestyles="--", linewidths=.7)
+            focus = Rectangle((col-.47, row-.47), .94, .94, fill=False, edgecolor="white",
+                              linewidth=.6, zorder=5)
+            focus.set_path_effects([withStroke(linewidth=1.25, foreground="#172F40")])
+            ax.add_patch(focus)
+            symbols(ax, scene["reference"], "D", 31, purple, open_marker=True)
+            if j:
+                symbols(ax, scene["alerts"][j-1], "s" if j == 1 else "^", 13,
+                        blue if j == 1 else orange)
+            ax.set_xticks((x0, col, x1))
+            ax.set_yticks((y0, row, y1))
+            ax.tick_params(labelleft=j == 0, left=j == 0, length=1.7, width=.45,
+                           labelsize=6.05, pad=1.0, colors=muted)
+            for spine in ax.spines.values():
+                spine.set_linewidth(.42)
+                spine.set_edgecolor(muted)
 
-    key = axes(9, 152.5, 120, 10)
-    key.set(xlim=(0, 120), ylim=(0, 10))
-    key.set_axis_off()
-    for x, style, title in ((2, native, "Native only"), (24, proposed, f"{method} only"),
-                            (52, both, "Both"), (67, reference, "VIIRS weak fire")):
-        symbols(key, [(5, x)], style)
-        key.text(x+2.7, 5, title, color=ink, fontsize=6.5, va="center")
-    key.plot([93, 97.5], [5, 5], color=cloud, lw=.66, ls=cloud_dashes,
-             path_effects=[withStroke(linewidth=1.2, foreground=ink)])
-    key.text(99, 5, "Cloud-edge band", color=ink, fontsize=6.5, va="center")
-    bar = fig.colorbar(background, cax=axes(135.2, 154, 45.5, 1.8), orientation="horizontal",
-                       ticks=(281, 286, 291, 296, 300))
-    bar.outline.set_linewidth(.35)
-    bar.ax.tick_params(labelsize=6.5, direction="out", length=1.55, width=.45, pad=1.1)
-    label(158, 164.1, "C07 brightness temperature (K)", 6.8, align="center")
-    return fig
-
-
-def target_signal(path):
-    """Explain the first confirmed gain with the same observed pixels and fitted C13 models."""
-    import numpy as np
-    from matplotlib.patheffects import withStroke
-    from module1.rule import parent_to_child
-    from . import guided_background, inputs, weak_target
-
-    scene = target_cases(path)[0]
-    case = scene["case"]
-    if scene["arm"] != "edge_cubic" or scene["frp"] != .75:
-        raise ValueError("Expected the selected 0.75 MW example")
-    row, col = scene["row"], scene["col"]
-    y, x = row-case["window"]["row"], col-case["window"]["col"]
-    if x % 2 or y % 2:
-        raise ValueError("Crop boundaries must follow measured 4 km parents")
-    crop = np.s_[y-10:y+10, x-10:x+10]
-    guide = guided_background.load(path.parents[2] / "module1")
-    with np.load(path.parent / "cores" / (case["name"] + ".npz"), allow_pickle=False) as raw:
-        band = inputs.restore(raw, "c13_")
-        observed = raw["temperature"]
-        planes = guided_background.reconstruct(band, raw["temporal"], guide)
-        valid, edge = raw["eligible"], raw["edge"]
-        if not valid[crop].all() or edge[y,x] or not raw["weak"][y,x]:
-            raise ValueError("Invalid support for the clear-interior case")
-    # Retain the full 160 x 160 context until after the detector's annulus calculation.
-    background = np.where(np.isfinite(planes["cubic"]), planes["cubic"], parent_to_child(band.temperature))
-    contrast = weak_target.residuals(observed, background, valid, edge, False)
-    q = 40 * np.sinh(contrast[crop][..., 0])
-    t07 = observed[crop]
-    parent = band.temperature[y//2-5:y//2+5, x//2-5:x//2+5]
-    cubic, guided = planes["cubic"][crop], planes["guided"][crop]
-    higher_c07, higher_q = t07 > t07[10,10], q > q[10,10]
-    print("C07, C13 bicubic, C13 guided, q at the reference:", *(float(a[10,10]) for a in (t07,cubic,guided,q)))
-    print("Cells strictly higher than the reference (C07, q):", higher_c07.sum(), higher_q.sum())
-    width, height, span = FIG_WIDTH_MM, 160, 50.8
-    fig = Figure(figsize=(width/25.4, height/25.4), facecolor="white")
-    ink, accent = "#161D27", "#0D6472"
-    halo = [withStroke(linewidth=1.65, foreground=ink)]
-    fig.text(11/width, 1-5/height, f"VIIRS reference · {scene['frp']:.2f} MW",
-             color=ink, fontsize=8, weight="bold", va="center")
-    fig.text(179.5/width, 1-5/height,
-             f"{scene['sensor']} · {scene['stamp'][:10]}  {scene['stamp'][11:16]} UTC   ·   "
-             f"{scene['lat']:.3f}°N, {scene['lon']:.3f}°E",
-             color=ink, fontsize=7, va="center", ha="right")
-    thermal = ("inferno", 289.5, 295.5, [290,291,292,293,294,295])
-    styles = [
-        ("Observed C13 (4 km)", parent, thermal, None),
-        ("Conservative bicubic C13", cubic, thermal, None),
-        ("Time-guided C13 super-resolution", guided, thermal, None),
-        ("Observed C07 (2 km, K)", t07, ("inferno",291,298,[291,293,295,297,298]), higher_c07),
-        ("Guided minus bicubic C13 (K)", guided-cubic, ("RdBu_r",-.35,.35,[-.3,-.15,0,.15,.3]), None),
-        ("Equivalent hot fraction q (ppm)", q, ("RdBu_r",-90,90,[-90,-45,0,45,90]), higher_q),
-    ]
-
-    def scale(plane, limits, ticks):
-        bar = fig.colorbar(plane, cax=fig.add_axes(limits), orientation="horizontal", ticks=ticks)
-        bar.ax.tick_params(labelsize=6.5, length=1.6, width=.45, pad=1.15)
-        bar.outline.set_linewidth(.35)
-
-    for i, (name, values, (cmap, low, high, ticks), higher) in enumerate(styles):
-        if not np.isfinite(values).all() or values.min()<low or values.max()>high:
-            raise ValueError(f"Invalid or clipped field: {name}")
-        left, top = 11+58.8*(i%3), (16.2 if i < 3 else 94.5)
-        bottom = height-top-span
-        ax = fig.add_axes([left/width, bottom/height, span/width, span/height])
-        plane = ax.imshow(values, extent=(col-10.5,col+9.5,row+9.5,row-10.5), interpolation="nearest",
-                          origin="upper", cmap=cmap, vmin=low, vmax=high)
-        title_top = 12.5 if i < 3 else 85.6
-        fig.text(left/width, 1-title_top/height, chr(97+i), va="center", fontsize=8, weight="bold", color=ink)
-        fig.text((left+4.3)/width, 1-title_top/height, name, va="center", fontsize=7.7, weight="bold", color=ink)
-        ax.set(xticks=[col-9, col, col+8], yticks=[row-9,row,row+8] if i%3==0 else [])
-        ax.tick_params(length=2, width=.5, pad=1.5, labelsize=6.7, colors="#49535F")
-        for spine in ax.spines.values():
-            spine.set_linewidth(.4)
-        if higher is not None:
-            count = int(higher.sum())
-            count_label = "cell" if count == 1 else "cells"
-            fig.text((left+4.3)/width, 1-90.7/height, f"{count} {count_label} above the reference",
-                     va="center", fontsize=7.4, color=accent, weight="bold")
-            rr, cc = np.nonzero(higher)
-            ax.scatter(col+cc-10, row+rr-10, s=5, c="white", edgecolors=ink, linewidths=.38)
-        size = 2 if i==0 else 1
-        ax.add_patch(Rectangle((col-.5,row-.5), size, size, ec="white", lw=.86, fill=False, path_effects=halo))
-        if i == 0:
-            scale(plane, [56/width, 1-75.5/height, 88/width, 1.9/height], ticks)
-            fig.text(53/width, 1-74.55/height, "C13 brightness temperature (K)",
-                     ha="right", va="center", fontsize=6.8, color=ink)
-        if i >= 3:
-            scale(plane, [left/width, (bottom-8.0)/height, span/width, 1.9/height], ticks)
-    fig.text(95.2/width, 1-90.7/height, "Dots in d and f mark higher cells", ha="center", va="center",
-             fontsize=6.7, color="#49535F")
-    return fig
-
-
-def target_domain(folder, drop, land_zip):
-    """Show the registered cores in AGRI projection over a single observed full disk."""
-    import h5py
-    import numpy as np
-    import shapefile
-    from zipfile import ZipFile
-    from matplotlib.colors import LinearSegmentedColormap
-    from matplotlib.patheffects import withStroke
-    from module1.observations import FULL_SIZE, read_band
-    from module1.reference import project_grid
-    from module1.viirs_clear_support import sha256
-
-    inventory = folder.parent / "module2/march_transfer_inventory.json"
-    inputs = json.loads((folder / "data/strata.json").read_bytes())["inputs"]
-    training = json.loads((folder / "target_heat_fit.json").read_bytes())["sources"]
-    if sha256(inventory) != inputs["march_transfer_inventory.json"]:
-        raise ValueError("Unexpected FY-4B archive manifest")
-    stamp = "20240325181500"
-    (name, entry), = [(k, v) for k, v in json.loads(inventory.read_bytes())["files"].items()
-                      if v["kind"] == "FDI_4000M" and Path(k).name.split("_")[-4] == stamp]
-    path = drop / name
-    if sha256(path) != entry["sha256"]:
-        raise ValueError("Full-disk observation differs from inventory")
-    with h5py.File(path) as hdf:
-        temp = read_band(hdf, 13, np.s_[:, :]).temperature
-    if temp.shape != (FULL_SIZE//2,)*2 or not np.isfinite(temp).any():
-        raise ValueError("No valid full-disk C13 image")
-
-    # Keep the coastline in the same scan projection, without political boundaries.
-    sequence = json.loads((folder / "target_sequence.json").read_bytes())
-    if sha256(land_zip) != sequence["inputs"]["land_sha256"]:
-        raise ValueError("Unexpected Natural Earth land layer")
-    with ZipFile(land_zip) as source, shapefile.Reader(shp=BytesIO(source.read("ne_10m_land.shp"))) as land:
-        lines = []
-        for shape in land.iterShapes():
-            if shape.bbox[2] < 68 or shape.bbox[0] > 179 or shape.bbox[3] < -10:
-                continue
-            xy = np.array(shape.points)
-            for ring in np.split(xy, shape.parts[1:]):
-                if np.ptp(ring[:,0]) > .18 or np.ptp(ring[:,1]) > .18:
-                    lines.extend((ring, [[np.nan, np.nan]]))
-    lon, lat = np.vstack(lines).T
-    coast_y, coast_x = project_grid(lon, lat, "1050")
-
-    footprints = {}
-    for cohort, expected, manifest in (("march", 312, inputs), ("season", 80, training)):
-        index = folder / "data/cores" / (cohort + ".json")
-        if sha256(index) != manifest[index.name]:
-            raise ValueError(f"Changed sampling manifest: {cohort}")
-        cases = json.loads(index.read_bytes())["cases"]
-        if len(cases) != expected:
-            raise ValueError("Unexpected number of analysis cores")
-        for case in cases:
-            core = case["core"]
-            if core["height"] != 128 or core["width"] != 128:
-                raise ValueError("Inconsistent sampling footprint")
-            key = (case["region"], core["col"], core["row"])
-            footprints.setdefault(key, set()).add(cohort)
-
-    width, height = FIG_WIDTH_MM, 124
-    fig = Figure(figsize=(width/25.4, height/25.4), facecolor="white")
-    thermal = LinearSegmentedColormap.from_list("C13", ["#FFFFFF", "#C3D4DD", "#6D8C9E",
-                                                         "#334F66", "#102234"]).with_extremes(bad="#06121C")
-    ink = "#142A3B"
-    halo = [withStroke(linewidth=1.45, foreground="#0B1722")]
-
-    def panel(x, y, w, bounds, tag, title):
-        left, right, top, bottom = bounds
-        h = w*(bottom-top)/(right-left)
-        ax = fig.add_axes([x/width, 1-(y+h)/height, w/width, h/height])
-        crop = temp[top//2:bottom//2, left//2:right//2]
-        im = ax.imshow(crop, extent=(left, right, bottom, top), cmap=thermal, vmin=210, vmax=310,
-                       interpolation="none", origin="upper")
-        ax.text(0, 1+3.7/h, tag, transform=ax.transAxes, va="center", fontsize=8.4, weight="bold", color=ink)
-        ax.text(4.3/w, 1+3.7/h, title, transform=ax.transAxes, va="center",
-                fontsize=8.0, weight="bold", color=ink)
-        ax.set_axis_off()
-        return ax, im
-
-    disk, image = panel(1.5, 7.5, 104, (0, FULL_SIZE, 0, FULL_SIZE),
-                        "a", "FY-4B / AGRI full disk")
-    disk.text(1, 1+3.7/104, "25 Mar 2024  ·  18:15 UTC", transform=disk.transAxes, ha="right", va="center",
-              fontsize=7.2, color=ink)
-    colors = {"march": "#FFBC47", "season": "#53E1FF"}
-    for region, tag, title, y, bounds in (
-        ("north", "b", "Northern high latitudes", 7.5, (2176, 3968, 32, 608)),
-        ("se_asia", "c", "Southeast Asia", 39, (1920, 3584, 1344, 3008)),
-    ):
-        left, right, top, bottom = bounds
-        disk.add_patch(Rectangle((left, top), right-left, bottom-top, fill=False,
-                                 linewidth=.85, edgecolor="white", path_effects=halo))
-        disk.text(right+75, (top+bottom)/2, tag, ha="left", va="center", color="white",
-                  fontsize=8, weight="bold", path_effects=halo)
-        ax, _ = panel(109.5, y, 72.5, bounds, tag, title)
-        ax.set_autoscale_on(False)
-        ax.plot(coast_x+.5, coast_y+.5, lw=.35, color="#F0F5F7", alpha=.8)
-        for (area, col, row), cohorts in footprints.items():
-            if area != region:
-                continue
-            if not (left <= col <= right-128 and top <= row <= bottom-128):
-                raise ValueError("Registered core outside the inset")
-            for period, color in colors.items():
-                if period in cohorts:
-                    pad = 17 if period == "season" and len(cohorts) == 2 else 0
-                    ax.add_patch(Rectangle((col+pad, row+pad), 128-2*pad, 128-2*pad,
-                                           edgecolor=color, fill=False, linewidth=.95, path_effects=halo))
-    # Color key and native-grid box size apply to both insets.
-    bar = fig.colorbar(image, cax=fig.add_axes([32/width, 6.9/height, 69.5/width, 2.05/height]), orientation="horizontal",
-                       ticks=range(210,311,20))
-    bar.ax.tick_params(labelsize=6.8, length=1.7, width=.48, pad=1.4)
-    bar.outline.set_linewidth(.35)
-    fig.text(1.5/width, 7.6/height, "C13 brightness\ntemperature (K)", va="center", fontsize=7, color=ink,
-             linespacing=1.08)
-    labels = [Rectangle((0,0),1,1, fc="none", ec=c, lw=1.2, path_effects=halo) for c in colors.values()]
-    fig.legend(labels, ["March retrospective", "April / July modelling"], ncols=2, loc="center", frameon=False,
-               bbox_to_anchor=(146/width, 6.5/height), fontsize=7, handlelength=1.15, handletextpad=.55, columnspacing=1.1)
+    symbols_for_legend = (
+        Line2D([], [], linestyle="none", marker="D", markersize=4, markeredgecolor=purple,
+               markerfacecolor="none", label="VIIRS 弱火参考格"),
+        Line2D([], [], linestyle="none", marker="s", markersize=3.8, color=blue, label="原生告警"),
+        Line2D([], [], linestyle="none", marker="^", markersize=4, color=orange, label="第一轮告警"),
+        Line2D([], [], linestyle="--", linewidth=1.1, color="#729499", label="云边带边界"),
+    )
+    fig.legend(handles=symbols_for_legend, loc="center left", bbox_to_anchor=(6/width, 1-183.5/height),
+               fontsize=6.65, frameon=False, ncols=4, handletextpad=.25, columnspacing=.75)
+    bar = fig.colorbar(background, cax=axes(131, 181.3, 46, 1.7), orientation="horizontal",
+                       ticks=(283, 290, 297))
+    bar.outline.set_visible(False)
+    bar.ax.tick_params(labelsize=6.1, length=1.4, width=.42, pad=1)
+    label(154, 189.4, "C07 亮温（K）", 6.55, muted, align="center")
+    label(6, 194.8, "横轴为 AGRI 原生列号，纵轴为行号。经纬度为中心格格心，FRP 为配准至该格的 VIIRS 火辐射功率。", 6.75, muted)
+    label(6, 200.0, "图示参考仅含 0 < FRP < 10 MW。按换位现象挑选个例；目录未匹配告警状态未定。", 6.75, muted)
     return fig
 
 
@@ -694,40 +423,24 @@ def main():
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--product",action="store_true",help="Use product_2km.json and its native thermal tiles")
-    mode.add_argument("--target-domain", metavar="DROP", type=Path,
-                      help="Plot the registered full disk and sampling footprints (scans = module3 directory)")
-    parser.add_argument("--land-zip", type=Path, help="Registered Natural Earth land file for the insets")
-    mode.add_argument("--target-cases",action="store_true",
-                      help="Use data/target_cloud_march.json (or target_heat_march.json) and its registered cores")
-    mode.add_argument("--target-signal", action="store_true", help="Diagnose the first selected case from target_cloud_march.json")
+    mode.add_argument("--target-cases",action="store_true",help="Use data/target_heat_march.json and its registered cores")
     args = parser.parse_args()
-    if bool(args.target_domain) != bool(args.land_zip):
-        parser.error("Use --target-domain with --land-zip")
     if args.output.suffix.lower() != ".png" or args.output.exists():
         parser.error("Use a new PNG output path")
     output = BytesIO()
-    manuscript = bool(args.target_domain or args.target_signal or args.target_cases)
-    fonts = ["Arial", "Helvetica", "DejaVu Sans"] if manuscript else ["Microsoft YaHei", "Arial"]
-    with mpl.rc_context({"font.family": "sans-serif", "font.sans-serif": fonts, "font.size": 7,
-                         "svg.fonttype": "none", "pdf.fonttype": 42, "axes.unicode_minus": manuscript}):
-        if args.target_domain:
-            fig = target_domain(args.scans, args.target_domain, args.land_zip)
-        elif args.target_signal:
-            fig = target_signal(args.scans)
-        elif args.target_cases:
+    with mpl.rc_context({"font.family": "sans-serif", "font.sans-serif": ["Microsoft YaHei", "Arial"],
+                         "axes.unicode_minus": False}):
+        if args.target_cases:
             fig = render_target_cases(target_cases(args.scans))
         else:
             fig = product_map(args.scans) if args.product else render(*summarize(json.loads(args.scans.read_bytes())))
-        fig.set_dpi(PNG_DPI)
+        fig.set_dpi(600)
         canvas = FigureCanvasAgg(fig)
         canvas.draw()
     # The white canvas is opaque. Dropping its alpha channel saves space without changing RGB pixels.
     raster = Image.frombuffer("RGBA", canvas.get_width_height(), canvas.buffer_rgba())
-    rgb = raster.convert("RGB")
-    if args.target_domain:
-        rgb = rgb.quantize(colors=256, dither=Image.Dither.NONE)
-    rgb.save(output, format="png", optimize=True, dpi=(PNG_DPI, PNG_DPI))
-    if not args.target_domain and output.tell() > 1_000_000:
+    raster.convert("RGB").save(output, format="png", optimize=True, dpi=(600, 600))
+    if output.tell() > 1_000_000:
         raise ValueError("Figure exceeds the 1 MB deliverable limit")
     with args.output.open("xb") as stream:
         stream.write(output.getbuffer())

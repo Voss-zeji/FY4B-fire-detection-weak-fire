@@ -1,0 +1,725 @@
+{
+  "manifest": "cbf4f40ee46707a053b5d24ba619c51a4d73d5f77255903e4b5e8473d3bf0af1",
+  "source": "adce61fe47bc103c50c9cebec96569f806d115e7245afa4a4a2b7a1095d5d9ac",
+  "model": "b58acc046dc56d19a2eb5e94b1b3f94d72ac98ed77f43bccf7a4a253715aa8c2",
+  "cache": {
+    "early": "d9add0156c4e6649bd4845bf3a29eb98fe8383b9695898430289b3bfaf6b3339",
+    "calibration": "27646e6ce89c42358c37c0b7198a4a088fc434c408a0595f08f424903a629cdc",
+    "development": "16c08fbfc8e0c5781b4b4d2592dc2b0f9c4b10742b0f9823f0f89d1173827679",
+    "fit": "b51f361b6018e179767ee9710561156baa08e505eba2afcc7adb89b7293bf3e2"
+  },
+  "torch": "2.11.0+cu126",
+  "xgboost": "3.5.0",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "gain": "1/200",
+  "calibration": "native and evaluation <= floor(21/20 residual), J or J + 0.6 isoF1 or J within 72% cap",
+  "stopping": ">=24 rounds, all families, >=6 consecutive nonpromotions after first mining round",
+  "minimum": 24,
+  "plateau": 6,
+  "baseline": {
+    "day": {
+      "round": 0,
+      "policy": {
+        "members": [],
+        "prior": 1.0
+      },
+      "objective": "residual",
+      "cutoff": 0.0,
+      "cal": {
+        "eligible": 112462,
+        "alerts": 880,
+        "bg": 601,
+        "unknown": 148,
+        "all_ref": 787,
+        "all_tp": 131,
+        "weak_ref": 533,
+        "weak_tp": 37,
+        "faint_ref": 141,
+        "faint_tp": 5,
+        "iso_ref": 58,
+        "iso_tp": 1,
+        "unmatched": 749,
+        "all_precision": 0.14886363636363636,
+        "all_recall": 0.16645489199491742,
+        "all_f1": 0.15716856628674264,
+        "weak_precision": 0.047073791348600506,
+        "weak_recall": 0.06941838649155722,
+        "weak_f1": 0.056103108415466264,
+        "faint_precision": 0.006631299734748011,
+        "faint_recall": 0.03546099290780142,
+        "faint_f1": 0.0111731843575419,
+        "joint": 0.0830503143465995,
+        "iso_recall": 0.017241379310344827,
+        "iso_f1": 0.0024752475247524753,
+        "known_joint": 0.0919669780734238,
+        "native_alerts": 881
+      },
+      "dev": {
+        "eligible": 37397,
+        "alerts": 164,
+        "bg": 92,
+        "unknown": 36,
+        "all_ref": 169,
+        "all_tp": 36,
+        "weak_ref": 91,
+        "weak_tp": 8,
+        "faint_ref": 21,
+        "faint_tp": 0,
+        "iso_ref": 16,
+        "iso_tp": 0,
+        "unmatched": 128,
+        "all_precision": 0.21951219512195122,
+        "all_recall": 0.21301775147928995,
+        "all_f1": 0.21621621621621623,
+        "weak_precision": 0.058823529411764705,
+        "weak_recall": 0.08791208791208792,
+        "weak_f1": 0.07048458149779736,
+        "faint_precision": 0.0,
+        "faint_recall": 0.0,
+        "faint_f1": 0.0,
+        "joint": 0.1076318609358257,
+        "iso_recall": 0.0,
+        "iso_f1": 0.0,
+        "known_joint": 0.12210058702205301,
+        "native_alerts": 165
+      },
+      "diagnostics": {
+        "iso_missing_ref": 5,
+        "iso_missing_tp": 0,
+        "missed_faint": 21,
+        "missed_iso": 16,
+        "missing_bg_alerts": 21,
+        "missing_unknown_alerts": 1
+      }
+    },
+    "night": {
+      "round": 0,
+      "policy": {
+        "members": [],
+        "prior": 1.0
+      },
+      "objective": "residual",
+      "cutoff": 0.0,
+      "cal": {
+        "eligible": 103260,
+        "alerts": 1256,
+        "bg": 326,
+        "unknown": 404,
+        "all_ref": 1671,
+        "all_tp": 526,
+        "weak_ref": 1085,
+        "weak_tp": 200,
+        "faint_ref": 606,
+        "faint_tp": 72,
+        "iso_ref": 142,
+        "iso_tp": 4,
+        "unmatched": 730,
+        "all_precision": 0.41878980891719747,
+        "all_recall": 0.3147815679233992,
+        "all_f1": 0.3594123676118893,
+        "weak_precision": 0.21505376344086022,
+        "weak_recall": 0.18433179723502305,
+        "weak_f1": 0.19851116625310175,
+        "faint_precision": 0.08977556109725686,
+        "faint_recall": 0.1188118811881188,
+        "faint_f1": 0.10227272727272728,
+        "joint": 0.23400011510250443,
+        "iso_recall": 0.028169014084507043,
+        "iso_f1": 0.0091324200913242,
+        "known_joint": 0.28430135689403707,
+        "native_alerts": 1277
+      },
+      "dev": {
+        "eligible": 110135,
+        "alerts": 993,
+        "bg": 266,
+        "unknown": 352,
+        "all_ref": 1102,
+        "all_tp": 375,
+        "weak_ref": 772,
+        "weak_tp": 166,
+        "faint_ref": 411,
+        "faint_tp": 53,
+        "iso_ref": 142,
+        "iso_tp": 7,
+        "unmatched": 618,
+        "all_precision": 0.3776435045317221,
+        "all_recall": 0.34029038112522686,
+        "all_f1": 0.35799522673031026,
+        "weak_precision": 0.21173469387755103,
+        "weak_recall": 0.21502590673575128,
+        "weak_f1": 0.2133676092544987,
+        "faint_precision": 0.07898658718330849,
+        "faint_recall": 0.12895377128953772,
+        "faint_f1": 0.09796672828096119,
+        "joint": 0.23659839195276208,
+        "iso_recall": 0.04929577464788732,
+        "iso_f1": 0.018252933507170794,
+        "known_joint": 0.2984029359142299,
+        "native_alerts": 995
+      },
+      "diagnostics": {
+        "iso_missing_ref": 24,
+        "iso_missing_tp": 0,
+        "missed_faint": 358,
+        "missed_iso": 135,
+        "missing_bg_alerts": 3,
+        "missing_unknown_alerts": 8
+      }
+    }
+  },
+  "budget": {
+    "day": {
+      "round": 2,
+      "file": "model002.ubj",
+      "sha256": "81a57210425a8bc4baed9d6badf12891e29a5b5a045fc8600d018a826026871c",
+      "config": {
+        "view": "relative",
+        "depth": 5,
+        "ranking": false,
+        "positive": 10.0,
+        "boost": 3.0,
+        "hard": 1.0,
+        "pairs": 8
+      },
+      "rule": "reserve",
+      "policy": {
+        "prior": 0.25,
+        "peak": 0.6,
+        "fraction": 1.0,
+        "reserve": 0.15
+      },
+      "cal": {
+        "eligible": 112462,
+        "alerts": 880,
+        "bg": 609,
+        "unknown": 138,
+        "all_ref": 787,
+        "all_tp": 133,
+        "weak_ref": 533,
+        "weak_tp": 39,
+        "faint_ref": 141,
+        "faint_tp": 6,
+        "iso_ref": 58,
+        "iso_tp": 2,
+        "unmatched": 747,
+        "all_precision": 0.15113636363636362,
+        "all_recall": 0.16899618805590852,
+        "all_f1": 0.15956808638272346,
+        "weak_precision": 0.04961832061068702,
+        "weak_recall": 0.07317073170731707,
+        "weak_f1": 0.05913570887035633,
+        "faint_precision": 0.00796812749003984,
+        "faint_recall": 0.0425531914893617,
+        "faint_f1": 0.013422818791946308,
+        "joint": 0.08559479285178018,
+        "iso_recall": 0.034482758620689655,
+        "iso_f1": 0.004956629491945477,
+        "known_joint": 0.0941635879415715,
+        "native_alerts": 881
+      },
+      "dev": {
+        "eligible": 37397,
+        "alerts": 164,
+        "bg": 96,
+        "unknown": 30,
+        "all_ref": 169,
+        "all_tp": 38,
+        "weak_ref": 91,
+        "weak_tp": 9,
+        "faint_ref": 21,
+        "faint_tp": 0,
+        "iso_ref": 16,
+        "iso_tp": 0,
+        "unmatched": 126,
+        "all_precision": 0.23170731707317074,
+        "all_recall": 0.22485207100591717,
+        "all_f1": 0.22822822822822822,
+        "weak_precision": 0.06666666666666667,
+        "weak_recall": 0.0989010989010989,
+        "weak_f1": 0.07964601769911504,
+        "faint_precision": 0.0,
+        "faint_recall": 0.0,
+        "faint_f1": 0.0,
+        "joint": 0.1151850966010258,
+        "iso_recall": 0.0,
+        "iso_f1": 0.0,
+        "known_joint": 0.1278810534114636,
+        "native_alerts": 165
+      }
+    },
+    "night": {
+      "round": 1,
+      "file": "model001.ubj",
+      "sha256": "2b1ca26a850a43b038fa40cfca7bb712fbcf4c377d52ed54b4d240e3f3a82739",
+      "config": {
+        "view": "full",
+        "depth": 5,
+        "ranking": false,
+        "positive": 10.0,
+        "boost": 3.0,
+        "hard": 1.0,
+        "pairs": 8
+      },
+      "rule": "full",
+      "policy": {
+        "prior": 1.0,
+        "peak": 0.0,
+        "fraction": 1.0,
+        "reserve": 0.0
+      },
+      "cal": {
+        "eligible": 103260,
+        "alerts": 1256,
+        "bg": 317,
+        "unknown": 413,
+        "all_ref": 1671,
+        "all_tp": 526,
+        "weak_ref": 1085,
+        "weak_tp": 203,
+        "faint_ref": 606,
+        "faint_tp": 72,
+        "iso_ref": 142,
+        "iso_tp": 4,
+        "unmatched": 730,
+        "all_precision": 0.41878980891719747,
+        "all_recall": 0.3147815679233992,
+        "all_f1": 0.3594123676118893,
+        "weak_precision": 0.21757770632368703,
+        "weak_recall": 0.1870967741935484,
+        "weak_f1": 0.20118929633300298,
+        "faint_precision": 0.08977556109725686,
+        "faint_recall": 0.1188118811881188,
+        "faint_f1": 0.10227272727272728,
+        "joint": 0.2348035541264748,
+        "iso_recall": 0.028169014084507043,
+        "iso_f1": 0.0091324200913242,
+        "known_joint": 0.2866875930145527,
+        "native_alerts": 1277
+      },
+      "dev": {
+        "eligible": 110135,
+        "alerts": 992,
+        "bg": 264,
+        "unknown": 350,
+        "all_ref": 1102,
+        "all_tp": 378,
+        "weak_ref": 772,
+        "weak_tp": 168,
+        "faint_ref": 411,
+        "faint_tp": 57,
+        "iso_ref": 142,
+        "iso_tp": 7,
+        "unmatched": 614,
+        "all_precision": 0.3810483870967742,
+        "all_recall": 0.3430127041742287,
+        "all_f1": 0.36103151862464183,
+        "weak_precision": 0.21483375959079284,
+        "weak_recall": 0.21761658031088082,
+        "weak_f1": 0.21621621621621623,
+        "faint_precision": 0.08494783904619971,
+        "faint_recall": 0.1386861313868613,
+        "faint_f1": 0.10536044362292052,
+        "joint": 0.24088560540159776,
+        "iso_recall": 0.04929577464788732,
+        "iso_f1": 0.01834862385321101,
+        "known_joint": 0.30383673712081205,
+        "native_alerts": 995
+      }
+    }
+  },
+  "development_cap": {
+    "day": [
+      164,
+      165
+    ],
+    "night": [
+      993,
+      995
+    ]
+  },
+  "continuation": {
+    "stage": "3B",
+    "start": 28,
+    "minimum_new": 18,
+    "plateau": 8,
+    "previous_selection": "b6e169df26e9026676a5561c66039d63f4b6d620fa7048cbcb4ae4b212008cde",
+    "previous_protocol": "0791911ddcf6c9a8ffadba480399c3a87d7f85f2b109b4bf6a12a9ad0262cdd0",
+    "previous_trainer": "9400c9ed7bfe4c978b73f258e7c4b11931623512c983539f14496cfcbf704f79",
+    "previous_trials": {
+      "trial001.json": "3ba7b5545b5041f1ed91da5d61b268b106b751d4690891131c62d436c96b3a06",
+      "trial002.json": "f8be217249ce3feb56fdae8dcf031f753aeeff8a82e039eb5fe54bda8adad7ec",
+      "trial003.json": "304233bf00a87c6ab1b336162b6ecfa3e91348c35c0c9c20adda9e44f5cf2d0e",
+      "trial004.json": "05f99f8be3fe2d28bab53ad08ffa49e3ea1b27ab96eaaf0ae76a3b1d1da3006c",
+      "trial005.json": "531c49707183df8c67826826fbce0823e5a42dbd91aa7e938345d000d393d911",
+      "trial006.json": "bb0f8e1a51ae6d3b89b0a71b36935a52c2fe0f6c8301f2c0de5e4b6f141eca71",
+      "trial007.json": "dc80dd93852803ed33ab466ee5d94e74e6b6fc4fd68045c951f9ccfc705e7bf8",
+      "trial008.json": "322e0c6a61d7f4018b69749cb9cb3083977575c922103d1a2f9edd5db8ed3e50",
+      "trial009.json": "a13ed532f6a0c1bf0c1545d5e4537c5440b5b17c193fa82aa43016b805e44bc8",
+      "trial010.json": "79df006ea22aaac4db6ab06470a739acee3f5222ec778cb0622b584b79266b1f",
+      "trial011.json": "96f0e0cb3b25032620b2e8845d92dc44959b66189f3b88442cdf018e91588f6d",
+      "trial012.json": "fe233e2329d8953e7c088690715db23c26db8e89ee43d19965da9ff07d599768",
+      "trial013.json": "310cf78845de940a87f14e00ff7cf428c368633d45fe61c3458a884533274fca",
+      "trial014.json": "e17d721d0ef175e36e64fbdc6e7cdf6e73d197727d4854e503cdcb96ae5741a2",
+      "trial015.json": "f989b50d8da019dca35d008e3d2f3a314ba358aae48477825c078023659b95d3",
+      "trial016.json": "cc39c5101c586145518a4bfe29982b28ed65ad40aed28312090c87be558626a7",
+      "trial017.json": "12b9d1d39a8b75c6c90e86803d432249b18e1811b4e2e6ff4530e1c5e6bc45ff",
+      "trial018.json": "84a40e472a118b09377d0b3608b47652c14c3b03b1ba37eb6379d9a4ddd06d52",
+      "trial019.json": "9581f19603190475d7689069b8d654591c96485df1a0ded17225b0821f8a127d",
+      "trial020.json": "5465a5b40efea380304fb4d79c1ee4394fb6615e7d54beb665f655795a697a44",
+      "trial021.json": "dc09abe9f3c5b916b1889204a0e54ea2ad617e260146e196b0e0667c914150d1",
+      "trial022.json": "d04830cc614e7f0a923f8eb2da933f82c8b42931907af0e2f57290025f5d2051",
+      "trial023.json": "2f9d2fddf359002838f30745ac149f66154f029888b004ce26289f096880f156",
+      "trial024.json": "2a2979640eb0689806acbe86d8f1328c1648fcca393abcad49f9e79e5494d0c1",
+      "trial025.json": "1e648f95636a6055321e4853f1eafdad149f561ebcc904e29358075f824d4f3b",
+      "trial026.json": "60b48cb78ed76385e577bacb978d581a1f725e97763b0ddc197284c5d2e8a37b",
+      "trial027.json": "92771f61453ed97bdf88fb60dcd1361b81194a1f6e4cfe9a81f7888f049892d3"
+    },
+    "previous_tables": {
+      "stage3_rounds.csv": "a6ff00455a2975c537edc19ba77763e3f61e6fba246709f60756cdf2197519dd",
+      "stage3_scores.csv": "15ebb64b45e983bb3d7fe96b4dc0a34ecc42b63e880b46684b005d1d69943dd8",
+      "stage3_curves.csv": "0cd40f3e7e4134c9eb78abfe6dc2bfe21c887e310b2da8cebe40bdd48d2aa4f6"
+    },
+    "previous_dev_J": "34366702230101/173100725403480",
+    "trainer": "a4363d39395e64e119a7615e6630a5aa13125e0f04f833866efbc56b0b33a4c1",
+    "model": "3c52eca327fb1224bd9f44d82381e342d1ca86b41756c2dc3fb32c641c7b1195",
+    "ranking": "Calibration joint, off specialists mean early/calibration poor J + 0.2 isolated recall",
+    "scaling": "Native calibration by lag_count >= 2 and lag_fy_count >= 2, fallback below 500",
+    "heads": [
+      [
+        0.8,
+        0.15,
+        0.05
+      ],
+      [
+        0.65,
+        0.25,
+        0.1
+      ],
+      [
+        0.5,
+        0.3,
+        0.2
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "priors": [
+      [
+        0.0
+      ],
+      [
+        0.2,
+        0.35,
+        0.5,
+        0.65,
+        0.8
+      ]
+    ],
+    "poor_bias": [
+      0.0,
+      -0.15,
+      0.15
+    ],
+    "calibration": "Original objectives plus J + 0.5*(faintF1 + isoF1) and J at 90-105% residual volume",
+    "sweep": [
+      [
+        "both",
+        "ensemble",
+        "cross"
+      ],
+      [
+        "night",
+        "net",
+        "compact"
+      ],
+      [
+        "night",
+        "tree",
+        "all"
+      ],
+      [
+        "night",
+        "net",
+        "off"
+      ],
+      [
+        "night",
+        "tree",
+        "off"
+      ],
+      [
+        "night",
+        "focal",
+        "compact"
+      ],
+      [
+        "night",
+        "rank",
+        "new"
+      ],
+      [
+        "day",
+        "rank",
+        "new"
+      ],
+      [
+        "both",
+        "ensemble",
+        "diverse"
+      ],
+      [
+        "night",
+        "net",
+        "new"
+      ],
+      [
+        "night",
+        "focal",
+        "off"
+      ],
+      [
+        "day",
+        "net",
+        "compact"
+      ],
+      [
+        "night",
+        "net",
+        "all"
+      ],
+      [
+        "night",
+        "rank",
+        "off"
+      ],
+      [
+        "night",
+        "pairwise",
+        "all"
+      ],
+      [
+        "night",
+        "net",
+        "relative"
+      ],
+      [
+        "night",
+        "net",
+        "compact"
+      ],
+      [
+        "both",
+        "ensemble",
+        "blend"
+      ]
+    ],
+    "stopping": "At least 18 new rounds then 8 consecutive nonpromotions, no round or epoch cap"
+  },
+  "continuation_3c": {
+    "stage": "3C",
+    "start": 46,
+    "minimum_new": 18,
+    "plateau": 8,
+    "previous_selection": "ec3914b2153d4a710156e90d9c0341a463df76f9adddc71f05fa9aad84392f63",
+    "previous_protocol": "5ce4abc4349f971ba3c487422c856852189bba0a17e2ed616553883e3e6cdf7f",
+    "previous_trainer": "a4363d39395e64e119a7615e6630a5aa13125e0f04f833866efbc56b0b33a4c1",
+    "previous_trials": {
+      "trial001.json": "3ba7b5545b5041f1ed91da5d61b268b106b751d4690891131c62d436c96b3a06",
+      "trial002.json": "f8be217249ce3feb56fdae8dcf031f753aeeff8a82e039eb5fe54bda8adad7ec",
+      "trial003.json": "304233bf00a87c6ab1b336162b6ecfa3e91348c35c0c9c20adda9e44f5cf2d0e",
+      "trial004.json": "05f99f8be3fe2d28bab53ad08ffa49e3ea1b27ab96eaaf0ae76a3b1d1da3006c",
+      "trial005.json": "531c49707183df8c67826826fbce0823e5a42dbd91aa7e938345d000d393d911",
+      "trial006.json": "bb0f8e1a51ae6d3b89b0a71b36935a52c2fe0f6c8301f2c0de5e4b6f141eca71",
+      "trial007.json": "dc80dd93852803ed33ab466ee5d94e74e6b6fc4fd68045c951f9ccfc705e7bf8",
+      "trial008.json": "322e0c6a61d7f4018b69749cb9cb3083977575c922103d1a2f9edd5db8ed3e50",
+      "trial009.json": "a13ed532f6a0c1bf0c1545d5e4537c5440b5b17c193fa82aa43016b805e44bc8",
+      "trial010.json": "79df006ea22aaac4db6ab06470a739acee3f5222ec778cb0622b584b79266b1f",
+      "trial011.json": "96f0e0cb3b25032620b2e8845d92dc44959b66189f3b88442cdf018e91588f6d",
+      "trial012.json": "fe233e2329d8953e7c088690715db23c26db8e89ee43d19965da9ff07d599768",
+      "trial013.json": "310cf78845de940a87f14e00ff7cf428c368633d45fe61c3458a884533274fca",
+      "trial014.json": "e17d721d0ef175e36e64fbdc6e7cdf6e73d197727d4854e503cdcb96ae5741a2",
+      "trial015.json": "f989b50d8da019dca35d008e3d2f3a314ba358aae48477825c078023659b95d3",
+      "trial016.json": "cc39c5101c586145518a4bfe29982b28ed65ad40aed28312090c87be558626a7",
+      "trial017.json": "12b9d1d39a8b75c6c90e86803d432249b18e1811b4e2e6ff4530e1c5e6bc45ff",
+      "trial018.json": "84a40e472a118b09377d0b3608b47652c14c3b03b1ba37eb6379d9a4ddd06d52",
+      "trial019.json": "9581f19603190475d7689069b8d654591c96485df1a0ded17225b0821f8a127d",
+      "trial020.json": "5465a5b40efea380304fb4d79c1ee4394fb6615e7d54beb665f655795a697a44",
+      "trial021.json": "dc09abe9f3c5b916b1889204a0e54ea2ad617e260146e196b0e0667c914150d1",
+      "trial022.json": "d04830cc614e7f0a923f8eb2da933f82c8b42931907af0e2f57290025f5d2051",
+      "trial023.json": "2f9d2fddf359002838f30745ac149f66154f029888b004ce26289f096880f156",
+      "trial024.json": "2a2979640eb0689806acbe86d8f1328c1648fcca393abcad49f9e79e5494d0c1",
+      "trial025.json": "1e648f95636a6055321e4853f1eafdad149f561ebcc904e29358075f824d4f3b",
+      "trial026.json": "60b48cb78ed76385e577bacb978d581a1f725e97763b0ddc197284c5d2e8a37b",
+      "trial027.json": "92771f61453ed97bdf88fb60dcd1361b81194a1f6e4cfe9a81f7888f049892d3",
+      "trial028.json": "5bc2175f58db89e55bafc80c7035547d0a3fb745ee757b72b8accf0b41ba6e17",
+      "trial029.json": "694a5931b65cc99c54ee4fbd3b79c523a105b7b4de585e0227c81ad92ce349fd",
+      "trial030.json": "91c7b86ceaf8ec0751bed76b51e8e87c5100044b9b2bcd06299d6501d323edc5",
+      "trial031.json": "feaf8f2c1a548c7c36dff14dcc31f9ce89bd05a217e88bb53d1ba4ba1450541f",
+      "trial032.json": "95e83958b064bb8e07507125ac023400e667a4711ff5f367d73a68c1a2c97f20",
+      "trial033.json": "17998d017791b1dd73f254a875714479b6681356dc0535bc52bf1d4c286a7bb4",
+      "trial034.json": "68366f5690c1638b07538dde88e6cf00f3d0672bac41efc27db454b558820bc6",
+      "trial035.json": "17320ef18c4a6625442754237a618eea733d562c84e389f342d5f5f3f5e76bd7",
+      "trial036.json": "164c90f5abd7e6b62e8cc0f3ee11f390c0b4d8639653eaff4ad08d98ec55fe1b",
+      "trial037.json": "3b77fc5a3f60abb1fec284532585ba5d9e83070a63d4b149e9716ffe86c6c4cc",
+      "trial038.json": "1da1554d89ff8fc2f22a56a409e449f68dd0bb660db36ea6766433a02ece2af0",
+      "trial039.json": "74dafa44fa1291aec5151a9548800b79d04655aab3a211b86a43f049ea8233b6",
+      "trial040.json": "2e5f3777b2cdf1b2cb88fc267c8109801c0f9ae5069e6a2908561d771ace8b1c",
+      "trial041.json": "cdef0dbf6c83918ad9ba46a94961a6fc9b233752287e738e501903b9d1fccd9a",
+      "trial042.json": "f56c74c57934e6cd1c97bc2ce29125f780872df3a73fc4e26f319a22c42820c4",
+      "trial043.json": "8da56c51232521ff1bb9037213483ad2688d473122e6b0e1767445b264d07f63",
+      "trial044.json": "1cd06b6efe5b7d3d80bd782cd2dcb93f37fa270097acc26a648847f953f3b5d5",
+      "trial045.json": "c2b0393e147c26066943a3343201e726bd01e9d2eb7f1c1703971423d2daaf51"
+    },
+    "previous_tables": {
+      "stage3_rounds.csv": "75ada0ad19d3fa282169979545b0bb6a7931e476a3c9fa6fd303c56668b6cc8b",
+      "stage3_scores.csv": "1cd6d5e9393b79d2b4f90be141cea4f33cc59b62678b6252d0a966d3cfb175aa",
+      "stage3_curves.csv": "2961635f14f285e654a1135ed7c29ea9d0d4d18e36d3ac580b9c9fabbbe9c438"
+    },
+    "previous_dev_J": "34366702230101/173100725403480",
+    "trainer": "431a7adce112706ac08ca3477c9fa89b075502186910ecd911aeede867ba1c6d",
+    "model": "3c52eca327fb1224bd9f44d82381e342d1ca86b41756c2dc3fb32c641c7b1195",
+    "ranking": "Calibration J for shared models and dedicated trees with reg >= 14. Off trees and shared off nets use mean early/calibration poor J + 0.2 isolated recall.",
+    "scaling": "Native calibration residual rate per regime, max(hits,4)/n clipped to [0.0001,0.05]. Rich requires both lag counts >= 2. Poor q95, rich q90. Phase fallback below 500.",
+    "mining": "Per-phase calibration leader, fit y=0 only, q99",
+    "ensembles": "R46 preset, then every fourth round. Top 2 or 3 shared nets and top 2 trees at 2:1, 1:1, 1:2, unified or split with the top two off heads.",
+    "selection": "Freeze all policies before development. Gate complete pairs, prefer calibration macro J.",
+    "heads": [
+      [
+        0.8,
+        0.15,
+        0.05
+      ],
+      [
+        0.65,
+        0.25,
+        0.1
+      ],
+      [
+        0.5,
+        0.3,
+        0.2
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "priors": [
+      [
+        0.0
+      ],
+      [
+        0.2,
+        0.35,
+        0.5,
+        0.65,
+        0.8
+      ]
+    ],
+    "poor_bias": [
+      -0.2,
+      0.0,
+      0.2,
+      0.4
+    ],
+    "calibration": "Original objectives plus J + 0.5*(faintF1 + isoF1) and J at 90-105% residual volume",
+    "sweep": [
+      [
+        "both",
+        "ensemble",
+        "opening"
+      ],
+      [
+        "shared",
+        "net",
+        "compact"
+      ],
+      [
+        "shared",
+        "tree",
+        "compact"
+      ],
+      [
+        "shared",
+        "rank",
+        "off"
+      ],
+      [
+        "both",
+        "ensemble",
+        "blend"
+      ],
+      [
+        "shared",
+        "net",
+        "relative"
+      ],
+      [
+        "both",
+        "rank",
+        "new"
+      ],
+      [
+        "shared",
+        "focal",
+        "all"
+      ],
+      [
+        "both",
+        "ensemble",
+        "blend"
+      ],
+      [
+        "shared",
+        "net",
+        "new"
+      ],
+      [
+        "shared",
+        "net",
+        "off"
+      ],
+      [
+        "both",
+        "tree",
+        "all"
+      ],
+      [
+        "both",
+        "ensemble",
+        "blend"
+      ],
+      [
+        "shared",
+        "net",
+        "compact"
+      ],
+      [
+        "shared",
+        "tree",
+        "off"
+      ],
+      [
+        "both",
+        "focal",
+        "compact"
+      ],
+      [
+        "both",
+        "ensemble",
+        "blend"
+      ],
+      [
+        "shared",
+        "rank",
+        "new"
+      ]
+    ],
+    "stopping": "At least 18 new rounds then 8 consecutive nonpromotions, no round or epoch cap"
+  }
+}
