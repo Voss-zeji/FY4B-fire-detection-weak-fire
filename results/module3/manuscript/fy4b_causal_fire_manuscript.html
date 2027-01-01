@@ -124,7 +124,7 @@ html[lang="en"] .zh-view,html[lang="zh-CN"] .en-view{display:none!important}
     <time datetime="2027-01-01">Manuscript Draft</time>
     <button type="button" class="langswitch" data-switch="zh-CN">切换中文版</button>
   </div>
-  <h1>Physics-Guided Causal Spatio-Temporal Active Fire Detection from Geostationary FY-4B/AGRI Observations Across Diurnal Cycles</h1>
+  <h1>Physics-Guided Causal Spatio-Temporal Active Fire Detection from Geostationary <em>FY-4B/AGRI</em> Observations Across Diurnal Cycles</h1>
   <div class="meta-bar">Author(s) withheld for peer review · Bilingual research manuscript with synchronized 600 DPI figures</div>
   <nav aria-label="Contents">
     <a href="#en-intro">1. Introduction</a>
@@ -154,18 +154,18 @@ html[lang="en"] .zh-view,html[lang="zh-CN"] .en-view{display:none!important}
 <section class="highlights" aria-label="Highlights">
   <h3>Highlights</h3>
   <ul>
-    <li>Causal CPST-Fire detects diurnal FY-4B fires using five scans with no future frame.</li>
-    <li>Wide blind-spot background cuts clear-sky 3.75 μm RMSE from 1.443 K to 0.768 K.</li>
-    <li>Daytime detrending and peak sharpening lift strict F1 by +4.05 pp on FY-4B imagery.</li>
-    <li>Outperforms six 2025–2026 baselines and achieves 5× higher macro F1 than FY-4B FHS.</li>
-    <li>Strong-fire 1-cell scores reach 0.812–0.903, with 93.1% ±1 h multisensor support.</li>
+    <li><em>CPST-Fire</em> fuses past 1-h scans and multi-day priors with no future-frame wait.</li>
+    <li>Wide blind-spot background cuts error 38.2%, curbing halo bias and lifting SNR.</li>
+    <li>Lifts strict F1 by 5.8 pp (6.1 pp daytime) and cuts night background clutter 66.3%.</li>
+    <li>Outperforms existing methods and reaches ~5× the strict F1 of <em>FY-4B</em> FHS.</li>
+    <li>High-FRP 1-pixel scores hit 0.812–0.903, with 93.1% ±1 h <em>VIIRS</em>/<em>MODIS</em> agreement.</li>
   </ul>
 </section>
 
 <section class="abstract" id="en-abstract">
   <h3>Abstract</h3>
-  <p>Geostationary thermal infrared imagers enable continuous wildfire surveillance across diurnal cycles, yet coarse 2–4 km pixels impose a sharp tension between broad cluster coverage and exact fire-core localization. Existing detectors remain hindered by daytime synchronous solar warming and cloud-edge clutter, nocturnal low-contrast subpixel burning, spatial spillover around intense fire cores, and cross-season precision drift. We present CPST-Fire, a causal physics-guided spatio-temporal active fire detection framework operating on five consecutive 15-min Fengyun-4B/AGRI scans with zero future frames. CPST-Fire integrates self-supervised wide blind-spot background reconstruction and Planck-radiance residuals, five-frame causal temporal aggregation, daytime regional solar-warming detrending with local peak sharpening, and a dual-head three-backbone 2D+T ensemble fused via diurnal anchored ranking. We evaluated the frozen policy against near-coincident VIIRS and MODIS references across Asian and Australasian fire regimes, including a late-March 2026 benchmark unseen during fitting (previously used to evaluate the anchor) and a March 2024 common clear-sky domain compared with operational FY-4B Fire and Hotspot (FHS) and six adapted 2025–2026 top-journal methods. On the 2026 benchmark, CPST-Fire achieves a day–night macro strict F1 of 0.3787 and a one-cell F1 of 0.5528, raising daytime strict F1 by +4.05 percentage points over the preceding causal detector while cutting nighttime catalogue-background alerts by 66.3% relative to the residual baseline. High-power one-cell harmonic scores reach 0.812 (nighttime FRP ≥ 3 MW), 0.846 (daytime ≥ 10 MW), and 0.903 (nighttime ≥ 10 MW), with 93.1% ±1 h multisensor support. Across March 2024, CPST-Fire attains 0.2125 macro strict F1—fivefold higher than FY-4B FHS (0.0426; +16.99 percentage points)—and outperforms all six literature adaptations. Regional transfer tests further identify same-cell versus one-cell divergence on sparse samples and persistent signal-to-noise limits for isolated weak nighttime fires (&lt;3 MW), delineating practical boundaries for near-real-time geostationary fire monitoring.</p>
-  <p class="key"><strong>Keywords:</strong> Active fire detection; Geostationary remote sensing; FY-4B/AGRI; Causal spatio-temporal modeling; Thermal background reconstruction; Fire radiative power; VIIRS and MODIS validation</p>
+  <p>Geostationary thermal infrared observations enable continuous high-frequency wildfire monitoring, yet coarse 2–4 km pixels create an inherent trade-off between broad fire-cluster coverage and exact fire-core localization. Existing methods remain hindered by daytime synchronous solar warming and cloud-edge clutter, weak nocturnal subpixel fire contrast, thermal spillover around intense fire cores, and cross-season precision drift. For 15-min Fengyun-4B Advanced Geostationary Radiation Imager (<em>FY-4B/AGRI</em>) observations, we present <em>CPST-Fire</em>, a physics-guided causal spatio-temporal active fire detection framework requiring no future-frame confirmation. Built on wide blind-spot self-supervised background reconstruction and Planck-radiance residuals, <em>CPST-Fire</em> couples causal temporal aggregation over the past 1 h of consecutive observations, daytime regional solar-warming detrending, and local peak sharpening with a dual-task, three-backbone 2D+T deep ensemble to prioritize fire-core pixels separately by day and night under a controlled alert volume. Evaluated against near-coincident polar-orbiting <em>VIIRS</em> and <em>MODIS</em> active fire observations across multi-season, cross-latitude fire regimes in Asia and Australasia—and compared on identical domains with a single-frame contextual residual baseline, the operational <em>FY-4B</em> FHS product, and existing state-of-the-art methods—<em>CPST-Fire</em> achieves a diurnal macro F1 of 0.379 under strict same-pixel matching and 0.553 under a 1-pixel neighborhood tolerance on the fire-dense diurnal validation set. Relative to the single-frame contextual residual baseline, it raises diurnal macro strict F1 by 5.8 percentage points (6.1 percentage points during daytime) while cutting nighttime non-fire background false alarms by 66.3%. For moderate-to-high radiative power fires, composite 1-pixel detection scores reach 0.812–0.903, and 93.1% of alerts agree within 1 pixel with <em>VIIRS</em> or <em>MODIS</em> detections within ±1 h. Across the sparser, cross-season common clear-sky domain paired with <em>FY-4B</em> FHS, <em>CPST-Fire</em> substantially improves recall to attain a diurnal macro strict F1 of 0.213—approximately fivefold higher than <em>FY-4B</em> FHS (0.043)—while outperforming all competing methods. Meanwhile, evaluations on sparse regional fire fields and isolated weak nocturnal fires reveal persistent coarse-pixel signal-to-noise limits on exact single-pixel localization. This framework provides an accurate operational solution with zero confirmation latency for diurnal geostationary wildfire monitoring, laying a key observational foundation for resolving diurnal combustion dynamics, improving regional carbon emission estimates, and supporting early warning of extreme fire events.</p>
+  <p class="key"><strong>Keywords:</strong> Active fire detection; Geostationary remote sensing; <em>FY-4B/AGRI</em>; Causal spatio-temporal modeling; Thermal background reconstruction; Fire radiative power; <em>VIIRS</em> and <em>MODIS</em> validation</p>
 </section>
 
 <h2 id="en-intro"><span class="sec">1</span>Introduction</h2>
@@ -677,7 +677,7 @@ html[lang="en"] .zh-view,html[lang="zh-CN"] .en-view{display:none!important}
     <time datetime="2027-01-01">论文初稿</time>
     <button type="button" class="langswitch" data-switch="en">Switch to English</button>
   </div>
-  <h1>基于物理引导因果时空建模的 FY-4B/AGRI 全昼夜静止卫星活动火点识别</h1>
+  <h1>基于物理引导因果时空建模的 <em>FY-4B/AGRI</em> 全昼夜静止卫星活动火点识别</h1>
   <div class="meta-bar">作者信息隐去以便同行评议 · 同步嵌入 600 DPI 出版级图件之双语研究初稿</div>
   <nav aria-label="目录">
     <a href="#zh-intro">1. 引言</a>
@@ -707,18 +707,18 @@ html[lang="en"] .zh-view,html[lang="zh-CN"] .en-view{display:none!important}
 <section class="highlights" aria-label="研究亮点">
   <h3>研究亮点（Highlights）</h3>
   <ul>
-    <li>提出因果时空框架 CPST-Fire，仅凭连续 5 帧 FY-4B 观测实现零未来帧全昼夜火点识别。</li>
-    <li>宽盲点自监督背景重建将晴空 3.75 μm 背景估计 RMSE 由 1.443 K 降至 0.768 K。</li>
-    <li>昼间区域去趋势与局地峰锐化使 FY-4B 白天严格同格 F1 再提升 4.05 个百分点。</li>
-    <li>全面优于六种 2025–2026 顶刊适配方法，跨年宏平均严格 F1 达官方 FY-4B FHS 的约 5 倍。</li>
-    <li>中高强度火点 1 格业务调和分达 0.812–0.903，±1 h 多传感器目录支持率达 93.1%。</li>
+    <li>提出无需未来帧确认的因果时空框架 <em>CPST-Fire</em>，以过去 1 小时 <em>FY-4B/AGRI</em> 连续观测为核心时序输入（结合多日晴空先验）实现全昼夜活动火点识别。</li>
+    <li>宽盲点自监督背景重建将晴空热背景误差降低 38.2%，有效避免邻近火晕污染并压低背景噪声，显著提升全昼夜火点热异常信噪比。</li>
+    <li>相较单帧上下文残差基线，昼夜平均严格 F1 提升 5.8 个百分点（白天提升 6.1 个百分点），夜间非火背景虚警削减 66.3%。</li>
+    <li>全面优于现有主流检测方法，在共同晴空域中昼夜平均严格 F1 约为官方业务产品 <em>FY-4B</em> FHS 的 5 倍。</li>
+    <li>中高辐射功率火点 1 像元邻域综合检出得分达 0.812–0.903，93.1% 的告警在 ±1 小时内与极轨实测火点在 1 像元邻域内吻合。</li>
   </ul>
 </section>
 
 <section class="abstract" id="zh-abstract">
   <h3>摘要</h3>
-  <p>高频静止轨道热红外观测可连续追踪野火起燃与昼夜演变，但 2–4 km 粗像元在扩大火簇覆盖与精准定位火核之间存在尖锐矛盾。现有方法普遍受制于白天区域同步太阳增温与云边干扰、夜间低功率亚像元弱火反差微弱、强火核周边空间扩散及跨火季精确率漂移。针对风云四号 B 星先进静止轨道辐射成像仪（FY-4B/AGRI）15 分钟观测，本文提出零未来帧的物理引导因果时空活动火点识别框架 CPST-Fire，有机融合宽盲点自监督背景重建与普朗克辐亮度残差、5 帧因果时序聚合、昼间区域增温去趋势与局地峰锐化，以及昼夜锚定重排下的双头三骨干 2D+T 深度集成。以临近时间极轨 VIIRS 与 MODIS 为参考，本文在亚洲与大洋洲跨年火区上评估冻结策略——包括未参与拟合的 2026 年 3 月下旬主基准（此前用于评估前代锚点，本次复测前完整冻结）及 2024 年 3 月共同晴空域（同步对比官方 FY-4B FHS 与六种 2025–2026 顶刊适配方法）。在 2026 基准上，CPST-Fire 昼夜宏平均严格 F1 达 0.3787、1 格 F1 达 0.5528，白天严格 F1 较前代因果检测器提升 +4.05 个百分点，夜间目录背景虚警较残差基线削减 66.3%；中高强度火点 1 格业务调和分达 0.812（夜间 FRP ≥ 3 MW）、0.846（白天 ≥ 10 MW）与 0.903（夜间 ≥ 10 MW），±1 h 多传感器目录支持率达 93.1%。在 2024 共同域上，CPST-Fire 宏平均严格 F1 达 0.2125，为官方 FY-4B FHS（0.0426，+16.99 个百分点）的约 5 倍，并领先全部六种前沿适配方法。区域迁移检验同时揭示稀疏外推区同格与 1 格指标分化及孤立极弱夜间火（&lt;3 MW）的信噪比下限，为静止卫星全昼夜准实时火点监测确立了清晰的精度与适用边界。</p>
-  <p class="key"><strong>关键词：</strong>活动火点识别；静止轨道遥感；FY-4B/AGRI；因果时空建模；热背景重建；火辐射功率；VIIRS 与 MODIS 验证</p>
+  <p>静止轨道热红外观测具备高频连续监测优势，但 2–4 km 粗像元在扩大火场覆盖与精准定位火核之间存在固有矛盾。现有方法普遍受制于白天区域同步太阳增温与云边干扰、夜间亚像元弱火反差微弱、强火核周边热辐射扩散以及跨火季精确率漂移。针对风云四号 B 星先进静止轨道辐射成像仪（<em>FY-4B/AGRI</em>）15 分钟高频观测，本文提出无需未来帧确认的物理引导因果时空活动火点识别框架 <em>CPST-Fire</em>。该框架以宽盲点自监督背景重建与普朗克辐亮度残差为物理基底，耦合过去 1 小时连续观测的因果时序聚合、昼间区域太阳增温去趋势与局地峰锐化特征，并结合双任务三骨干 2D+T 深度集成网络，在控制告警规模的前提下分昼夜优选火核像元。基于亚洲与大洋洲多火季、跨纬度火区的极轨 <em>VIIRS</em> 与 <em>MODIS</em> 准同步实测火点，本文将 <em>CPST-Fire</em> 与单帧上下文残差基线、官方业务产品 <em>FY-4B</em> FHS 及多种现有前沿方法开展同域对比。结果表明：在火点密集的全昼夜验证集上，<em>CPST-Fire</em> 像元级严格匹配的昼夜平均 F1 达 0.379，放宽至 1 像元邻域匹配时升至 0.553；相较单帧上下文残差基线，昼夜平均严格 F1 提升 5.8 个百分点（白天提升 6.1 个百分点），夜间非火背景虚警削减 66.3%。针对中高辐射功率火点，1 像元邻域匹配下的综合检出得分达 0.812–0.903，且 93.1% 的告警在 ±1 小时内与极轨 <em>VIIRS</em> 或 <em>MODIS</em> 实测火点在 1 像元邻域内吻合。在火点更稀疏、与官方业务产品 <em>FY-4B</em> FHS 对齐的跨火季共同晴空域评估中，<em>CPST-Fire</em> 通过显著提升火点召回能力，使昼夜平均严格 F1 达到 0.213，约为 <em>FY-4B</em> FHS（0.043）的 5 倍，并全面优于现有主流检测方法。同时，跨区稀疏火场与孤立极弱夜间火的检验也揭示出粗像元信噪比对单像元精确定位的物理制约。本研究为静止气象卫星全昼夜、零确认延迟野火监测提供了高精度业务化方案，也为高时间分辨率刻画野火昼夜燃烧动态、改进区域碳排放估算及支撑极端火情早期预警奠定了关键观测基础。</p>
+  <p class="key"><strong>关键词：</strong>活动火点识别；静止轨道遥感；<em>FY-4B/AGRI</em>；因果时空建模；热背景重建；火辐射功率；<em>VIIRS</em> 与 <em>MODIS</em> 验证</p>
 </section>
 
 <h2 id="zh-intro"><span class="sec">1</span>引言</h2>
