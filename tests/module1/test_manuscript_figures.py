@@ -80,7 +80,7 @@ def test_manuscript_html():
     elements.close()
     tags = elements.tags
     figure_paths = {f"figures/{name}" for name in figures.FILES}
-    assert len(figure_paths) == 7
+    assert len(figure_paths) == 9
     missing_files = {name for name in figure_paths if not (path.parent / name).is_file()}
     assert not missing_files, sorted(missing_files)
     for view, destination in (("en-top", "zh-CN"), ("zh-top", "en")):
@@ -88,8 +88,10 @@ def test_manuscript_html():
         assert article is not None, view
         assert any(scope == view and tag == "button" and attrs.get("data-switch") == destination
                    for scope, tag, attrs in tags), f"Missing language switch in {view}"
-        images = {attrs.get("src") for scope, tag, attrs in tags if scope == view and tag == "img"}
-        assert figure_paths <= images, f"{view} missing {sorted(figure_paths - images)}"
+        images = [attrs["src"] for scope, tag, attrs in tags if scope == view and tag == "img"]
+        assert images == [f"figures/{name}" for name in figures.FILES], view
+        numbers = [attrs["id"] for scope, tag, attrs in tags if scope == view and tag == "figure"]
+        assert numbers == [f"{view[:2]}-fig{n}" for n in range(1, 10)], view
         if view == "en-top":
             english = article.group()
     assert any(tag == "dialog" and attrs.get("id") == "viewer" for _, tag, attrs in tags)

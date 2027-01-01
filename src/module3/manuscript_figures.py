@@ -1,22 +1,20 @@
 """Render the English manuscript plates from locked campaign data."""
 
 import argparse
-from collections import Counter, defaultdict
-from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 import re
 
 from matplotlib import colormaps, ft2font, rc_context
-from matplotlib.colors import LinearSegmentedColormap, LogNorm
+from matplotlib.colors import LogNorm
 from matplotlib.font_manager import FontProperties, findfont
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
+from matplotlib.patches import ConnectionPatch, FancyArrowPatch, Patch, Rectangle
 from matplotlib.text import Text
+from matplotlib.transforms import ScaledTranslation
 from matplotlib.ticker import FuncFormatter, MaxNLocator, MultipleLocator
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
-from scipy.ndimage import maximum_filter
 
 from module1.inland import inland_mask_from_land_zip
 from module1.reference import FULL_SIZE, GEOS_HEIGHT, NOMINAL_GRID_STEP_RAD, nominal_geos_crs
@@ -28,35 +26,31 @@ OUT = md.OUT.with_name("figures")
 FILES = (
     "fig01_framework_overview.png",
     "fig02_study_area_and_coverage.png",
-    "fig03_regional_detection_visual.png",
-    "fig04_module_ablation_and_mechanisms.png",
+    "fig_thermal_profiles.png",
     "fig05_accuracy_benchmark_sota_fhs.png",
-    "fig06_spatial_accuracy_distribution.png",
+    "fig04_module_ablation_and_mechanisms.png",
+    "fig03_regional_detection_visual.png",
     "fig07_frp_tiers_and_multisensor_validation.png",
+    "fig06_spatial_accuracy_distribution.png",
+    "fig_reference_agreement.png",
 )
 LIMIT = 950_000
-S6, S5 = md.CPST, md.CTA
 INK, MUTED, GRID = pub.INK, pub.MUTED, "#EAEFF2"
 TEAL, BLUE, CLAY, PLUM, AMBER, OLIVE = pub.TEAL, pub.BLUE, pub.CLAY, pub.PURPLE, "#C87D00", "#5B7A3F"
 RED, DARK = pub.CRIMSON, "#2A343B"
-METHODS, PAPERS, GEN = md.LABELS,md.PAPERS,md.MODULES
-COLOURS = dict(zip(GEN, (MUTED, "#6588A5", BLUE, TEAL), strict=True))
-COLOURS[md.FHS] = "#B85A3A"
-COLOURS.update(dict(zip(("guard_net", "leap", "msstf", "mtg_fta", "asfwda", "dcaf_paper"),
-                        (CLAY, PLUM, AMBER, OLIVE, PLUM, CLAY), strict=True)))
+METHODS, PAPERS = md.LABELS,md.PAPERS
 COHORTS = {
-    "final_blind": ("Independent test (2026)", TEAL, "o", "-"),
+    "final_blind": ("VIIRS retest (2026)", TEAL, "o", "-"),
     "march2024": ("March 2024", BLUE, "s", "--"),
-    "native2026": ("Regional holdout (2026)", PLUM, "^", "-."),
-    "spatial2024": ("Spatial holdout (2024)", CLAY, "D", ":"),
+    "native2026": ("Regional sample (2026)", CLAY, "^", "-."),
+    "spatial2024": ("Spatial subset", AMBER, "D", ":"),
 }
-SEMANTIC = (("Exact VIIRS hits", TEAL), ("Unknown alerts", AMBER), ("Background alerts", RED))
 FONT = ("Helvetica",)
 MASK = "#D8DEE1"
 FLOW = "#4A5D68"
 PROHIBITED = re.compile(
     r"\b(?:FINAL|Native 2026|early|cal|dev|\d+w|SubpixelMSSTFv2|CausalUNet2DT|"
-    r"CausalConvNeXt2DT|Ring11|C07|crop)\b|[|→]|\d\s*x\s*\d",re.IGNORECASE)
+    r"CausalConvNeXt2DT|Ring11|C07|crop|Stage\s*[56][A-Z]?|R21|R46|Hole3_off|sun_d07)\b|[|→]|\d\s*x\s*\d",re.IGNORECASE)
 
 
 def signed(x, digits=2):
@@ -90,18 +84,6 @@ def clean(ax, axis="x"):
     pub.grid(ax, axis)
     for spine in ax.spines.values():
         spine.set_linewidth(.55)
-
-
-def row_guides(ax, y):
-    for yi in y:
-        ax.axhline(yi, lw=.5, color=GRID, zorder=0)
-    ax.tick_params(axis="y", length=0, pad=3)
-
-
-def method_bands(ax, y, boundary):
-    for yi in y[1::2]:
-        ax.axhspan(yi-.5,yi+.5,color="#F6F8F9",lw=0,zorder=-2)
-    ax.axhline(boundary-.5,color="#B3BEC4",lw=.56,ls="--",zorder=1)
 
 
 @lru_cache
@@ -147,7 +129,7 @@ def campaign():
         ev.verify(receipt,lock["inputs"][str(receipt)])
         items = ev.f.read(receipt)["cases"]
         cases[name] = [r for r in items if r["role"]=="spatial"] if name=="spatial2024" else items
-        strict = [int(score(name,S6,p)["all_ref"]) if (name,p) not in
+        strict = [int(score(name,md.CPST,p)["all_ref"]) if (name,p) not in
                   {("final_night_modis_terra","day")} else 0 for p in ("day","night")]
         counts[name] = (len(cases[name]), *strict)
     cases["calibrated"] = cases["fit"]+cases["early"]+cases["calibration"]
@@ -193,11 +175,11 @@ def map_base(ax,bounds,land="#F2F2F0"):
     span = np.rad2deg(1_000_000/(prime_vertical*np.cos(latitude)))
     start,y_bar = west+2.8,south+2.6
     ax.plot([start,start+span],[y_bar]*2,c=INK,lw=1.1,solid_capstyle="butt",zorder=6)
-    ax.text(start+span/2,y_bar+1.15,"1,000 km (at 25°N)",ha="center",fontsize=5.55,zorder=6,
+    ax.text(start,y_bar+1.15,"1,000 km (at 25°N)",ha="left",fontsize=5.55,zorder=6,
             bbox=dict(facecolor="white",edgecolor="none",pad=.65))
-    ax.add_patch(FancyArrowPatch((.948,.826),(.948,.930),transform=ax.transAxes,
-                                arrowstyle="-|>", mutation_scale=9, lw=.9,color=INK,zorder=7))
-    ax.text(.948,.947,"N",transform=ax.transAxes,ha="center",fontsize=6.8)
+    ax.add_patch(FancyArrowPatch((.948,.860),(.948,.930),transform=ax.transAxes,
+                                arrowstyle="-|>", mutation_scale=6, lw=.9,color=INK,zorder=7))
+    ax.text(.948,.947,"N",transform=ax.transAxes,ha="center",fontsize=5.9)
 
 
 def density_points():
@@ -224,28 +206,30 @@ def study_domain():
     banner(fig,.968,"a","Core study area and FY-4B/AGRI window coverage",
            "Geolocated from the nominal 105°E grid. Repeated window centers are drawn once.")
     colors = (TEAL, PLUM, BLUE, AMBER, CLAY, OLIVE)
-    keys = ("calibrated","development","march2024","spatial2024","native2026","final")
+    keys = ("calibrated","development","march2024","spatial2024","native2026","final_blind")
     labels = ("Training & calibration","Development","March 2024",COHORTS["spatial2024"][0],
               COHORTS["native2026"][0],COHORTS["final_blind"][0])
     markers = ("o","^","s","s","D","P")
-    ax = fig.add_axes([.070,.453,.603,.455])
-    bounds = (80.,-4.,142.,58.)
+    ax = fig.add_axes([.065,.448,.603,.465])
+    bounds = (35.,-38.,155.,68.)
     map_base(ax,bounds)
+    ax.xaxis.set_major_locator(MultipleLocator(20))
+    ax.yaxis.set_major_locator(MultipleLocator(20))
     points = density_points()
     w,s,e,north = bounds
     density,xe,ye = np.histogram2d(*points.T,bins=(np.arange(w,e+2,2),np.arange(s,north+2,2)))
-    shade = ax.pcolormesh(xe,ye,np.ma.masked_less_equal(density.T,0),cmap="YlOrRd",
-                         norm=LogNorm(vmin=1,vmax=density.max()),alpha=.74,zorder=1.1)
+    shade = ax.pcolormesh(xe,ye,np.ma.masked_less_equal(density.T,0),cmap="YlGnBu",
+                         norm=LogNorm(vmin=1,vmax=density.max()),alpha=.55,zorder=1.1)
     cb = fig.colorbar(shade,cax=fig.add_axes([.178,.414,.361,.011]),orientation="horizontal",
                      ticks=[x for x in (1,10,100,1000,5000) if x<=density.max()],
                      format=FuncFormatter(lambda x,_:f"{x:,.0f}"))
     cb.set_label("Synchronous VIIRS / MODIS reference cells per 2°×2° bin",size=5.75,labelpad=2)
     cb.ax.tick_params(labelsize=5.4,length=2)
-    for key,c,m in zip(keys,colors,markers,strict=True):
+    for key,c,m in zip((*keys,"final_night_modis_terra"),(*colors,DARK),(*markers,"x"),strict=True):
         xy = locations(cases[key])
-        ax.scatter(*xy.T,s=25 if key in ("spatial2024","final") else 10,marker=m,edgecolors=c if key=="spatial2024" else "white",
+        ax.scatter(*xy.T,s=25 if key in ("spatial2024","final_blind") else 10,marker=m,edgecolors=c if key=="spatial2024" else None if m=="x" else "white",
                    facecolors="none" if key=="spatial2024" else c,
-                   linewidths=.64 if key=="spatial2024" else .25,zorder=5 if key=="spatial2024" else 4)
+                   linewidths=.68 if key=="spatial2024" or m=="x" else .25,zorder=5 if key=="spatial2024" else 4)
     summary = fig.add_axes([.713,.432,.260,.472])
     summary.set(xlim=(0,1),ylim=(0,1))
     summary.set_axis_off()
@@ -256,91 +240,173 @@ def study_domain():
         summary.text(.075,yy,name,size=6.9,va="center",color=INK)
         w,d,ni = n[key]
         summary.text(.075,yy-.051,f"{w} windows · Day {d:,} · Night {ni:,}",size=5.65,va="center",color=MUTED)
-    summary.text(0,.025,"Independent test includes MODIS-only windows.",fontsize=5.65,color=MUTED)
-    banner(fig,.345,"b","Time- and space-separated evaluation protocol")
-    months = sorted({r["scan_utc"][:7] for pool in cases.values() for r in pool})
-    timeline = fig.add_axes([.028,.200,.947,.113])
-    timeline.set(xlim=(0,1),ylim=(0,1))
-    timeline.set_axis_off()
-    x = (.104,.337,.582,.857)
-    gap = (x[-1]+x[-2])/2
-    timeline.plot([x[0],gap-.023],[.56,.56],lw=1.,c="#BAC6C8")
-    timeline.plot([gap+.023,x[-1]],[.56,.56],lw=1.,c="#BAC6C8")
-    for g in (gap-.009,gap+.009):
-        timeline.plot([g-.006,g+.006],[.50,.62],lw=.9,c=FLOW)
-    for i,(t,xx) in enumerate(zip(months,x,strict=True)):
-        eligible = [s for s in ("calibrated","development") if any(r["scan_utc"].startswith(t) for r in cases[s])]
-        label = ("Training & calibration\nDevelopment" if eligible else "March 2024\nSpatial holdout (2024)")
-        if t==months[-1]:
-            label = "Training & calibration · Development\nRegional holdout (2026)\nIndependent test (2026)"
-            for size,col in zip((12,9,6,3),(OLIVE,CLAY,PLUM,TEAL),strict=True):
-                timeline.plot(xx,.56,"o",mec=col,mfc="white" if size>3 else col,mew=.88,ms=size,zorder=4)
-        else:
-            timeline.plot(xx,.56,"o",c=TEAL if eligible else BLUE,ms=4.3)
-        timeline.text(xx,.79,t,ha="center",fontsize=7.3,weight="bold")
-        timeline.text(xx,.31,label,ha="center",fontsize=5.85,va="top")
-        if i and i<len(months)-1:
-            timeline.axvline((xx+x[i-1])/2,.20,.91,ls=":",color="#B8C4C9",lw=.65)
-    cutoff = fig.add_axes([.043,.124,.912,.057])
-    cutoff.set_axis_off()
-    cutoff.text(.01,.55,"Training, calibration and development",fontsize=6.55,va="center")
-    cutoff.text(.42,.55,"Freeze CPST-Fire policy",fontsize=6.8,va="center",color=TEAL)
-    cutoff.text(.77,.55,"Evaluate registered holdouts",fontsize=6.8,va="center")
-    for lo,hi in ((.295,.405),(.628,.749)):
-        cutoff.add_patch(FancyArrowPatch((lo,.54),(hi,.54),arrowstyle="-|>",mutation_scale=7.5,color=TEAL,lw=.8))
-    meta = ev.f.read(ev.s5.catalog.EXTRA.with_suffix(".json"))
-    countries = len({row["country"] for row in meta["files"]})
-    inventory = sum(row["rows"] for row in meta["files"])
-    outside = 0
-    for key in (k for k in keys if k!="spatial2024"):
-        lon,lat = md.centers(cases[key]).T
-        outside += int(((lon<bounds[0])|(lon>bounds[2])|(lat<bounds[1])|(lat>bounds[3])).sum())
-    info(fig,.028,.071,f"Cohort totals include {outside} window centers outside the mapped domain. Official FY-4B FHS serves the March comparison.")
-    info(fig,.028,.046,f"VIIRS and MODIS catalogue archive: {inventory:,} records across {countries} countries. "
-         "The independent test had been accessed for precursor evaluation.")
-    print("Fig. 2 · window centers outside map:",outside,"all-domain reference cells:",len(points),flush=True)
+    summary.plot(.025,.055,"x",color=DARK,ms=4)
+    summary.text(.075,.055,f"{n['final_night_modis_terra'][0]} MODIS-only night windows",fontsize=6.5,va="center")
+    ax.text(81,65.8,"Northern mid-high lat.",color=FLOW,size=5.7,zorder=7)
+    ax.text(72,12,"Mainland SE Asia",color=FLOW,size=5.7,zorder=7)
+    # Place the enlargement over the western Indian Ocean.
+    inset = ax.inset_axes([.005,.20,.25,.27])
+    west,south,east,north = (94.,9.,109.,26.)
+    terra_x,terra_y,terra = land_geometry((west,south,east,north))
+    inset.contourf(terra_x,terra_y,terra,levels=[.5,1.5],colors=["#E9F0F0"])
+    inset.contour(terra_x,terra_y,terra,levels=[.5],colors=[MUTED],linewidths=.36)
+    for key,c,m in zip(keys,colors,markers,strict=True):
+        xy = locations(cases[key])
+        inset.scatter(*xy.T,s=10,marker=m,facecolors="none" if key=="spatial2024" else c,
+                      edgecolors=c if key=="spatial2024" else "white",lw=.4)
+    inset.set(xlim=(west,east),ylim=(south,north),xticks=[],yticks=[])
+    for spine in inset.spines.values():
+        spine.set_visible(True)
+        spine.set_color(MUTED)
+        spine.set_linewidth(.5)
+    ax.add_patch(Rectangle((west,south),east-west,north-south,fill=False,ls="--",lw=.65,ec=FLOW,zorder=6))
+    inset.text(.53,.075,"SE Asia",transform=inset.transAxes,ha="center",size=5.25,
+               bbox=dict(fc="white",ec="none",pad=.45))
+    fig.add_artist(ConnectionPatch((1,.67),(west,south),coordsA=inset.transAxes,coordsB=ax.transData,
+                                   color="#AEBFC2",ls="--",lw=.55,alpha=.65,zorder=4))
+    banner(fig,.345,"b","Registered windows and same-cell reference support")
+    cohorts = (("march2024","2024 March",BLUE),("spatial2024","    Spatial subset",AMBER),
+               ("native2026","2026 Regional",CLAY),("final_blind","2026 VIIRS retest",TEAL),
+               ("final_night_modis_terra","    MODIS night*",DARK))
+    for j,(title,x,width) in enumerate((("Windows",.203,.209),("Day ref.",.463,.209),("Night ref.",.724,.236))):
+        bx = fig.add_axes([x,.104,width,.176])
+        values = [n[key][j] for key,_,_ in cohorts]
+        if j==2:
+            terra = next(r for r in inputs()[1]["modis_terra_night"]
+                         if r["scheme"]=="fixed" and r["model"]==md.CPST and r["layer"]=="terra30")
+            values[-1] = int(terra["ref"])
+        colours = [c for _,_,c in cohorts]
+        bars = bx.barh(range(len(values)),values,color=colours,height=.60)
+        bx.bar_label(bars,labels=[f"{v:,}" if v else "—" for v in values],padding=2,fontsize=5.8)
+        bx.set(xlim=(0,1.32*max(values)),ylim=(4.5,-.5),xticks=[],yticks=range(len(values)),
+               yticklabels=[name for _,name,_ in cohorts] if j==0 else [])
+        bx.tick_params(axis="y",length=0)
+        bx.set_title(title,loc="left",size=7,weight="bold")
+        bx.spines["bottom"].set_visible(False)
+    info(fig,.032,.044,"Spatial subset is within March. *Separate MODIS night cohort (confidence ≥30); other rows use VIIRS.")
+    outside = sum(int(((xy[:,0]<bounds[0])|(xy[:,0]>bounds[2])|(xy[:,1]<bounds[1])|(xy[:,1]>bounds[3])).sum())
+                  for xy in (md.centers(cases[k]) for k in (*keys,"final_night_modis_terra") if k!="spatial2024"))
+    if outside:
+        raise ValueError(f"{outside} window centers outside the study map")
     return fig
 
 
 def framework():
-    fig = pub.plate(117)
-    fig.text(.027,.945,"CPST-Fire: Causal Physics-guided Spatio-Temporal Fire detection",
-             fontsize=10,weight="bold",color=INK)
-    ax = fig.add_axes([.026,.103,.948,.773],xlim=(0,1),ylim=(0,1))
+    fig = pub.plate(155)
+    ax = fig.add_axes([0,0,1,1],xlim=(0,1),ylim=(0,1))
     ax.set_axis_off()
-    blocks = (
-        (.005,.333,.210,.350,"Five causal frames",
-         "FY-4B/AGRI · 15 min cadence\nWindow: t − 60 to t min\n\n3.75 μm · nominal 2 km\n10.8 μm · nominal 4 km\nCloud mask and multi-day prior\nSolar and viewing geometry",MUTED,"#F4F7F8"),
-        (.277,.776,.354,.187,"Self-supervised background\nand subpixel residual (SSB)",
-         "Reconstruct fire-free thermal background",BLUE,"#EBF3F9"),
-        (.277,.536,.354,.170,"Daytime solar detrending and\n3×3 / 5×5 peak sharpening (SD-SPS)",
-         "Remove regionally coherent solar warming",BLUE,"#EBF3F9"),
-        (.277,.302,.354,.174,"Five-frame causal temporal\naggregation (CTA)",
-         "Combine current and earlier evidence",TEAL,"#EBF5F2"),
-        (.277,.039,.354,.216,"Three 2D+T backbones · five folds",
-         "Causal U-Net (2D+T)\nSubpixel MSSTF\nCausal ConvNeXt (2D+T)",TEAL,"#EBF5F2"),
-        (.693,.333,.298,.350,"Calibrated diurnal fusion",
-         "Day · solar-aware rank fusion\nNight · causal anchored fusion\n\n3×3 peak-contrast ranking\nCalibration by UTC date\n\nReal-time active fire map\n0 min added latency",TEAL,"#E2F1ED"),
-    )
-    for x,y,w,h,heading,body,c,fill in blocks:
-        ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle="round,pad=.005,rounding_size=.024",
-                                    edgecolor=c,facecolor=fill,lw=1.))
-        ax.text(x+.012,y+h-.027,heading,va="top",fontsize=7.55,weight="bold",color=INK,linespacing=1.12)
-        body_top = y+h-(.112 if "\n" in heading else .087)
-        ax.text(x+.012,body_top,body,va="top",fontsize=6.15,linespacing=1.25)
-    for trunk_x,west,low,high,yy in ((.244,.220,.389,.870,.495),(.661,.636,.147,.621,.495)):
-        ax.plot([trunk_x]*2,[low,high],c=FLOW,lw=.95)
-        if trunk_x<.5:
-            ax.plot([west,trunk_x],[yy,yy],c=FLOW,lw=.95)
+    scene = scenes()[0]
+    lock = inputs()[0]
+    s6.verified(ev.f.LOCK,lock["stage6_selection_sha256"])
+    selection = ev.f.read(ev.f.LOCK)
+    variants = selection["selected"][md.CPST]["phases"]
+    day,night = (variants[p]["recipe"] for p in ("day","night"))
+    if (day["scope"],night["scope"],night["budget"])!=("window","scan",1.0):
+        raise ValueError("Unexpected aggregation scope or nighttime retention budget")
+    raw = np.where(scene["valid"],scene["c07"],np.nan)
+    lo,hi = np.nanpercentile(raw,[2,99])
+    thermal = colormaps["inferno"].with_extremes(bad=MASK)
+
+    def text(x,y,label,colour=INK,size=6.5,bold=False):
+        ax.text(x,y,label,color=colour,fontsize=size,weight="bold" if bold else "normal",
+                va="center",ha="center",linespacing=1.43)
+
+    def arrow(x,y,u,v,c=FLOW):
+        ax.add_patch(FancyArrowPatch((x,y),(u,v),arrowstyle="-|>",mutation_scale=8,color=c,lw=.85))
+
+    def tile(x,y,w,colour,label=None):
+        ax.add_patch(Rectangle((x,y),w,.059,facecolor=colour+"17",edgecolor=colour,lw=.6))
+        if label:
+            text(x+w/2,y+.029,label,colour,6.15,True)
+
+    section(fig,.026,.947,"a","Causal AGRI input")
+    text(.136,.886,"3.75 μm brightness temperature",BLUE,6.3,True)
+    for i,(offset,frame) in enumerate(zip(scene["offset_min"],raw,strict=True)):
+        x,y = .038+.019*i,.726-.066*i
+        thumb = fig.add_axes([x,y,.091,.091*183/155])
+        thumb.imshow(frame,cmap=thermal,vmin=lo,vmax=hi,interpolation="nearest")
+        thumb.set_axis_off()
+        label = f"t − {abs(int(offset))} min" if offset else "t min"
+        text(x+.130,y+.086,label,BLUE,5.8)
+    text(.126,.408,f"{selection['future_slots']} future frames",BLUE,6.4,True)
+    for j,label in enumerate(("CLM · cloud mask","Solar / view geometry","Multiday background")):
+        tile(.035,.321-.079*j,.180,BLUE,label)
+
+    section(fig,.276,.947,"b","Physics-guided branch")
+    ax.plot([.264,.966],[.909,.909],lw=.65,c=GRID)
+    for r in range(5):
+        for c in range(5):
+            inside = 0<r<4 and 0<c<4
+            fill = CLAY if (r,c)==(2,2) else MASK if inside else TEAL
+            ax.add_patch(Rectangle((.304+.021*c,.701+.024*r),.021,.024,
+                                   facecolor=fill,edgecolor="white",lw=.65))
+    text(.354,.853,"Wide blind spot",TEAL,6.6,True)
+    text(.354,.664,"3×3 masked · outer ring",MUTED,5.95)
+    text(.354,.618,"Planck residual  Z$_R$  (Eq. 1)",INK,6.4)
+    arrow(.433,.758,.500,.758)
+    xs = np.linspace(.526,.658,5)
+    ys = [.739,.753,.743,.788,.800]
+    ax.plot(xs,ys,"o-",color=TEAL,ms=3,lw=1.05)
+    ax.plot([.512,.672],[.716,.716],color=GRID,lw=.8)
+    text(.592,.853,"Five-frame aggregation",TEAL,6.6,True)
+    text(.592,.664,"History through t",MUTED,5.95)
+    text(.592,.618,"Causal score  Z$_5$  (Eq. 2)",INK,6.4)
+    arrow(.684,.758,.738,.758)
+    xs = np.linspace(.769,.923,5)
+    ax.plot(xs,[.737,.744,.773,.790,.812],ls="--",color=MUTED,lw=.9)
+    ax.plot(xs,[.727,.735,.780,.755,.768],"o-",color=CLAY,ms=3,lw=1.05)
+    text(.846,.853,"Daytime detrending",CLAY,6.6,True)
+    text(.846,.664,"Local spatial sharpening",MUTED,5.95)
+    text(.846,.618,"Detrending and L$_4$  (Eqs. 3–4)",INK,6.4)
+    arrow(.221,.745,.285,.745)
+
+    section(fig,.276,.552,"c","Learning and anchor")
+    ax.plot([.264,.966],[.516,.516],lw=.65,c=GRID)
+    text(.360,.459,"Diurnal anchor (+ CTA)",PLUM,6.5,True)
+    text(.360,.399,"Anchor rank and budget $K$",PLUM,6.05)
+    for j,label in enumerate(("U-Net 2D+T","MSSTF","ConvNeXt")):
+        x = .481+.091*j
+        tile(x,.407,.085,TEAL)
+        xx = np.array([x+.029,x+.0425,x+.056])
+        yy = ([.450,.459,.450] if j==0 else [.450,.450,.459] if j==1 else [.459,.450,.450])
+        ax.plot(xx,yy,"o-",ms=2,lw=.55,c=TEAL)
+        text(x+.0425,.424,label,TEAL,5.75,True)
+    arrow(.749,.439,.783,.439)
+    text(.864,.458,"Detection head",TEAL,6.3,True)
+    text(.864,.403,"Center head",TEAL,6.3,True)
+    text(.864,.366,"1-cell halo negative penalty",MUTED,5.75)
+    arrow(.221,.451,.266,.451)
+    arrow(.360,.371,.360,.316,PLUM)
+    for x in (.5235,.6145,.7055):
+        ax.plot([x,x],[.407,.380],color=TEAL,lw=.75)
+    ax.plot([.5235,.7055],[.380,.380],color=TEAL,lw=.75)
+    arrow(.6145,.380,.6145,.316,TEAL)
+    for y in (.458,.403):
+        arrow(.934,y,.951,y,TEAL)
+    ax.plot([.951,.951,.690],[.458,.344,.344],color=TEAL,lw=.75)
+    arrow(.690,.344,.690,.316,TEAL)
+    ax.plot([.938,.979,.979,.765],[.768,.768,.323,.323],color=CLAY,lw=.75)
+    arrow(.765,.323,.765,.274,CLAY)
+
+    section(fig,.276,.305,"d","Day / night alert selection")
+    for x,y,k,label,c in (
+        (.271,.181,.504,"Day · per window",CLAY),
+        (.271,.063,.504,"Night · per scan",BLUE)):
+        ax.add_patch(Rectangle((x,y),k,.090,facecolor=c+"14",edgecolor="none"))
+        text(x+.092,y+.061,label,c,6.3,True)
+        if c==CLAY:
+            text(x+.342,y+.061,"76% three backbones + 24% physics",c,6)
+            text(x+.252,y+.023,f"{1-day['weight']:.0%} anchor + {day['weight']:.0%} hybrid rank  ·  round({day['budget']:g} $K$)",INK,6.15)
         else:
-            for level in (low,high):
-                ax.plot([west,trunk_x],[level,level],c=FLOW,lw=.95)
-    for start,end in (((.244,.870),(.272,.870)),((.244,.389),(.272,.389)),((.661,.495),(.688,.495)),
-                      ((.454,.771),(.454,.710)),((.454,.297),(.454,.259))):
-        ax.add_patch(FancyArrowPatch(start,end,arrowstyle="-|>",mutation_scale=7.4,color=FLOW,lw=.95,
-                                    shrinkA=0,shrinkB=0))
-    info(fig,.029,.045,"The wide-kernel ConvNeXt model is used for daytime fusion and is trained with exact 1-cell halo hard negatives.")
-    info(fig,.029,.023,"Both diurnal routes use only current and earlier observations.")
+            text(x+.342,y+.061,"U-Net + MSSTF scores feed boosted tree",c,6)
+            text(x+.252,y+.023,f"{1-night['weight']:.0%} anchor + {night['weight']:.0%} tree score  ·  budget $K$",INK,6.15)
+        arrow(.777,y+.045,.820,.173,c)
+    out = fig.add_axes([.835,.096,.124,.124*183/155])
+    out.imshow(raw[-1],cmap=thermal,vmin=lo,vmax=hi,interpolation="nearest")
+    r,c = np.nonzero(scene[md.CPST+"_mask"])
+    out.scatter(c,r,s=3,facecolors="none",edgecolors="#75E0CF",linewidths=.4)
+    out.set_axis_off()
+    text(.898,.072,"CPST-Fire alerts",TEAL,6.45,True)
     return fig
 
 
@@ -366,156 +432,169 @@ def scenes():
         np.testing.assert_array_equal(night[stored][r[keep],col[keep]],z[key+"_mask"][keep])
         night[key+"_mask"] = night[stored]
     np.testing.assert_array_equal(night["y"][r[keep],col[keep]],z["y"][keep])
+    expected = np.argwhere(night["y"]!=-9)
+    observed = np.unique(np.column_stack((r[keep],col[keep])),axis=0)
+    if len(observed)!=keep.sum() or not np.array_equal(observed,expected):
+        raise ValueError("Incomplete support for the nighttime scene")
+    night[md.CPST+"_mask"] = np.zeros_like(night["y"],dtype=bool)
+    night[md.CPST+"_mask"][r[keep],col[keep]] = z[md.CPST+"_mask"][keep]
     return day,night
 
 
-def alert_counts(scene,model):
-    y = scene["y"]
-    active = scene[model+"_mask"]
-    return (int((active&(y>0)).sum()),int((active&(y==-1)).sum()),int((active&(y==0)).sum()))
+def example_pair(scene):
+    previous,current = (scene[m+"_mask"] for m in (md.CTA,md.CPST))
+    hits = np.argwhere(current&~previous&(scene["y"]>0))
+    removed = np.argwhere(previous&~current&np.isin(scene["y"],[-1,0]))
+    # Row-major ordering breaks tied Chebyshev distances without using the thermal signal.
+    distances = np.max(np.abs(hits[:,None,:]-removed),axis=2)
+    a,b = np.unravel_index(np.argmin(distances),distances.shape)
+    return hits[a],removed[b]
 
 
-def scene_fields(scene,daytime):
-    raw = np.where(scene["valid"][4],scene["c07"][4],np.nan)
-    lo,hi = np.nanpercentile(raw,[2,99])
-    peak = LinearSegmentedColormap.from_list("bt_peak",(BLUE,"#FAFAFA",CLAY))
-    probability = LinearSegmentedColormap.from_list("p_center",("#F3F8F7","#69B2A7","#063E36"))
-    if daytime:
-        a,b = scene["p07_3_lap"],scene["p_center"].mean(0)
-        limit = max(1.,float(np.nanpercentile(np.abs(a),98)))
-        parts = (("3×3 spatial sharpening",a,peak,(-limit,limit),"Spatial contrast (K)"),
-                 ("Halo-aware probability",b,probability,(0,1),"Center probability"))
-    else:
-        a = np.where(scene["valid"][4],scene["h3_zr"][4],np.nan)
-        b = np.where(scene["y"]!=-9,scene["mf_zr_stack5"],np.nan)
-        scale = max(float(np.nanpercentile(np.abs(np.stack((a,b))),98)),1.)
-        parts = (("Subpixel residual",a,peak,(-scale,scale),"Residual score"),
-                 ("Five-frame response",b,peak,(-scale,scale),"Causal score"))
-    return (("Raw 3.75 μm BT",raw,colormaps["inferno"],(lo,hi),"Brightness temperature (K)"),*parts)
+def pair_origin(scene,pair):
+    first,second = pair
+    return np.clip((first+second)//2-8,0,np.array(scene["y"].shape)-17)
 
 
-def scale_bar(ax,occupied,outside=False):
-    height,width = occupied.shape
-    corners = ((width-15,height-9),(3,height-9),(width-17,3),(3,3))
-    below = (width-17,height+2.6)
-    xx,yy = below if outside else next(
-        ((x,y) for x,y in corners if not occupied[y-1:y+9,x-1:x+16].any()),below)
-    ax.add_patch(FancyBboxPatch((xx,yy),14,7,boxstyle="round,pad=.12,rounding_size=.5",
-                 facecolor="white",edgecolor=GRID,linewidth=.42,clip_on=False,zorder=7))
-    ax.plot([xx+2,xx+12],[yy+5.1]*2,color=INK,lw=1.,solid_capstyle="butt",clip_on=False,zorder=8)
-    ax.text(xx+7,yy+3.9,"20 km",ha="center",va="bottom",fontsize=5.4,color=INK,zorder=8)
-
-
-def overlay(ax,scene,model,thermal,limits,show_removed=False):
-    y,active = scene["y"],scene[model+"_mask"]
-    low,high = limits
-    ax.imshow(thermal,cmap=colormaps["gray_r"].with_extremes(bad=MASK),
-              vmin=low,vmax=low+6*(high-low),interpolation="nearest")
-    omitted = np.zeros_like(active)
-    if show_removed:
-        omitted = scene[md.BASE+"_mask"] & ~active & (y==0)
-        yy,xx = np.nonzero(omitted)
-        ax.scatter(xx,yy,marker="s",s=6.0,facecolors="none",edgecolors=RED,linewidths=.52)
-    for selected,mark,size,colour,hollow,lw in (
-        ((y>0)&~active,".",3.2,DARK,False,0), (active&(y==-1),"o",3.4,AMBER,True,.62),
-        (active&(y>0),"o",2.9,TEAL,False,0), (active&(y==0),"x",18,RED,False,1.10),
-    ):
-        yy,xx = np.nonzero(selected)
-        if hollow:
-            ax.scatter(xx,yy,marker=mark,s=size,facecolors="none",edgecolors=colour,linewidths=lw)
-        else:
-            ax.scatter(xx,yy,marker=mark,s=size,color=colour,linewidths=lw)
-    scale_bar(ax,active|(y>0)|omitted,outside=show_removed)
-
-
-def image_strip(fig,scene,bottom,letter,daytime,models):
-    w = .158
-    height = w*fig.get_figwidth()/fig.get_figheight()
-    fields = scene_fields(scene,daytime)
-    letters = [chr(ord(letter)+j) for j in range(4)]
-    names = [f[0] for f in fields]+["CPST-Fire and VIIRS" if daytime else "CTA and VIIRS"]
-    for j,(tag,title) in enumerate(zip(letters,names,strict=True)):
-        x = .028+j*.195
-        section(fig,x,bottom+height+.017,tag,title)
-        ax = fig.add_axes([x,bottom,w,height])
-        ax.set(xticks=[],yticks=[],xlim=(-.5,63.5),ylim=(63.5,-.5))
-        for spine in ax.spines.values():
-            spine.set_visible(True)
-            spine.set_color("#D7E1E5")
-            spine.set_linewidth(.48)
-        if j==3:
-            overlay(ax,scene,md.CPST if daytime else md.CTA,fields[0][1],fields[0][3],not daytime)
-            continue
-        _,array,cmap,(lo,hi),label = fields[j]
-        im = ax.imshow(array,cmap=cmap.with_extremes(bad=MASK),vmin=lo,vmax=hi,interpolation="nearest")
-        cb = fig.colorbar(im, cax=fig.add_axes([x+.09*w,bottom-.015,.82*w,.007]),
-                          orientation="horizontal",ticks=np.linspace(lo,hi,3),
-                          format=FuncFormatter(lambda x,_:"0" if x==0 else f"{x:.1f}".replace("-","−")))
-        cb.ax.tick_params(labelsize=5.2,length=1.4,pad=1)
-        cb.set_label(label,size=5.5,labelpad=1.5)
-    pos = .852
-    section(fig,.805,bottom+height+.017,chr(ord(letter)+4),"Alert composition")
-    ax = fig.add_axes([pos,bottom,.122,height])
-    counts = np.array([alert_counts(scene,m) for m in models])
-    y = np.arange(len(models))
-    for j,(_,col) in enumerate(SEMANTIC):
-        ax.barh(y+(j-1)*.22,counts[:,j],height=.19,color=col)
-    names = [METHODS[m] for m in models]
-    ax.set(yticks=y,yticklabels=names,ylim=(len(y)-.55,-.55),xlim=(0,1.08*counts.max()))
-    ax.xaxis.set_major_locator(MaxNLocator(3,integer=True))
-    ax.tick_params(labelsize=5.1)
-    ax.set_xlabel("Alert count",fontsize=5.65,labelpad=2)
-    clean(ax)
-    return counts
-
-
-def scene_summary(fig,scene,models,x,title):
-    ax = fig.add_axes([x,.066,.452,.182],xlim=(0,1),ylim=(0,1))
-    ax.set_axis_off()
-    ax.text(0,.99,title,fontsize=7,weight="bold",va="top")
-    pos = (.57,.75,.92)
-    for xx,name in zip(pos,("Precision","Recall","F1"),strict=True):
-        ax.text(xx,.77,name,ha="center",fontsize=6,color=MUTED)
-    n = int((scene["y"]>0).sum())
-    for i,m in enumerate(models):
-        y = .61-i*.105
-        h,u,b = alert_counts(scene,m)
-        a = h+u+b
-        ax.text(0,y,METHODS[m],fontsize=6.25,va="center",color=TEAL if m==md.CPST else INK)
-        for xx,val in zip(pos,(h/a,h/n,2*h/(a+n)),strict=True):
-            ax.text(xx,y,f"{val:.1%}",ha="center",va="center",fontsize=6.2)
-        ax.axhline(y-.054,lw=.45,color=GRID)
+def thermal_profiles():
+    fig = pub.plate(152)
+    symbols = (("New same-cell hit","s",TEAL),("Removed unresolved alert","^",PLUM))
+    legend(fig,[pub.marker_handle(title,marker,c,ms=4.2) for title,marker,c in symbols],.988)
+    for i,scene in enumerate(scenes()):
+        top = .914-.429*i
+        pair = example_pair(scene)
+        offsets = scene["offset_min"]
+        raw = np.where(scene["valid"],scene["c07"],np.nan)
+        zr = np.where(scene["valid"],scene["h3_zr"],np.nan)
+        first,second = pair
+        if scene["y"][tuple(second)]!=-1:
+            raise ValueError("Unexpected reference class for removed alert")
+        stamp = inputs()[0]["showcase"]["scan_utc"] if i==0 else str(scene["scan_utc"])
+        separation = int(np.max(np.abs(first-second)))
+        section(fig,.028,top,"ad"[i],("Day" if i==0 else "Night")+" · "+stamp[11:16]+" UTC")
+        info(fig,.048,top-.028,f"Pair sep. = {separation} cell{'s' if separation!=1 else ''}",5.7)
+        section(fig,.353,top,"be"[i],"3.75 μm brightness temperature")
+        section(fig,.693,top,"cf"[i],"Standardized residual")
+        ax = fig.add_axes([.048,top-.326,.237,.237*183/152])
+        r0,c0 = pair_origin(scene,pair)
+        local = raw[-1,r0:r0+17,c0:c0+17]
+        im = ax.imshow(local,cmap=colormaps["inferno"].with_extremes(bad=MASK),interpolation="nearest",
+                       extent=(c0-.5,c0+16.5,r0+16.5,r0-.5))
+        for (r,c),(_,marker,color) in zip(pair,symbols,strict=True):
+            ax.scatter(c,r,s=20,marker=marker,edgecolors="white",linewidths=.7,facecolors=color)
+        ax.plot([c0+1,c0+6],[r0+14.6]*2,color="white",lw=1.3)
+        ax.text(c0+3.5,r0+13.4,"10 km",ha="center",color="white",size=5.3,
+                bbox=dict(fc=DARK,ec="none",pad=.5))
+        ax.set(xticks=[c0,c0+8,c0+16],yticks=[r0,r0+8,r0+16])
+        ax.tick_params(labelsize=5.8,length=2,pad=2)
+        ax.set_xlabel("Column",labelpad=1,size=6.2)
+        ax.set_ylabel("Row",labelpad=.4,size=6.2)
+        cb = fig.colorbar(im,cax=fig.add_axes([.296,top-.305,.008,.252]),
+                          ticks=np.linspace(*im.get_clim(),3),format=FuncFormatter(lambda x,_:f"{x:.0f}"))
+        cb.ax.tick_params(labelsize=5.25,pad=1,length=1)
+        cb.ax.set_title("K",fontsize=5.9)
+        for j,(arr,ylab) in enumerate(((raw,"Brightness temperature (K)"),(zr,"Standardized residual"))):
+            ax = fig.add_axes([.405+.309*j,top-.326,.239,.292])
+            values = np.array([arr[:,r,c] for r,c in pair])
+            spread = max(np.nanmax(values)-np.nanmin(values),.1)
+            for v,(_,mark,col) in zip(values,symbols,strict=True):
+                ax.plot(offsets,v,marker=mark,ms=4.3,color=col,lw=1.1)
+                if np.isfinite(v[-1]):
+                    shift = 0
+                    if abs(values[0,-1]-values[1,-1]) < .1*spread:
+                        shift = 4 if v[-1]==values[:,-1].max() else -4
+                    ax.annotate(f"{v[-1]:.2f}",(0,v[-1]),xytext=(4,shift),textcoords="offset points",
+                                color=col,fontsize=5.95,va="center")
+            ax.set(xlim=(-64,16),xticks=offsets,ylim=(np.nanmin(values)-.12*spread,np.nanmax(values)+.12*spread),
+                   xlabel="Minutes from target scan",ylabel=ylab)
+            if i==0 and j==1:
+                spike = np.flatnonzero(offsets==-30)[0]
+                ax.annotate("−30 min",(-30,values[0,spike]),xytext=(8,-12),textcoords="offset points",
+                            color=TEAL,fontsize=5.5,arrowprops=dict(arrowstyle="-",color=TEAL,lw=.5))
+            ax.yaxis.set_major_locator(MaxNLocator(5))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:.0f}".replace("-","−")))
+            clean(ax,"y")
+        for k,((r,c),(_,marker,color)) in enumerate(zip(pair,symbols,strict=True)):
+            fig.text(.364+.318*k,top-.398,("New hit" if k==0 else "Removed alert")+f" at ({r}, {c})",
+                     size=6.45,ha="left",color=color,weight="bold")
+    info(fig,.028,.014,"Coordinates are zero-based (row, column) within each 64 × 64 scene. Gray indicates masked cells. Pairs minimize Chebyshev distance.",6.35)
+    return fig
 
 
 def visual():
-    day,night = scenes()
-    stamp = inputs()[0]["showcase"]["scan_utc"][:16].replace("T"," ")
-    night_stamp = str(night["scan_utc"])[:16].replace("T"," ")
-    fig = pub.plate(207)
-    day_models = (md.CPST,md.CTA,md.BASE,"guard_net","msstf","dcaf_paper")
-    night_models = (md.CTA,md.BASE,"msstf","dcaf_paper")
-    fig.text(.028,.972,"Daytime fire scene",color=INK,fontsize=9,weight="bold")
-    info(fig,.028,.947,f"{stamp} UTC · 64×64 native cells · 128×128 km nominal")
-    morning = image_strip(fig,day,.730,"a",True,day_models)
-    fig.text(.028,.629,"Nighttime fire scene",color=INK,fontsize=9,weight="bold")
-    info(fig,.028,.604,f"{night_stamp} UTC · 64×64 native cells · 128×128 km nominal")
-    evening = image_strip(fig,night,.387,"f",False,night_models)
-    legend(fig,[
-        pub.marker_handle("Exact VIIRS hit","o",TEAL,ms=3.3),
-        pub.marker_handle("Unknown alert","o",AMBER,hollow=True,ms=3.3),
-        pub.marker_handle("Background alert","x",RED,ms=4.1),
-        pub.marker_handle("Missed VIIRS fire",".",DARK),
-        pub.marker_handle("Removed background (night)","s",RED,hollow=True,ms=3.5),
-        Patch(facecolor=MASK,edgecolor="#BBC4C8",linewidth=.45,label="Cloud / masked"),
-    ],.337,size=5.55)
-    legend(fig,patches(("Exact hits (bars e, j)","Unknown alerts","Background alerts"),tuple(c for _,c in SEMANTIC)),
-           .303,size=5.55)
-    scene_summary(fig,day,day_models,.041,"Daytime scene · synchronous VIIRS")
-    scene_summary(fig,night,night_models,.526,"Nighttime scene · synchronous VIIRS")
-    info(fig,.028,.041,"The nighttime map shows five-frame causal detection. DCAF (+15 min) has a 15 min confirmation delay.")
-    info(fig,.028,.020,"Removed background alerts in panel i are relative to the Baseline. Brightness uses within-scene percentiles.")
-    print("Fig. 3 · scene exact/unknown/background:", dict(zip(map(METHODS.get,day_models),morning.tolist())),
-          dict(zip(map(METHODS.get,night_models),evening.tolist())),flush=True)
+    fig = pub.plate(148)
+    for i,scene in enumerate(scenes()):
+        y = scene["y"]
+        old,new = (scene[m+"_mask"] for m in (md.CTA,md.CPST))
+        stamp = inputs()[0]["showcase"]["scan_utc"] if i==0 else str(scene["scan_utc"])
+        top = .959-i*.443
+        fig.text(.025,top,("Day" if i==0 else "Night")+"   "+stamp[:16].replace("T"," ")+" UTC",size=8.1,weight="bold")
+        info(fig,.49,top,f"{int((y>0).sum())} VIIRS reference cells   ·   64 × 64 AGRI cells",6.75)
+        raw = np.where(scene["valid"][4],scene["c07"][4],np.nan)
+        valid = y>=-1
+        r0,c0 = pair_origin(scene,example_pair(scene))
+        lo,hi = np.nanpercentile(raw,[2,99])
+        for j,title in enumerate(("3.75 μm BT","+ CTA","CPST-Fire","Alert changes")):
+            x = .027+j*.244
+            section(fig,x,top-.049,chr(97+4*i+j),title)
+            ax = fig.add_axes([x,top-.348,.208,.208*183/148])
+            ax.set(xticks=[],yticks=[],xlim=(-.5,63.5),ylim=(63.5,-.5))
+            for spine in ax.spines.values():
+                spine.set_visible(True)
+                spine.set_color("#CCD5D7")
+                spine.set_linewidth(.45)
+            if j==0:
+                im = ax.imshow(raw,cmap=colormaps["inferno"].with_extremes(bad=MASK),interpolation="nearest",
+                               vmin=lo,vmax=hi)
+                cb = fig.colorbar(im,cax=fig.add_axes([x+.009,top-.364,.190,.010]),
+                                  orientation="horizontal",ticks=np.linspace(*im.get_clim(),3),
+                                  format=FuncFormatter(lambda v,_:f"{v:.1f} K"))
+                cb.ax.tick_params(labelsize=5.45,length=1.35,pad=1.3)
+                ax.plot([3,13],[59,59],lw=1.2,color="white")
+                ax.text(8,56,"20 km",color="white",size=5.6,ha="center",bbox=dict(fc=DARK,ec="none",pad=.6))
+                ax.add_patch(Rectangle((c0-.5,r0-.5),17,17,fill=False,ls="--",lw=.9,ec="white"))
+                ax.text(c0+8,max(2,r0-2),"Fig. 3",ha="center",va="center",color="white",size=5.35,
+                        bbox=dict(fc=DARK,ec="none",pad=.6))
+                continue
+            ax.imshow(valid,cmap=colormaps["Greys_r"],vmin=-4,vmax=1,interpolation="nearest")
+            if j in (1,2):
+                ax.imshow(raw,cmap="Greys_r",vmin=lo,vmax=hi,alpha=.16,interpolation="nearest")
+            if j==3:
+                marks = ((new&~old,BLUE,"^"),(old&~new,PLUM,"x"))
+                label = f"{int((new&~old).sum())} added, {int((old&~new).sum())} removed"
+            else:
+                m = md.CTA if j==1 else md.CPST
+                active = scene[m+"_mask"]
+                marks = (((y>0)&~active,MUTED,"."),(active&(y==-1),AMBER,"o"),
+                         (active&(y>0),TEAL,"s"),(active&(y==0),RED,"x"))
+                hits = int((active&(y>0)).sum())
+                alerts,refs = int(active.sum()),int((y>0).sum())
+                label = f"P / R / F1: {hits/alerts:.2f} / {hits/refs:.2f} / {2*hits/(alerts+refs):.2f}"
+            for select,color,marker in marks:
+                yy,xx = np.nonzero(select)
+                ax.scatter(xx,yy,marker=marker,s=(13 if marker=="x" else 9) if j==3 else 8 if marker=="x" else 4,
+                           color=color,lw=.7 if marker=="x" else 0)
+            if i==0 or j==3:
+                ax.add_patch(Rectangle((c0-.5,r0-.5),17,17,fill=False,ls="--",lw=.60,ec=FLOW,alpha=.75))
+            if j==3 and i==0:
+                zoom = ax.inset_axes([.55,.55,.44,.44])
+                zoom.imshow(raw,cmap="Greys_r",vmin=lo,vmax=hi,alpha=.20,interpolation="nearest")
+                for selection,color,marker in marks:
+                    yy,xx = np.nonzero(selection)
+                    inside = (xx>=c0)&(xx<c0+17)&(yy>=r0)&(yy<r0+17)
+                    zoom.scatter(xx[inside],yy[inside],marker=marker,s=15,linewidths=.8,color=color)
+                zoom.set(xlim=(c0-1.45,c0+17.45),ylim=(r0+17.45,r0-1.45),xticks=[],yticks=[])
+                for spine in zoom.spines.values():
+                    spine.set_visible(True)
+                    spine.set_color(MUTED)
+                    spine.set_linewidth(.6)
+                zoom.set_title("Fire-cluster detail",fontsize=5.3,pad=3.0)
+                ax.add_artist(ConnectionPatch((c0+16.5,r0-.5),(0,0),coordsA=ax.transData,coordsB=zoom.transAxes,
+                                              arrowstyle="<-",mutation_scale=5,color="#B9C7CB",lw=.48,zorder=2))
+            fig.text(x+.104,top-.371,label,ha="center",fontsize=5.9)
+    legend(fig,[pub.marker_handle(label,symbol,c,ms=3.8) for label,symbol,c in (
+        ("Hit","s",TEAL),("Miss",".",MUTED),("Unresolved","o",AMBER),("Background","x",RED),
+        ("Added","^",BLUE),("Removed","x",PLUM))],.083,x=.50,size=6.5)
     return fig
 
 
@@ -524,470 +603,442 @@ def derived(name):
     return pub.read_table(md.OUT,name)
 
 
-def progression(fig,rows):
-    data = pub.index_rows((r for r in rows if r["type"]=="progression" and r["dataset"]=="final_blind"),
-                          "phase","model")
-    keys = ("all_f1","cell_all_f1","background_reduction")
-    titles = ("Strict F1","1-cell all-fire F1","Background reduction (%)")
-    positions = (.068,.390,.710)
-    dates = md.PROGRESSION
-    for x,k,title in zip(positions,keys,titles,strict=True):
-        ax = fig.add_axes([x,.620,.251,.229])
-        view = {}
-        for phase,label,c,marker in (("day","Day",CLAY,"o"),("night","Night",BLUE,"s")):
-            a = np.array([pub.number(data[phase,t],k) for t in dates])
-            view[phase] = a
-            ax.plot(range(4),a*100 if k=="background_reduction" else a,c=c,ms=3.6,marker=marker,lw=1.08)
-        if k!="background_reduction":
-            ax.set(ylim=(.18 if k=="all_f1" else .31,.43 if k=="all_f1" else .62))
-            for phase,c,y_annot in (("day",CLAY,-.178),("night",BLUE,-.267)):
-                transform = ax.get_xaxis_transform()
-                ax.text(0,y_annot,f"{phase.title()} Δ",transform=transform,ha="center",
-                        va="center",fontsize=5.3,color=c)
-                for j,d in enumerate(np.diff(view[phase]),1):
-                    ax.text(j,y_annot,signed(100*d),transform=transform,ha="center",
-                            va="center",fontsize=5.5,color=c)
-        else:
-            ax.axhline(0,lw=.55,c=MUTED)
-            ax.set_ylim(-55,79)
-            for phase,c,dy in (("day",CLAY,-11),("night",BLUE,5)):
-                for j,v in enumerate(view[phase][1:]*100,1):
-                    ax.annotate(f"{v:.1f}%".replace("-","−"),(j,v),xytext=(0,dy),
-                                textcoords="offset points",ha="center",fontsize=5.5,color=c,
-                                bbox=dict(facecolor="white",edgecolor="none",pad=.35))
-        ax.set(xticks=np.arange(4),xticklabels=["Baseline","+ SSB","+ CTA","CPST-Fire"],xlim=(-.29,3.28))
-        ax.tick_params(labelsize=5.6)
-        ax.set_title(title,loc="left",fontsize=7.1,weight="bold",pad=4)
-        ax.yaxis.set_major_locator(MaxNLocator(5))
-        clean(ax,"y")
-    print("Fig. 4 · independent test day/night F1 and background by configuration",
-          {p:[(r["all_f1"],r["cell_all_f1"],r["bg"]) for t in dates for r in [data[p,t]]]
-           for p in ("day","night")},flush=True)
+GROUP = "final_blind"
+RADII = (("all_f1","Same-cell F1"),("cell_all_f1","One-cell F1"))
+PHASES = (("day","Day",CLAY),("night","Night",BLUE),("macro","Macro",TEAL))
 
 
-def trends(ax):
-    day,_ = scenes()
-    y = day["y"]
-    old,live = day[md.CTA+"_mask"],day[md.CPST+"_mask"]
-    domains = ((live&(y>0),TEAL,"Matched center"),
-               ((y==-1)&old&~live&maximum_filter(y>0,size=3),AMBER,"Suppressed halo"),
-               (y==0,RED,"Catalogue background"))
-    frames = day["offset_min"]
-    handles,counts = [],[]
-    for ids,c,name in domains:
-        q = np.nanpercentile(day["sun_d07"][:,ids],[25,50,75],axis=1)
-        ax.fill_between(frames,q[0],q[2],color=c,alpha=.13,linewidth=0)
-        ax.plot(frames,q[1],"o-",ms=2.7,color=c,lw=1.)
-        handles.append(pub.marker_handle(f"{name} ({int(ids.sum()):,})","o",c,linestyle="-",ms=2.9))
-        counts.append((name,int(ids.sum()),np.round(q[1],3).tolist()))
-    ax.set(xlabel="Minutes from target",ylabel="3.75 μm residual (K)",xticks=frames)
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda x,_:f"{x:.0f}".replace("-","−")))
-    ax.axhline(0,ls=":",lw=.6,c=MUTED)
-    clean(ax,"y")
-    ax.legend(handles=handles,fontsize=5.,loc="upper right",bbox_to_anchor=(.997,.985),
-              handletextpad=.28,handlelength=1.15,frameon=True,facecolor="white",
-              edgecolor="none",framealpha=1,borderaxespad=.35)
-    print("Fig. 4 · detrended scene groups:",counts,flush=True)
+@lru_cache
+def deltas():
+    return pub.index_rows((r for r in inputs()[1]["intervals"] if r["baseline"]==md.CTA
+                           and r["layer"]==pub.STRICT and r["scheme"]=="fixed"),"dataset","phase","metric")
 
 
-def mechanisms():
-    rows = derived(md.FILES[2])
-    fig = pub.plate(198)
-    banner(fig,.968,"a","Progressive configurations on the independent evaluation")
-    legend(fig,[pub.marker_handle("Day","o",CLAY,linestyle="-"),pub.marker_handle("Night","s",BLUE,linestyle="-")],
-           .907)
-    progression(fig,rows)
-    info(fig,.029,.522,"Δ denotes successive F1 changes in percentage points. Background reduction uses the Baseline.")
-    d0,d1 = [metric("final_blind",m,"bg","day") for m in (md.CTA,md.CPST)]
-    n0,n1,n2 = [metric("final_blind",m,"bg","night") for m in (md.BASE,md.CTA,md.CPST)]
-    info(fig,.029,.498,f"Night background alerts fall {1-n1/n0:.1%} with CTA. Relative to CTA, CPST-Fire changes alerts by "
-         f"{signed(100*(d1/d0-1),1)}% by day and {signed(100*(n2/n1-1),1)}% by night.")
-    section(fig,.028,.454,"b","Self-supervised background")
-    section(fig,.375,.454,"c","Daytime solar detrending")
-    section(fig,.711,.454,"d","Center vs 1-cell halo")
-    rmse = pub.index_rows((r for r in rows if r["type"]=="rmse"),"model","mode")
-    formats = ("Ring11","SSB narrow blind spot","SSB wide blind spot")
-    ax = fig.add_axes([.077,.144,.260,.245])
-    for j,(k,c) in enumerate(zip(("lags_enabled","lags_disabled"),(TEAL,"#6588A5"),strict=True)):
-        x = [pub.number(rmse[m,k],"value") for m in formats]
-        bars = ax.bar(np.arange(3)+(j-.5)*.30,x,width=.265,color=c)
-        ax.bar_label(bars,fmt="%.2f",fontsize=5.25,padding=2)
-    ax.set(ylabel="3.75 μm RMSE (K)",ylim=(0,1.65),xticks=range(3),
-           xticklabels=["11×11 ring","SSB\nnarrow","SSB\nwide"])
-    clean(ax,"y")
-    legend(fig,patches(("Lags enabled","Lags disabled"),(TEAL,"#6588A5")),.413,x=.185,size=5.6)
-    ax = fig.add_axes([.391,.144,.246,.245])
-    trends(ax)
-    ax.set_title("Daytime scene median and IQR",fontsize=6.6,loc="left")
-    ax = fig.add_axes([.773,.144,.201,.245])
-    signals = sorted((r for r in rows if r["type"]=="pr_auc" and r["mode"]=="center_vs_exact_1cell_halo"),
-                     key=lambda r:float(r["value"]),reverse=True)
-    source = [r for r in signals if r["model"] in ("C07 spatial Laplacian","Detrended BTD slope","Detrended C07 change")]
-    titles = {"C07 spatial Laplacian":"3.75 μm Laplacian","Detrended BTD slope":"3.75−10.8 μm\nBTD slope",
-              "Detrended C07 change":"3.75 μm change"}
-    bars = ax.barh(range(len(source)),[float(r["value"]) for r in source],height=.59,
-                   color=("#455563","#657581","#829098"))
-    ax.bar_label(bars,fmt="%.3f",padding=2,fontsize=5.1)
-    ax.set(yticks=range(len(source)),yticklabels=[titles[r["model"]] for r in source],
-           ylim=(len(source)-.5,-.5),xlim=(0,.49),xlabel="PR-AUC")
-    ax.tick_params(axis="y",labelsize=5.35)
-    clean(ax)
-    n = int(rmse["Ring11","lags_enabled"]["n"])
-    info(fig,.029,.052,f"Background validation: {n:,} clear-sky targets. Detrended time series are referenced to the target frame.")
-    info(fig,.029,.030,"The progression compares frozen configurations. Correlated features and the scene do not isolate a causal module effect.")
-    return fig
-
-
-PHASE_MARKS = (("day","Day","o",CLAY,.217),("night","Night","s",BLUE,-.217),
-               ("macro","Macro","D",TEAL,0.))
-
-
-def phase_plot(ax,values,order,show=True,xmax=None,grouped=False):
-    y = np.arange(len(order))
-    z = {p:np.array([values(m,p) for m in order]) for p, *_ in PHASE_MARKS}
-    j = order.index(md.CPST)
-    if grouped:
-        method_bands(ax,y,len(GEN))
-    ax.axhspan(j-.465,j+.465,color="#E7F3EF",lw=0,zorder=-1)
-    row_guides(ax,y)
-    separation = 1.24 if grouped else 1.
-    offset = PHASE_MARKS[0][-1]*separation
-    ax.plot(np.stack((z["day"],z["night"])),np.stack((y+offset,y-offset)),color="#A5B3BC",lw=.56,zorder=2)
-    for p,_,marker,c,offset in PHASE_MARKS:
-        ax.plot(z[p],y+offset*separation,marker=marker,ls="none",c=c,mec=c,mew=.48 if grouped else .55,
-                mfc=c if p=="macro" else "white",
-                ms=(1.95 if p=="macro" else 2.8)*(.85 if grouped else 1.),zorder=4)
-    ax.set(yticks=y,yticklabels=[METHODS[m] for m in order] if show else [],
-           xlim=(0,xmax or max(v.max() for v in z.values())*1.09),ylim=(len(y)-.5,-.5))
-    ax.xaxis.set_major_locator(MaxNLocator(5))
-    if show:
-        ax.get_yticklabels()[j].set_color(TEAL)
-    ax.tick_params(labelsize=5.65)
+def intervals(ax,groups,key,labels,limits):
+    ax.axvline(0,color=MUTED,lw=.8,ls="--")
+    for i,(dataset,phase,c) in enumerate(groups):
+        row = deltas()[dataset,phase,key]
+        lo,hi = [100*float(row[k]) for k in ("lo","hi")]
+        delta = 100*(metric(dataset,md.CPST,key,phase)-metric(dataset,md.CTA,key,phase))
+        if abs(delta-100*float(row["delta"]))>.0001:
+            raise ValueError("Paired estimate differs from the frozen comparison")
+        ax.hlines(i,lo,hi,lw=1.4,color=c)
+        ax.plot(delta,i,"o",ms=4.6,mec="white",mew=.6,color=c)
+        tx = max(.12,hi+.14) if -.8<hi<0 else hi+.14
+        ax.text(tx,i,signed(delta,3),va="center",color=c,size=6.1)
+    ax.set(yticks=range(len(groups)),yticklabels=labels,ylim=(len(groups)-.5,-.5),xlim=limits)
     clean(ax)
 
 
 def benchmark():
-    fig = pub.plate(218)
-    banner(fig,.972,"a","Independent test (2026): same-cell F1")
-    legend(fig,[pub.marker_handle(l,mark,c,hollow=(p!="macro"),ms=3.0)
-                for p,l,mark,c,_ in PHASE_MARKS],.944)
-    for x,scheme,title in ((.179,"fixed","Fixed operating point"),(.668,"global","Equal alert budget")):
-        ax = fig.add_axes([x,.650,.302,.245])
-        order = sorted(md.MODELS,key=lambda m: metric("final_blind",m,"all_f1",scheme=scheme),reverse=True)
-        phase_plot(ax,lambda m,p: metric("final_blind",m,"all_f1",p,scheme),order,xmax=.412)
-        ax.set_title(title,fontsize=7.15,weight="bold",loc="left",pad=3.2)
-        ax.set_xlabel("Same-cell F1",fontsize=6.1,labelpad=2)
-    banner(fig,.605,"b","March 2024: official product and research methods on shared valid support")
-    fhs = pub.index_rows((r for r in derived(md.FILES[0])
-            if r["dataset"]=="march2024" and r["domain"]=="common_fhs"),"model","phase")
-    ranking = lambda m:pub.number(fhs[METHODS[m],"macro"],"all_f1")
-    order = sorted(GEN,key=ranking,reverse=True)+sorted((*PAPERS,md.FHS),key=ranking,reverse=True)
-    for i,(x,key,title,xmax,step) in enumerate((
-        (.176,"all_f1","Strict F1",.25,.05),
-        (.448,"cell_all_f1","1-cell all-fire F1",.40,.10),
-        (.721,"op_ge10_f1","Operational F1, ≥10 MW",.80,.20),
-    )):
-        ax = fig.add_axes([x,.333,.249,.222])
-        phase_plot(ax,lambda m,p: pub.number(fhs[METHODS[m],p],key),order,i==0,xmax=xmax,grouped=True)
-        ax.set_xticks(np.arange(round(xmax/step)+1)*step)
-        ax.set_title(title,fontsize=7.0,weight="bold",loc="left",pad=2.8)
-    banner(fig,.283,"c","Paired score differences, with 95% confidence intervals",
-           f"CPST-Fire minus each comparator. {inputs()[0]['bootstrap']['draws']:,} UTC-date draws. FHS uses March 2024.")
-    legend(fig,[pub.marker_handle("Ablation stages","o",BLUE,linestyle="-",ms=3.),
-                pub.marker_handle("External methods and FY-4B FHS","o",TEAL,linestyle="-",ms=3.)],.236,size=5.65)
-    ci = pub.index_rows((r for r in derived(md.FILES[2]) if r["type"]=="paired_ci"),"model","mode")
-    other = (md.CTA,md.SSB,md.BASE,"guard_net","leap","msstf","mtg_fta","asfwda","dcaf_paper",md.FHS)
-    for i,(x,key,title) in enumerate(((.176,"all_f1","Δ strict F1 (pp)"),(.592,"cell_all_f1","Δ 1-cell F1 (pp)"))):
-        ax = fig.add_axes([x,.065,.378,.139])
-        yy = np.arange(len(other))
-        row_guides(ax,yy)
-        method_bands(ax,yy,3)
-        y0,y1 = [],[]
-        for k,m in enumerate(other):
-            if m==md.FHS:
-                r = fhs[METHODS[md.CPST],"macro"]
-                estimate,lo,hi = [100*pub.number(r,field) for field in (f"delta_{key}",f"{key}_lo",f"{key}_hi")]
-            else:
-                r = ci[METHODS[m],key]
-                estimate,lo,hi = [100*pub.number(r,field) for field in ("value","lo","hi")]
-            y0.append(lo)
-            y1.append(hi)
-            colour = BLUE if m in GEN else TEAL
-            ax.hlines(k,lo,hi,colors=colour,lw=.95,zorder=3)
-            ax.plot(estimate,k,"o",c=colour,ms=2.9,zorder=4)
-        ax.axvline(0,ls="--",lw=.73,c=MUTED,zorder=1)
-        ax.set(yticks=yy,yticklabels=[METHODS[m] for m in other] if i==0 else [],
-               xlim=(min(0,*y0)-1.0,50 if i else max(*y1,0)+1.3),ylim=(len(yy)-.48,-.52))
-        ax.set_title(title,loc="left",fontsize=7.0,weight="bold",pad=3)
-        ax.xaxis.set_major_locator(MaxNLocator(5))
-        if i:
-            ax.set_xticks(range(0,51,10))
-        ax.tick_params(labelsize=5.2)
+    fig = pub.plate(217)
+    section(fig,.028,.969,"a","2026 precision–recall")
+    section(fig,.530,.969,"b","CPST-Fire − + CTA")
+    section(fig,.028,.620,"c","March 2024 · common clear-sky support")
+    section(fig,.530,.620,"d","2026 · adapted methods")
+    section(fig,.028,.244,"e","2026 · alert composition")
+    order = (md.CPST,md.CTA,md.SSB,md.BASE,*PAPERS)
+    palette = {md.CPST:TEAL,md.CTA:PLUM,md.SSB:BLUE,md.BASE:MUTED,md.FHS:DARK}
+    ax = fig.add_axes([.083,.691,.392,.237])
+    recall = np.linspace(.024,.48,320)
+    for f1 in (.1,.2,.3,.4):
+        valid = recall>f1/2
+        p = f1*recall[valid]/(2*recall[valid]-f1)
+        ax.plot(recall[valid],p,ls="--",color="#C6CFD1",lw=.61,zorder=1)
+        xx = (.060,.125,.211,.348)[round(10*f1)-1]
+        pp = f1*xx/(2*xx-f1)
+        if pp<.67:
+            ax.text(xx,pp+.006,f"{f1:.1f}",color=MUTED,size=5.25,ha="center",
+                    bbox=dict(fc="white",ec="none",pad=.45))
+    shifts = ((7,6),(10,-4),(10,-7),(-5,-14),(-5,16),(8,0),(-8,-10),(-20,-9),(-8,7),(-10,-10))
+    for m,(dx,dy) in zip(order,shifts,strict=True):
+        x,y,n = [metric(GROUP,m,k) for k in ("all_recall","all_precision","alerts")]
+        c = palette.get(m,MUTED)
+        ax.scatter(x,y,s=.26*np.sqrt(n),color=c,edgecolors="white",linewidths=.55,zorder=3)
+        ax.annotate(METHODS[m],(x,y),xytext=(dx,dy),textcoords="offset points",
+                    ha="right" if dx<0 else "left",va="center",color=c,size=5.25,
+                    arrowprops=dict(arrowstyle="-",lw=.43,color=c,shrinkA=1,shrinkB=3))
+    ax.set(xlim=(0,.49),ylim=(.245,.65),xlabel="Macro recall",ylabel="Macro precision")
+    clean(ax,"both")
+    info(fig,.554,.932,"95% date-block intervals · macro and by phase",5.65)
+    for j,(key,title) in enumerate(RADII):
+        ax = fig.add_axes([.629,.816-.132*j,.336,.084])
+        intervals(ax,[(GROUP,p,c) for p,_,c in PHASES],key,[n for _,n,_ in PHASES],(-1,8))
+        ax.set_title(title,loc="left",size=6.0,pad=2)
+        if j:
+            ax.set_xlabel("F1 difference (percentage points)",size=5.9)
+        else:
+            ax.tick_params(labelbottom=False)
+
+    march = {r["model"]:r for r in derived(md.FILES[0])
+             if r["dataset"]=="march2024" and r["domain"]=="common_fhs" and r["phase"]=="macro"}
+    support = march[METHODS[md.CPST]]
+    info(fig,.052,.591,f"{int(support['windows']):,} windows · {int(support['eligible']):,} cells · macro F1",5.65)
+    info(fig,.554,.591,"Macro F1 · diamonds show global equal-alert F1",5.65)
+    for j in range(2):
+        methods = (md.CPST,md.FHS,*PAPERS) if j==0 else (md.CPST,*PAPERS)
+        ax = fig.add_axes([.153+.489*j,.348,.330,.218])
+        for i,m in enumerate(methods):
+            color = palette.get(m,MUTED)
+            for k,(key,_) in enumerate(RADII):
+                value = float(march[METHODS[m]][key]) if j==0 else metric(GROUP,m,key)
+                y = i+(k-.5)*.32
+                ax.barh(y,value,height=.28,color=color,alpha=1 if k==0 else .42)
+                if j:
+                    equal = metric(GROUP,m,key,scheme="global")
+                    ax.plot(equal,y,"D",ms=2.8,mfc="white",mec=DARK,mew=.6)
+        ax.set(yticks=range(len(methods)),yticklabels=[METHODS[m] for m in methods],
+               ylim=(len(methods)-.51,-.52),xlim=(0,.60),xticks=(0,.15,.30,.45,.60))
         clean(ax)
-    print("Fig. 5 | official shared-support March macro strict F1 and cell F1:",
-          {METHODS[m]:[fhs[METHODS[m],"macro"][k] for k in ("all_f1","cell_all_f1","op_ge10_f1")]
-           for m in (md.CPST,md.FHS,md.BASE)},flush=True)
+    ratios = [float(support[key])/float(march[METHODS[md.FHS]][key]) for key,_ in RADII]
+    pp = 100*(float(support["all_f1"])-float(march["FY-4B FHS"]["all_f1"]))
+    fig.text(.153,.300,f"Same cell: {ratios[0]:.1f}× FHS ({signed(pp)} pp) · One cell: {ratios[1]:.1f}× FHS",
+             color=TEAL,size=5.8,weight="bold")
+    legend(fig,patches(("Same cell","Within one cell"),(MUTED,"#C8CED1"))+
+           [pub.marker_handle("Global equal-alert F1","D",DARK,hollow=True,ms=3.2)],
+           .311,x=.782,size=5.25)
+    legend(fig,patches(("Same-cell hit","Unresolved","Background"),(TEAL,AMBER,PLUM)),.256,x=.755,size=5.7)
+    ax = fig.add_axes([.179,.060,.785,.145])
+    labels, totals = [], []
+    for p,label,_ in PHASES[:2]:
+        for m in (md.CTA,md.CPST):
+            r = score(GROUP,m,p)
+            start = 0
+            for key,c in zip(("all_tp","unknown","bg"),(TEAL,AMBER,PLUM),strict=True):
+                value = int(r[key])
+                ax.barh(len(labels),value,left=start,height=.65,color=c)
+                ax.text(start+value/2,len(labels),f"{value:,}",ha="center",va="center",size=5.5,color="white")
+                start += value
+            if start!=int(r["alerts"]):
+                raise ValueError("Alert composition does not sum to issued alerts")
+            totals.append(start)
+            label_total = f"{start:,}"
+            if m==md.CPST:
+                label_total += f"  ({signed(start-totals[-2],0)} vs + CTA)"
+            ax.text(start+145,len(labels),label_total,va="center",size=5.55,weight="bold")
+            labels.append(label+"  "+METHODS[m])
+    ax.set(yticks=range(4),yticklabels=labels,ylim=(3.55,-.55),xlim=(0,1.30*max(totals)),xticks=range(0,max(totals),2500),
+           xlabel="Issued alerts")
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:,.0f}"))
+    clean(ax)
     return fig
 
 
-def grid_plot(ax,rows,bounds,delta=False):
-    map_base(ax,bounds,land="#F0F0EC")
-    bins = defaultdict(list)
-    outlines = defaultdict(set)
-    west,south,east,north = bounds
-    for r in rows:
-        if r["domain"]!="locked":
-            continue
-        x,y = float(r["grid_west"]),float(r["grid_south"])
-        if x+2<=west or x>=east or y+2<=south or y>=north:
-            continue
-        if r["dataset"]=="spatial2024":
-            outlines[x,y].add("spatial2024")
-            continue
-        if r["dataset"]=="final_blind":
-            outlines[x,y].add("final_blind")
-        bins[x,y].append(r)
-    field = "delta_f1_best_paper" if delta else "cpst_cell_all_f1"
-    values = {}
-    for cell,items in bins.items():
-        support = sum(int(r["references"]) for r in items)
-        windows = sum(int(r["windows"]) for r in items)
-        pairs = [(float(r[field]),int(r["references"])) for r in items if r.get(field) and int(r["references"])]
-        if support>=10 and windows>=2 and pairs:
-            rates,weights = zip(*pairs,strict=True)
-            values[cell] = np.average(rates,weights=weights)
-    seq = LinearSegmentedColormap.from_list("cell_f1",("#ECF4F2","#5AAD9E",TEAL))
-    div = LinearSegmentedColormap.from_list("gain",(RED,"#F0F1F1",TEAL))
-    limit = max(.05,max(map(abs,values.values()),default=0.)) if delta else 1.
-    from matplotlib.cm import ScalarMappable
-    from matplotlib.colors import Normalize
-    s = ScalarMappable(norm=Normalize(-limit,limit) if delta else Normalize(0,limit),cmap=div if delta else seq)
-    for x,y in sorted(bins.keys()|outlines.keys()):
-        if (x,y) in values:
-            ax.add_patch(Rectangle((x,y),2,2,facecolor=s.to_rgba(values[x,y]),
-                                   edgecolor="#4E5C61",linewidth=.43,zorder=3))
-        if "spatial2024" in outlines[x,y]:
-            ax.add_patch(Rectangle((x,y),2,2,fill=False,edgecolor=AMBER,lw=.69,zorder=4))
-        if "final_blind" in outlines[x,y]:
-            ax.add_patch(Rectangle((x+.13,y+.13),1.74,1.74,fill=False,edgecolor=PLUM,lw=.72,zorder=5))
-    return s
+def mechanisms():
+    fig = pub.plate(185)
+    rows = derived(md.FILES[2])
+    banner(fig,.956,"a","Frozen configurations in the 42 retest windows")
+    legend(fig,[pub.marker_handle(t,m,c,ms=4,linestyle="-") for t,m,c in (
+        ("Same-cell F1","o",TEAL),("One-cell F1","s",BLUE))],.918)
+    progression = pub.index_rows((r for r in rows if r["type"]=="progression" and r["dataset"]==GROUP),
+                                 "phase","model")
+    cpst_label = next(label for phase,label in progression if phase=="day" and "(CPST-Fire)" in label)
+    for x,phase,mid in ((.096,"day",md.SSB),(.576,"night",md.CTA)):
+        ax = fig.add_axes([x,.690,.367,.182])
+        methods = (md.BASE,mid,md.CPST)
+        for (key,_),marker,c in zip(RADII,("o","s"),(TEAL,BLUE),strict=True):
+            values = [metric(GROUP,m,key,phase) for m in methods]
+            ax.plot(range(3),values,color=c,marker=marker,lw=1.25,ms=4)
+            for j,v in enumerate(values):
+                ax.annotate(f"{v:.3f}",(j,v),xytext=(0,6),textcoords="offset points",ha="center",color=c,fontsize=6.2)
+        ax.set(xticks=range(3),xticklabels=[METHODS[m] for m in methods],xlim=(-.27,2.27),ylim=(.28,.63),ylabel="F1")
+        ax.set_title(phase.title(),loc="left",size=7.5,weight="bold",color=CLAY if phase=="day" else BLUE)
+        clean(ax,"y")
+        bg = fig.add_axes([x,.510,.367,.115])
+        values = [-100*float(progression[phase,label]["background_reduction"])
+                  for label in (METHODS[md.BASE],METHODS[mid],cpst_label)]
+        c = CLAY if phase=="day" else BLUE
+        bg.axhline(0,color=MUTED,lw=.55)
+        bg.vlines(range(3),0,values,color=c,lw=2)
+        bg.scatter(range(3),values,color=c,s=10,zorder=3)
+        for j,v in enumerate(values):
+            bg.annotate((signed(v,1) if v else "0")+"%",(j,v),xytext=(0,3) if v>=0 else (-6,0),
+                        textcoords="offset points",ha="center" if v>=0 else "right",
+                        va="baseline" if v>=0 else "center",size=5.8,color=c)
+        bg.set(xlim=(-.27,2.27),xticks=[],ylim=((-82 if phase=="night" else -93),58),yticks=(-60,0,30),ylabel="Bg. alert Δ (%)")
+        clean(bg,"y")
+    section(fig,.028,.445,"b","Clear-sky background validation")
+    section(fig,.499,.445,"c","Daytime calibration · center versus neighbors")
+    rmse = pub.index_rows((r for r in rows if r["type"]=="rmse"),"model","mode")
+    ax = fig.add_axes([.091,.117,.347,.238])
+    for j,(mode,c) in enumerate((("lags_enabled",TEAL),("lags_disabled",BLUE))):
+        vals = [float(rmse[m,mode]["value"]) for m in ("Ring11","SSB narrow blind spot","SSB wide blind spot")]
+        bars = ax.bar(np.arange(3)+(j-.5)*.365,vals,width=.329,color=c)
+        ax.bar_label(bars,fmt="%.3f",fontsize=5.7,padding=2)
+        ax.annotate(signed(100*(vals[-1]/vals[0]-1),1)+"%",(2+(j-.5)*.365,vals[-1]),
+                    xytext=(0,10),textcoords="offset points",ha="center",fontsize=5.25,color=c)
+    ax.set(ylabel="3.75 μm RMSE (K)",ylim=(0,1.70),xticks=range(3),
+           xticklabels=["11×11 ring","Narrow SSB","Wide SSB"])
+    clean(ax,"y")
+    legend(fig,patches(("Lags enabled","Lags disabled"),(TEAL,BLUE)),.415,x=.25)
+    info(fig,.091,.063,"Wide SSB masks the 3×3 halo. Percentages relative to 11×11 ring.",5.75)
+    signals = [r for r in rows if r["type"]=="pr_auc" and r["mode"]=="center_vs_exact_1cell_halo"]
+    labels = {"C07 spatial Laplacian":"3.75 μm Laplacian","Residual local contrast":"Residual contrast",
+              "C07 local contrast":"3.75 μm contrast","Detrended BTD slope":"Detrended BTD slope",
+              "Detrended C07 change":"Detrended BT change"}
+    ax = fig.add_axes([.676,.117,.280,.238])
+    bars = ax.barh(range(5),[float(r["value"]) for r in signals],height=.53,color=[CLAY if r["model"].startswith("Detrended") else BLUE for r in signals])
+    ax.bar_label(bars,fmt="%.3f",padding=2,fontsize=6.15)
+    rate = int(signals[0]["n"])/(int(signals[0]["n"])+int(signals[0]["n_negative"]))
+    ax.axvline(rate,c=MUTED,lw=.95,ls="--")
+    ax.set(yticks=range(5),yticklabels=[labels[r["model"]] for r in signals],ylim=(4.5,-.5),xlim=(0,.47),xlabel="PR-AUC")
+    clean(ax)
+    info(fig,.512,.398,f"Dashed line: random baseline ({rate:.3f}).",5.75)
+    legend(fig,patches(("Spatial","Temporal"),(BLUE,CLAY)),.416,x=.878,size=5.5)
+    return fig
+
+
+def fire_power():
+    fig = pub.plate(193)
+    cases,data = md.corpus("final_blind")
+    phases = np.array([case["phase"] for case in cases])[data["window"]]
+    labels = ("<3","3 to <10","≥10")
+    method_colors = (MUTED,TEAL)
+    methods = (md.CTA,md.CPST)
+    legend(fig,[pub.marker_handle(METHODS[m],symbol,c,ms=4.4) for m,symbol,c in
+                zip(methods,("o","s"),method_colors,strict=True)]+
+           [pub.marker_handle("1-cell cum. ≥3 / ≥10 MW","D",INK,hollow=True,ms=3.8)],.906)
+    missed = []
+    for i,(p,title,_) in enumerate(PHASES[:2]):
+        bands = (phases==p)&(data["y"]==np.arange(1,4)[:,None])
+        n = bands.sum(axis=1)
+        hits = [np.count_nonzero(bands & data[m+"_mask"],axis=1) for m in methods]
+        for m,h in zip(methods,hits,strict=True):
+            row = score(GROUP,m,p)
+            if (int(n.sum()),int(h.sum()))!=(int(row["all_ref"]),int(row["all_tp"])):
+                raise ValueError("Exclusive FRP counts disagree with locked same-cell totals")
+        old,new = hits
+        missed.append(n-new)
+        x = .086+.481*i
+        section(fig,x-.057,.953,"ab"[i],title+" · same-cell recall by FRP")
+        ax = fig.add_axes([x,.575,.375,.267])
+        ax.vlines(range(3),old/n,new/n,lw=1,color=MUTED,alpha=.65)
+        for k,(m,h,marker,color) in enumerate(zip(methods,hits,("o","s"),method_colors,strict=True)):
+            shift = -.05 if k==0 else .05
+            ax.plot(np.arange(3)+shift,h/n,marker,ls="none",color=color,ms=4.2)
+            for j,v in enumerate(h/n):
+                offset = (-4,-10) if k==0 else (20,0) if (p,j)==("night",2) else (4,5)
+                ax.annotate(f"{v:.1%}",(j+shift,v),xytext=offset,
+                            textcoords="offset points",ha="center",va="center",size=5.95,color=color)
+            cumulative = [metric(GROUP,m,key,p) for key in ("cell_ge3_recall","cell_ge10_recall")]
+            ax.plot(np.arange(1,3)+2*shift,cumulative,"D",ls="none",ms=3.45,mfc="white",
+                    mec=color,color=color,alpha=.9)
+            if k:
+                for j,v in enumerate(cumulative,1):
+                    ax.annotate(f"{v:.1%}",(j+2*shift,v),xytext=(5,5),textcoords="offset points",
+                                size=5.5,color=color)
+        for j,v in enumerate(100*(new-old)/n):
+            ax.text(j,-.076,signed(v,1)+" pp",ha="center",va="center",color=PLUM,size=5.55)
+        ax.set(xticks=range(3),xticklabels=[f"{l} MW\n(n = {v:,})" for l,v in zip(labels,n,strict=True)],
+               ylabel="Recall",xlim=(-.42,2.53),ylim=(-.145,1.035),yticks=np.arange(0,1.01,.2))
+        clean(ax,"y")
+
+    section(fig,.029,.453,"c","High-power 1-cell operating scores")
+    section(fig,.537,.453,"d","Remaining same-cell misses")
+    march = {r["model"]:r for r in derived(md.FILES[0])
+             if r["dataset"]=="march2024" and r["domain"]=="common_fhs" and r["phase"]=="macro"}
+    keys = ("op_ge3_f1","op_ge10_f1")
+    comparisons = [[tuple(metric(GROUP,m,k,p) for m in methods) for k in keys]
+                   for p in ("day","night")]
+    comparisons.append([tuple(float(march[m][k]) for m in ("FY-4B FHS",METHODS[md.CPST])) for k in keys])
+    ax = fig.add_axes([.113,.096,.390,.279])
+    for i,(pairs,first_color) in enumerate(zip(comparisons,(MUTED,MUTED,DARK),strict=True)):
+        for j,(old,new) in enumerate(pairs):
+            y = 3*i+j
+            ax.hlines(y,old,new,lw=.75,color=PLUM)
+            ax.plot(old,y,"o",ms=3.8,mfc="white",mec=first_color,mew=.75)
+            ax.plot(new,y,"s",ms=3.8,color=TEAL)
+            ax.annotate(f"{old:.3f}",(old,y),xytext=(-4,0),textcoords="offset points",ha="right",
+                        va="center",color=first_color,size=5.35)
+            ax.annotate(f"{new:.3f}",(new,y),xytext=(4,0),textcoords="offset points",va="center",color=TEAL,size=5.55)
+    ax.set(yticks=[0,1,3,4,6,7],yticklabels=("H$_3$","H$_{10}$")*3,
+           ylim=(7.7,-.7),xlim=(0,1.08),xticks=(0,.25,.5,.75,1.),xlabel="Operating score")
+    for y,label,c in ((.5,"Day\n2026",CLAY),(3.5,"Night\n2026",BLUE),(6.5,"Macro\n2024",BLUE)):
+        ax.text(-.19,y,label,transform=ax.get_yaxis_transform(),ha="center",va="center",color=c,size=5.7)
+    clean(ax)
+    info(fig,.074,.398,"Open: + CTA (2026) / FY-4B FHS (2024)   ·   Filled: CPST-Fire",5.45)
+
+    ax = fig.add_axes([.614,.096,.344,.279])
+    legend(fig,patches(("Day","Night"),(CLAY,BLUE)),.420,x=.76,size=5.6)
+    for j,(counts,c) in enumerate(zip(missed,(CLAY,BLUE),strict=True)):
+        bars = ax.barh(np.arange(3)+(j-.5)*.35,counts,height=.29,color=c)
+        ax.bar_label(bars,labels=[f"{v:,} ({v/counts.sum():.1%})" for v in counts],fontsize=5.75,padding=2)
+    ax.set(yticks=range(3),yticklabels=[l+" MW" for l in labels],ylim=(2.51,-.51),
+           xlim=(0,1.41*max(map(max,missed))),xlabel="Missed reference cells")
+    ax.xaxis.set_major_locator(MaxNLocator(4))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:,.0f}"))
+    clean(ax)
+    return fig
 
 
 def spatial():
-    fig = pub.plate(215)
+    fig = pub.plate(203)
     rows = derived(md.FILES[1])
-    grid = [r for r in rows if r["unit"]=="grid"]
-    bounds = (82.,6.,138.,58.)
-    section(fig,.029,.971,"a","1-cell detection accuracy")
-    section(fig,.522,.971,"b","Strict F1 gain over the best paper")
-    for j,x in enumerate((.071,.563)):
-        ax = fig.add_axes([x,.559,.394,.364])
-        sm = grid_plot(ax,grid,bounds,j==1)
-        cax = fig.add_axes([x+.021,.522,.351,.011])
-        cb = fig.colorbar(sm,cax=cax,orientation="horizontal",
-                          format=FuncFormatter(lambda x,_:f"{x:.2g}".replace("-","−")))
-        cb.ax.tick_params(labelsize=5.5,length=1.7,pad=1)
-        cb.set_label("1-cell F1" if j==0 else "Δ strict F1",size=6.,labelpad=2)
-    info(fig,.029,.474,"Each 2°×2° bin combines March 2024 and both 2026 cohorts by reference-count weighting.")
-    info(fig,.029,.455,"Fill requires ≥2 windows and ≥10 fires. Amber: spatial holdout. Plum: independent test coverage.")
-    info(fig,.029,.435,"Regional FY-4B FHS comparisons use common valid support and are shown in panel c.")
-    banner(fig,.393,"c","Regional accuracy breakdown")
-    choices = []
-    region_names = ("Northern mid-latitude (2024)","Mainland Southeast Asia (2024)",
-                    COHORTS["spatial2024"][0],COHORTS["final_blind"][0])
-    for i,k in enumerate(md.REGIONS):
-        dataset = ("march2024","march2024","spatial2024","final_blind")[i]
-        domain = "common_fhs" if i<3 else "locked"
-        choices.append(next(r for r in rows if r["unit"]=="region" and r["dataset"]==dataset
-                            and r["domain"]==domain and r["group"]==k))
-    region_names = [f"{name}\n(n = {int(r['references']):,})" for name,r in zip(region_names,choices,strict=True)]
-    legend(fig,patches(("CPST-Fire","Best paper by 1-cell F1","FY-4B FHS","Baseline (2026)"),
-                        (TEAL,PLUM,COLOURS[md.FHS],MUTED)),.350,size=6)
-    for j,(x,k,l) in enumerate(((.235,"all_precision","Strict precision"),(.494,"all_recall","Strict recall"),
-                               (.753,"cell_all_f1","1-cell F1"))):
-        ax = fig.add_axes([x,.095,.212,.214])
-        yy = np.arange(len(choices))
-        for u,(r,y) in enumerate(zip(choices,yy,strict=True)):
-            third = "fhs" if u<3 else "baseline"
-            for sub,prefix,c in ((-.23,"cpst",TEAL),(0,"best_paper",PLUM),(.23,third,COLOURS[md.FHS] if u<3 else MUTED)):
-                entry = r.get(f"{prefix}_{k}")
-                if entry:
-                    ax.barh(y+sub,float(entry),height=.185,color=c)
-        ax.axhline(2.5,color="#AAB7BF",ls="--",lw=.56,zorder=0)
-        ax.set(yticks=yy,yticklabels=region_names if j==0 else [],ylim=(len(yy)-.5,-.5),
-               xlim=(0,.60),xticks=(0,.2,.4,.6))
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda value,_:f"{value:.1f}"))
-        ax.tick_params(axis="y",labelsize=5.55)
-        ax.set_title(l,loc="left",fontsize=7.0,weight="bold")
-        clean(ax)
-    info(fig,.029,.041,"Regional rates pool counts by scan. Northern and mainland regions exclude the spatial holdout. All 2024 bars share FHS support.")
-    print("Fig. 6 | bins with sufficient support",sum(int(r["references"])>=10 and int(r["windows"])>=2
-         for r in grid if r["domain"]=="locked" and r["dataset"]!="spatial2024"),
-         "regional samples",[(r["group"],r["windows"],r["references"]) for r in choices],flush=True)
+    bounds = (68.,-36.,154.,68.)
+    groups = (("march2024","March 2024",BLUE),("native2026","Regional 2026",CLAY),(GROUP,"Retest 2026",TEAL))
+    for i,(dataset,name,c) in enumerate(groups):
+        group = [r for r in rows if r["unit"]=="grid" and r["domain"]=="locked" and r["dataset"]==dataset]
+        windows = sum(int(r["windows"]) for r in group)
+        refs = sum(int(r["references"]) for r in group)
+        if refs!=int(score(dataset,md.CPST)["all_ref"]):
+            raise ValueError("Map support differs from the frozen reference count")
+        x = .048+i*.326
+        section(fig,x-.022,.955,"abc"[i],f"{name} · {windows} windows")
+        ax = fig.add_axes([x,.539,.272,.379])
+        map_base(ax,bounds)
+        ax.tick_params(labelsize=5.2,length=1.6,pad=1)
+        ax.set_xticks((80,100,120,140))
+        ax.yaxis.set_major_locator(MultipleLocator(30))
+        for r in sorted(group,key=lambda r:int(r["references"]),reverse=True):
+            n = int(r["references"])
+            ax.scatter(int(r["grid_west"])+1,int(r["grid_south"])+1,s=6+7*np.log10(max(1,n)) if n else 4.1,
+                       color=c if n else "none",edgecolors="white" if n else "#C3CED0",lw=.42,zorder=5)
+        if dataset=="march2024":
+            for west,south,width,height,caption,tx,ty in (
+                (69,50,77,13.2,"Northern mid-high lat. · 50°N–63.2°N",72,65.4),
+                (93,8,17,19,"Mainland SE Asia",72,31)):
+                ax.add_patch(Rectangle((west,south),width,height,fill=False,ls="--",lw=.58,ec=FLOW,zorder=4))
+                ax.text(tx,ty,caption,size=5.2,c=FLOW,zorder=6,va="center")
+            subset = [r for r in rows if r["unit"]=="grid" and r["domain"]=="locked" and r["dataset"]=="spatial2024"]
+            for r in subset:
+                ax.add_patch(Rectangle((int(r["grid_west"]),int(r["grid_south"])),2,2,
+                                       fill=False,ls="--",lw=.55,ec=AMBER,zorder=6))
+            ax.text(72,-13,"Spatial holdout\n(dashed amber bins)",size=5.2,c=AMBER,zorder=6)
+        fig.text(x+.136,.508,f"{refs:,} references · {sum(int(r['references'])>0 for r in group)}/{len(group)} nonzero bins",
+                 ha="center",fontsize=5.75,color=c)
+    legend(fig,[pub.marker_handle(f"{n:,}","o",INK if n else "#C3CED0",hollow=n==0,
+                                  ms=np.sqrt(6+7*np.log10(max(1,n))) if n else 2)
+                for n in (0,1,100,10000)],.485,size=5.65)
+    section(fig,.027,.427,"d","Paired change vs + CTA")
+    section(fig,.511,.427,"e","March 2024 · absolute regional F1")
+    info(fig,.048,.399,"Day–night macro · 95% date-block intervals",5.7)
+    info(fig,.534,.399,"Pooled · common FY-4B FHS support",5.7)
+    cohorts = (groups[0],("spatial2024","Spatial subset",AMBER),*groups[1:])
+    ax = fig.add_axes([.162,.106,.315,.245])
+    ax.axvline(0,color=MUTED,lw=.65,ls="--")
+    for i,(dataset,label,c) in enumerate(cohorts):
+        for j,(key,_) in enumerate(RADII):
+            row = deltas()[dataset,"macro",key]
+            lo,delta,hi = [100*float(row[k]) for k in ("lo","delta","hi")]
+            y = i+(j-.5)*.30
+            ax.hlines(y,lo,hi,color=c,lw=1)
+            ax.plot(delta,y,"o" if j==0 else "D",color=c,ms=3.6,mfc=c if j else "white",mew=.77)
+            if dataset=="native2026":
+                ax.annotate(signed(delta,2),(delta,y),xytext=(0,4),textcoords="offset points",ha="center",va="bottom",size=5.6,color=c,
+                            bbox=dict(fc="white",ec="none",pad=.4))
+    ax.set(xlim=(-2.6,5.15),yticks=range(4),yticklabels=[label for _,label,_ in cohorts],
+           ylim=(3.57,-.55),xlabel="F1 difference (percentage points)")
+    clean(ax)
+    legend(fig,[pub.marker_handle(t,m,INK,hollow=j==0,ms=3.7)
+                for j,((_,t),m) in enumerate(zip(RADII,("o","D"),strict=True))],.383,x=.29,size=5.55)
+
+    ax = fig.add_axes([.683,.106,.277,.245])
+    regional = pub.index_rows((r for r in rows if r["unit"]=="region" and r["domain"]=="common_fhs"),
+                              "dataset","group")
+    datasets = ("march2024","march2024","spatial2024")
+    labels = ("Northern mid-high lat.","Mainland SE Asia","Spatial holdout subset")
+    for i,(dataset,group) in enumerate(zip(datasets,md.REGIONS[:3],strict=True)):
+        row = regional[dataset,group]
+        if row["best_paper"]!=row["best_cell_paper"]:
+            raise ValueError("Region has different same-cell and one-cell paper leaders")
+        for j,(source,c) in enumerate((("cpst",TEAL),("best_paper",MUTED),("fhs",DARK))):
+            for k,(key,_) in enumerate(RADII):
+                value = float(row[f"{source}_{key}"])
+                y = 3.6*i+j+(k-.5)*.34
+                ax.barh(y,value,height=.30,color=c,alpha=1 if k==0 else .40)
+                if j==1 and k==1:
+                    ax.text(value+.012,y,row["best_paper"],color=MUTED,size=5.25,va="center")
+    ax.set(xlim=(0,.52),yticks=np.arange(3)*3.6+1,yticklabels=labels,
+           ylim=(9.65,-.64),xticks=(0,.1,.2,.3,.4,.5),xlabel="F1")
+    clean(ax)
+    legend(fig,patches(("CPST-Fire","Top adaptation","FY-4B FHS"),(TEAL,MUTED,DARK)),.383,x=.758,size=5.5)
+    isolated = next(r for r in inputs()[1]["spatial_439"] if r["dataset"]=="spatial2024"
+                    and r["phase"]=="night" and r["scheme"]=="fixed" and r["model"]==md.CPST and r["layer"]==pub.STRICT)
+    info(fig,.534,.043,f"Dark bars: same cell · light: one cell. Isolated <3 MW night: {isolated['iso_tp']}/{isolated['iso_ref']}.",5.45)
     return fig
 
 
-def confirmation_six_hours(dataset):
-    """Reapply the archive's one-cell rule at the missing six-hour time cut."""
-    source = ev.SETS[dataset]
-    cases,a = md.corpus(source)
-    points = ev.local_points(2024 if source=="march" else 2026)
-    times = points["utc"]
-    if np.any(np.diff(times)<0):
-        raise ValueError("Expected time-ordered catalogues")
-    bound = np.searchsorted(a["window"],np.arange(len(cases)+1))
-    counts = Counter()
-    for i,c in enumerate(cases):
-        w = c["window"]
-        row = np.arange(bound[i],bound[i+1])
-        row = row[a[md.CPST+"_mask"][row]&(a["y"][row]<=0)]
-        if not len(row):
-            continue
-        stamp = datetime.fromisoformat(c["scan_utc"]).timestamp()
-        radius = 6*3600
-        start,stop = np.searchsorted(times,(stamp-radius-900,stamp+radius+900))
-        p = ev.s5.catalog.nearby({k:v[start:stop] for k,v in points.items()},c)
-        utc = np.full((w["height"],w["width"]),np.inf)
-        y,x = a["row"][row]-w["row"],a["col"][row]-w["col"]
-        utc[y,x] = a["utc"][row]
-        confirmed = np.zeros(utc.shape,bool)
-        for rr,cc,t in zip(p["row"]-w["row"],p["col"]-w["col"],p["utc"],strict=True):
-            rr0,rr1 = max(0,int(rr)-1),min(len(utc),int(rr)+2)
-            cc0,cc1 = max(0,int(cc)-1),min(utc.shape[1],int(cc)+2)
-            if rr1>rr0 and cc1>cc0:
-                confirmed[rr0:rr1,cc0:cc1] |= np.abs(utc[rr0:rr1,cc0:cc1]-t)<=radius
-        z = a["y"][row]
-        counts["unknown"] += int((confirmed[y,x]&(z<0)).sum())
-        counts["bg"] += int((confirmed[y,x]&(z==0)).sum())
-    return counts
-
-
-def audit_curves(fig):
-    table = pub.index_rows((r for r in inputs()[1]["multisensor_audit"]
-        if r["scheme"]=="fixed" and r["model"]==md.CPST and r["radius"]=="1"),
-        "dataset","phase","stratum","seconds")
-    cohorts = ("final_blind","march2024")
-    six = {d:confirmation_six_hours(d) for d in cohorts}
-    matched = [table[d,"pooled","unknown","450"] for d in cohorts]
-    fraction = sum(int(r["confirmed"]) for r in matched)/sum(int(r["total"]) for r in matched)
-    info(fig,.050,.555,f"{fraction:.0%} of unmatched 1-cell alerts match a satellite fire within ±7.5 min.")
-    legend(fig,[pub.marker_handle(COHORTS[d][0],COHORTS[d][2],COHORTS[d][1],ms=3.4)
-                for d in cohorts]+[
-                pub.marker_handle("Precision / confirmation","",INK,linestyle="-"),
-                pub.marker_handle("F1 / audit proxy","",INK,linestyle="--"),
-    ],.533,size=5.55)
-    left = fig.add_axes([.088,.358,.373,.130])
-    right = fig.add_axes([.574,.358,.373,.130])
-    for d in cohorts:
-        _,colour,marker,_ = COHORTS[d]
-        row = table[d,"pooled","unknown","3600"]
-        pooled = [score(d,md.CPST,"pooled",layer=layer) for layer in (pub.STRICT,ev.LAYERS[1][0])]
-        precision = [float(r["all_precision"]) for r in pooled]+[float(row["audited_precision_1h"])]
-        f1 = [float(r["all_f1"]) for r in pooled]+[float(row["proxy_f1_1h"])]
-        left.plot(range(3),precision,c=colour,ls="-",marker=marker,ms=3.4,lw=1.1)
-        left.plot(range(3),f1,c=colour,ls="--",marker=marker,ms=3.4,mfc="white",lw=.95)
-        results = [table[d,"pooled","bg",str(t)] for t in (450,1800,3600,86400)]
-        values = [int(r["confirmed"]) for r in results]
-        values.insert(3,six[d]["bg"])
-        if any(b<a for a,b in zip(values[:-1],values[1:],strict=True)):
-            raise ValueError("Nonmonotone catalogue matching after the six-hour audit")
-        right.plot(range(5),np.asarray(values)/int(results[0]["total"]),c=colour,marker=marker,ms=3.4,lw=1.1)
-    left.set(ylim=(-.04,1.06),yticks=(0,.25,.50,.75,1),xlim=(-.20,2.20),xticks=range(3),
-             xticklabels=("Strict VIIRS","Synchronous union","±1 h multisensor audit"),ylabel="Precision & proxy F1")
-    right.set(ylim=(-.04,1.06),yticks=(0,.25,.50,.75,1),xlim=(-.19,4.18),xticks=range(5),
-              xticklabels=("±7.5 min","±30 min","±1 h","±6 h","±24 h"),ylabel="Confirmation fraction")
-    for ax,title in ((left,"Precision and F1 by reference definition"),(right,"Catalogue background alerts")):
-        ax.set_title(title,loc="left",fontsize=6.9,weight="bold")
-        ax.tick_params(labelsize=5.5)
+def reference_agreement():
+    fig = pub.plate(207)
+    tables = inputs()[1]
+    audit = pub.index_rows((r for r in tables["multisensor_audit"] if r["scheme"]=="fixed" and r["model"]==md.CPST
+                            and r["phase"]=="pooled" and r["radius"]=="1"),"dataset","stratum","seconds")
+    near = audit[GROUP,"unknown","450"]
+    hour = audit[GROUP,"bg","3600"]
+    total = int(near["alerts"])
+    counts = (int(near["strict_tp"]),int(near["confirmed"]),int(hour["confirmed"]),int(hour["total"])-int(hour["confirmed"]))
+    if sum(counts)!=total or sum(counts[:3])!=int(hour["matched_1h"]):
+        raise ValueError("Inconsistent catalogue support totals")
+    banner(fig,.964,"a",f"Catalogue support for {total:,} CPST-Fire alerts · 42 retest windows")
+    ax = fig.add_axes([.038,.851,.924,.068])
+    ax.set(xlim=(0,total),ylim=(-.5,.5))
+    ax.set_axis_off()
+    start = 0
+    colours = (TEAL,BLUE,PLUM,MUTED)
+    for value,c in zip(counts,colours,strict=True):
+        ax.barh(0,value,left=start,color=c,height=.77)
+        ax.text(start+value/2,0,f"{value:,}",ha="center",va="center",size=6.7,color="white")
+        start += value
+    for j,(label,value,c) in enumerate(zip(("Same-cell VIIRS","Nearby ±7.5 min","Additional · ±1 h","Unsupported at ±1 h"),
+                                           counts,colours,strict=True)):
+        x = .040+.239*j
+        fig.text(x,.818,label,size=6.8,color=c,weight="bold")
+        fig.text(x,.785,f"{value/total:.2%} of alerts",size=6.25,color=INK)
+        if j==1:
+            fig.text(x,.760,"(1-cell exclusion)",size=5.6,color=MUTED)
+    # The cumulative fractions are documented in the bilingual caption.
+    banner(fig,.716,"b","Catalogue background alerts with a match within one cell")
+    ax = fig.add_axes([.109,.472,.832,.192])
+    for k,label,c,marker in (("march2024","March 2024",BLUE,"s"),(GROUP,"Retest 2026",TEAL,"o")):
+        rows = [audit[k,"bg",t] for t in ("450","1800","3600","43200","86400")]
+        totals = {int(r["total"]) for r in rows}
+        if len(totals)!=1:
+            raise ValueError("Background denominator changes across time windows")
+        values = [100*float(r["confirmation_rate"]) for r in rows]
+        ax.plot(range(5),values,marker=marker,ms=4.4,mec="white",mew=.5,color=c,lw=1.15,
+                label=f"{label} (n = {totals.pop():,})")
+        for i,v in enumerate(values):
+            if i:
+                ax.annotate(f"{v:.1f}%",(i,v),xytext=(0,6 if k==GROUP else -9),textcoords="offset points",
+                            color=c,ha="center",fontsize=6.25)
+    ax.set(xlim=(-.14,4.15),ylim=(-8,78),ylabel="Alerts with support (%)",xticks=range(5),
+           xticklabels=("±7.5 min","±30 min","±1 h","±12 h","±24 h"),
+           xlabel="Time window (nested, non-linear scale)")
+    ax.legend(loc="upper left",fontsize=6.35)
+    clean(ax,"y")
+    banner(fig,.342,"c","Nighttime MODIS recall and alert burden · 12 windows")
+    terra = pub.index_rows((r for r in tables["modis_terra_night"] if r["scheme"]=="fixed"),"layer","model","radius")
+    legend(fig,[pub.marker_handle("Same cell","o",INK,hollow=True),pub.marker_handle("Within one cell","o",INK)],.322)
+    methods = (("leap",PLUM,"D"),("guard_net",CLAY,"^"),(md.CTA,BLUE,"s"),(md.CPST,TEAL,"o"),(md.BASE,MUTED,"v"))
+    for i,layer in enumerate(("terra30","terra80")):
+        ax = fig.add_axes([.088+.481*i,.113,.389,.159])
+        ref = int(terra[layer,md.CPST,"0"]["ref"])
+        ax.set_title(f"Confidence ≥{layer[5:]} · {ref} references",size=7.1,loc="left")
+        for m,c,marker in methods:
+            r0,r1 = (terra[layer,m,d] for d in ("0","1"))
+            x = int(r0["alerts"])
+            y = [100*float(r["recall"]) for r in (r0,r1)]
+            # Keep the shared alert count on the axis and separate coincident markers in print space.
+            dx = {md.CTA:-2.8,md.CPST:2.8}.get(m,0)
+            transform = ax.transData + ScaledTranslation(dx/72,0,fig.dpi_scale_trans)
+            ax.vlines(x,*y,color=c,lw=1,transform=transform)
+            for j,v in enumerate(y):
+                ax.plot(x,v,marker,ms=3.8,mfc=c if j else "white",mec=c,mew=.85,transform=transform)
+        shared = int(terra[layer,md.CPST,"0"]["alerts"])
+        if shared!=int(terra[layer,md.CTA,"0"]["alerts"]):
+            raise ValueError("Expected a shared MODIS alert count")
+        ax.axvline(shared,color="#B9C6C9",lw=.52,ls=":",zorder=0)
+        ax.text(shared,66.3,f"Shared {shared:,}",ha="center",fontsize=5.25,color=FLOW,
+                bbox=dict(fc="white",ec="none",pad=.7))
+        if i==0:
+            ax.annotate("Higher recall, fewer alerts",xy=(.06,.93),xytext=(.36,.89),xycoords="axes fraction",
+                        textcoords="axes fraction",ha="center",size=5.25,color="#72858A",
+                        arrowprops=dict(arrowstyle="->",lw=.6,color="#A6B6B9"))
+        ax.set(xlim=(4900,10400),ylim=(65,100),xticks=(5000,6000,7000,8000,9000,10000),
+               xlabel="Issued alerts",ylabel="Recall (%)")
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:,.0f}"))
         clean(ax,"y")
-    audits = [float(table["final_blind",p,"unknown","3600"]["audited_precision_1h"]) for p in ("pooled","day","night")]
-    proxy = float(table["final_blind","pooled","unknown","3600"]["proxy_f1_1h"])
-    info(fig,.028,.307,f"Independent test (2026), ±1 h: precision {audits[0]:.1%} "
-         f"(day {audits[1]:.1%}, night {audits[2]:.1%}) · proxy F1 {proxy:.3f}.")
-    print("Fig. 7 | catalogue support at ±1 h:",audits,"six-hour confirmed counts:",six,flush=True)
-
-
-def multisensor():
-    fig = pub.plate(217)
-    banner(fig,.973,"a","Detection by fire radiative power · Independent test (2026)",
-           "Operational F1 combines 1-cell precision with recall above the indicated FRP cut.")
-    labels = ("Baseline","CPST-Fire","Best paper in each tier")
-    colors = (MUTED,TEAL,PLUM)
-    legend(fig,patches(labels,colors),.922,size=6.)
-    tiers = ("all_f1","cell_all_f1","op_ge3_f1","op_ge10_f1")
-    for x,phase in ((.078,"day"),(.564,"night")):
-        ax = fig.add_axes([x,.648,.393,.209])
-        results = [[metric("final_blind",m,k,phase) for k in tiers] for m in (md.BASE,md.CPST)]
-        paper = [max(metric("final_blind",m,k,phase) for m in PAPERS) for k in tiers]
-        results.append(paper)
-        for j,(a,c) in enumerate(zip(results,colors,strict=True)):
-            bars = ax.bar(np.arange(4)+(j-1)*.235,a,width=.208,color=c,zorder=3)
-            if j==1:
-                if phase=="day":
-                    ax.bar_label(bars,labels=[f"{v:.3f}" if i>=2 and v>=.8 else "" for i,v in enumerate(a)],
-                                 padding=2,fontsize=5.6,color=TEAL)
-                else:
-                    ax.annotate(f"{a[2]:.3f}",(2,a[2]),xytext=(0,3),textcoords="offset points",
-                                ha="center",fontsize=5.6,color=TEAL)
-                    ax.annotate(f"{a[3]:.3f}",(3,a[3]),xytext=(-2,3),textcoords="offset points",
-                                ha="right",fontsize=5.6,color=TEAL)
-            if j==2 and phase=="night":
-                ax.annotate(f"{a[3]:.3f}",(3+.235,a[3]),xytext=(1,3),textcoords="offset points",
-                            ha="left",fontsize=5.6,color=c)
-        ax.axhline(.80,c=MUTED,ls="--",lw=.75,zorder=1)
-        if phase=="day":
-            ax.text(-.42,.82,"F1 = 0.80",fontsize=5.8,color=MUTED)
-        ax.set(ylim=(0,1.06),xlim=(-.49,3.49),xticks=range(4),ylabel="F1 score",
-               xticklabels=("All fires\nstrict","All fires\n1-cell","FRP ≥3 MW\noperational","FRP ≥10 MW\noperational"))
-        ax.tick_params(labelsize=5.65)
-        ax.set_title(phase.capitalize(),loc="left",fontsize=7.3,weight="bold")
-        clean(ax,"y")
-    banner(fig,.578,"b","Multisensor catalogue confirmation within one cell")
-    audit_curves(fig)
-    banner(fig,.263,"c","Nocturnal MODIS validation: recall versus alert burden")
-    rows = pub.index_rows((r for r in inputs()[1]["modis_terra_night"] if r["scheme"]=="fixed"),"layer","model","radius")
-    models = (md.CPST,md.BASE,*PAPERS)
-    style = {
-        md.CPST:(TEAL,"o"),md.BASE:(MUTED,"h"),"guard_net":(RED,"^"),"dcaf_paper":(BLUE,"v"),
-        "asfwda":("#496731","*"),"leap":("#684183","D"),"msstf":("#8D573A","s"),"mtg_fta":(AMBER,">"),
-    }
-    for x,layer,title in ((.078,"terra30","MODIS confidence ≥30"),(.564,"terra80","MODIS confidence ≥80")):
-        ax = fig.add_axes([x,.098,.393,.109])
-        cloud = []
-        for m in models:
-            a,b = (rows[layer,m,k] for k in ("0","1"))
-            n = int(b["alerts"])
-            r0,r1 = (pub.number(v,"recall") for v in (a,b))
-            c,glyph = style[m]
-            cloud.append((n,r1,m))
-            ax.plot([n,n],[r0,r1],lw=.56,c=c,alpha=.66,zorder=2)
-            ax.plot(n,r0,marker=glyph,ms=3.05,ls="none",mfc="white",mec=c,mew=.63,zorder=3)
-            proposed = m==md.CPST
-            ax.plot(n,r1,marker=glyph,ms=5.35 if proposed else 3.25,ls="none",mfc=c,
-                    mec="white" if proposed else c,mew=.80 if proposed else .52,zorder=5 if proposed else 4)
-            if proposed:
-                ax.annotate("CPST-Fire",(n,r1),xytext=(8,-9),textcoords="offset points",
-                            ha="left",va="top",fontsize=5.1,color=TEAL,
-                            arrowprops=dict(arrowstyle="-",lw=.48,color=TEAL,shrinkA=1,shrinkB=2.8),
-                            bbox=dict(facecolor="white",edgecolor="none",pad=.15))
-        front = []
-        best = -1.
-        for point in sorted(cloud,key=lambda z:(z[0],-z[1])):
-            if point[1]>best:
-                best = point[1]
-                front.append(point)
-        ax.step([r[0] for r in front],[r[1] for r in front],where="post",c="#9BABB2",lw=.60,ls=":",zorder=1)
-        ax.set(xlim=(0,1.085*max(t[0] for t in cloud)),ylim=(0,1.05),yticks=(0,.2,.4,.6,.8,1.),
-               xlabel="Alerts",ylabel="MODIS recall")
-        ax.xaxis.set_major_locator(MaxNLocator(4))
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda x,_:f"{x/1000:g}k" if x else "0"))
-        ax.set_title(title,fontsize=6.75,weight="bold",loc="left")
-        clean(ax,"y")
-        print("Fig. 7 | MODIS front",layer,[(METHODS[m],n,round(r,4)) for n,r,m in front],
-              "CPST-Fire",next((n,r) for n,r,m in cloud if m==md.CPST),flush=True)
-    legend(fig,[pub.marker_handle(METHODS[m],style[m][1],style[m][0],ms=3.3)
-                for m in models],.054,ncol=8,size=5.15)
-    info(fig,.029,.020,"No synchronous VIIRS fire matches. Open symbols: exact cell; filled: within 1 cell. Dotted line: observed 1-cell frontier.")
+    legend(fig,[pub.marker_handle(METHODS[m],marker,c) for m,c,marker in methods],.061)
     return fig
 
 
@@ -1000,6 +1051,8 @@ def save(fig,path):
             raise ValueError(f"Canvas corner is not white: {path.name}")
         if im.width!=int(geographic.FIG_WIDTH_MM*pub.DPI/25.4):
             raise ValueError(f"Unexpected double-column width: {path.name}")
+        if not int(115*pub.DPI/25.4)<=im.height<=int(218*pub.DPI/25.4):
+            raise ValueError(f"Unexpected publication height: {path.name}")
     if size>=LIMIT:
         raise ValueError(f"PNG exceeds {LIMIT} bytes: {path.name}")
     return size
@@ -1007,16 +1060,18 @@ def save(fig,path):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("numbers",type=int,nargs="*",help="Figure numbers 1–7; default: all")
+    cli.add_argument("numbers",type=int,nargs="*",help="Figure numbers 1–9; default: all")
     args = cli.parse_args()
-    builders = (framework,study_domain,visual,mechanisms,benchmark,spatial,multisensor)
+    builders = (framework,study_domain,thermal_profiles,benchmark,mechanisms,visual,fire_power,spatial,reference_agreement)
     which = args.numbers or range(1,len(FILES)+1)
     if any(n<1 or n>len(FILES) for n in which):
-        cli.error("Use figure numbers 1–7.")
+        cli.error("Use figure numbers 1–9.")
     font = findfont(FontProperties(family=list(FONT)),fallback_to_default=False)
     face = ft2font.FT2Font(font)
     OUT.mkdir(parents=True,exist_ok=True)
-    with rc_context({**pub.STYLE,"font.family":"Helvetica","axes.unicode_minus":True}):
+    with rc_context({**pub.STYLE,"font.family":"Helvetica","axes.unicode_minus":True,
+                     "mathtext.fontset":"custom","mathtext.rm":"Helvetica","mathtext.it":"Helvetica:italic",
+                     "mathtext.bf":"Helvetica"}):
         for n in which:
             fig = builders[n-1]()
             for text in fig.findobj(Text):
